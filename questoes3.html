@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado FAURGS - Protocolos de Transporte e Portas Padrão</title>
+  <style>
+    :root {
+      --bg-color: #f7f5f0;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #5a6065;
+      --border-color: #e2ded4;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+      --neutral-badge: #f1f5f9;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.7;
+      padding: 24px 16px 60px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar-container {
+      margin-top: 16px;
+      background-color: #e5e7eb;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.unanswered-highlight {
+      border-color: #f59e0b;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .question-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .question-status-badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background-color: var(--neutral-badge);
+      color: var(--text-muted);
+    }
+
+    .statement {
+      font-size: 1rem;
+      color: var(--text-main);
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #faf9f6;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .option-label:hover {
+      background-color: var(--primary-light);
+      border-color: #93c5fd;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      margin-right: 12px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .option-text {
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    /* Selected Option State */
+    .option-label.selected {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* Result States */
+    .option-label.correct {
+      background-color: var(--success-bg) !important;
+      border-color: var(--success-border) !important;
+      color: var(--success-text) !important;
+      font-weight: 600;
+    }
+
+    .option-label.incorrect {
+      background-color: var(--error-bg) !important;
+      border-color: var(--error-border) !important;
+      color: var(--error-text) !important;
+    }
+
+    .resolution-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      display: none;
+    }
+
+    .resolution-box h4 {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .resolution-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .actions-section {
+      text-align: center;
+      margin: 32px 0;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: #64748b;
+      margin-left: 12px;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    /* Scoreboard Banner */
+    .score-summary {
+      display: none;
+      background-color: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .score-summary h2 {
+      font-size: 1.6rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .score-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    .score-message {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Reference Tables Section */
+    .summary-section {
+      display: none;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-top: 36px;
+    }
+
+    .summary-section h3 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #faf8f5;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 10px 40px 10px;
+      }
+      .question-card, header, .score-summary, .summary-section {
+        padding: 20px 16px;
+      }
+      .btn {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .btn-secondary {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <h1>Simulado FAURGS: Protocolos de Transporte e Portas</h1>
+      <p>Caderno de questões focado em confiabilidade TCP vs velocidade UDP e memorização de portas padrão (HTTP, HTTPS, DNS, SSH, DHCP).</p>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="status-text" id="statusText">0 de 10 questões respondidas</div>
+    </header>
+
+    <!-- Score Display -->
+    <div class="score-summary" id="scoreSummary">
+      <h2>Resultado do Simulado</h2>
+      <div class="score-number" id="scoreValue">0/10</div>
+      <p class="score-message" id="scoreMessage">Confira abaixo a resolução detalhada de cada questão no próprio caderno.</p>
+      <button class="btn btn-secondary" onclick="restartQuiz()">Refazer Simulado</button>
+    </div>
+
+    <!-- Quiz Questions Container -->
+    <div id="quizContainer"></div>
+
+    <!-- Submit Button Section -->
+    <div class="actions-section" id="actionButtons">
+      <button class="btn" id="submitBtn" onclick="finishQuiz()">Finalizar e Ver Resultado</button>
+    </div>
+
+    <!-- Consolidated Reference Tables -->
+    <div class="summary-section" id="referenceSection">
+      <h3>Gabarito e Mapeamento de Serviços</h3>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Questão</th>
+              <th>Gabarito</th>
+              <th>Assunto Principal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td>C</td><td>Confiabilidade do TCP versus ausência de conexão no UDP</td></tr>
+            <tr><td>02</td><td>C</td><td>Portas padrão dos protocolos SSH, HTTPS e DHCP</td></tr>
+            <tr><td>03</td><td>C</td><td>Cabeçalhos e multiplexação por portas no TCP e UDP</td></tr>
+            <tr><td>04</td><td>A</td><td>Associação entre protocolos de aplicação (HTTP, DNS) e transporte</td></tr>
+            <tr><td>05</td><td>C</td><td>Funcionamento do DNS e DHCP na camada de transporte</td></tr>
+            <tr><td>06</td><td>A</td><td>Mapeamento de serviços de aplicação para portas de transporte</td></tr>
+            <tr><td>07</td><td>C</td><td>Mecanismos de controle de fluxo e congestionamento no TCP</td></tr>
+            <tr><td>08</td><td>E</td><td>Análise de estados de sockets TCP e UDP</td></tr>
+            <tr><td>09</td><td>B</td><td>Estrutura de endereçamento por portas e tupla de conexão</td></tr>
+            <tr><td>10</td><td>A</td><td>Regras de filtragem de pacotes em firewalls por portas de destino</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Resumo Consolidado de Serviços e Portas Padrão</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Serviço / Aplicação</th>
+              <th>Sigla</th>
+              <th>Protocolo</th>
+              <th>Porta</th>
+              <th>Função Principal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Secure Shell</td><td>SSH</td><td>TCP</td><td>22</td><td>Acesso remoto seguro e administração criptografada</td></tr>
+            <tr><td>Domain Name System</td><td>DNS</td><td>UDP / TCP</td><td>53</td><td>Resolução de nomes (UDP) e transferência de zonas (TCP)</td></tr>
+            <tr><td>Dynamic Host Configuration (Servidor)</td><td>DHCP</td><td>UDP</td><td>67</td><td>Escuta de requisições de configuração de IP na rede local</td></tr>
+            <tr><td>Dynamic Host Configuration (Cliente)</td><td>DHCP</td><td>UDP</td><td>68</td><td>Recepção de ofertas e confirmações de IP pelo cliente</td></tr>
+            <tr><td>Hypertext Transfer Protocol</td><td>HTTP</td><td>TCP</td><td>80</td><td>Transferência não cifrada de documentos hipermídia</td></tr>
+            <tr><td>Hypertext Transfer Protocol Secure</td><td>HTTPS</td><td>TCP</td><td>443</td><td>Transferência cifrada Web com suporte a TLS/SSL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const questionsData = [
+      {
+        id: 1,
+        title: "Questão 01",
+        statement: "Considere as afirmações abaixo sobre os protocolos de transporte TCP (Transmission Control Protocol) e UDP (User Datagram Protocol).\n\nI - O TCP oferece um fluxo de bytes fim a fim confiável, garantindo a entrega e a ordenação dos dados mesmo quando a rede subjacente é não confiável.\nII - O UDP é utilizado para a transmissão de vídeo e streaming em tempo real porque garante que os dados serão recebidos estritamente na mesma ordem em que foram transmitidos.\nIII - Tanto o TCP quanto o UDP utilizam \"portas\" associadas a processos para identificar onde entregar a carga útil dos pacotes de dados no sistema de destino.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "(A) Apenas I." },
+          { letter: "B", text: "(B) Apenas II." },
+          { letter: "C", text: "(C) Apenas I e III." },
+          { letter: "D", text: "(D) Apenas II e III." },
+          { letter: "E", text: "(E) I, II e III." }
+        ],
+        correct: "C",
+        resolution: "A assertiva I descreve adequadamente a propriedade central do protocolo TCP, que consiste em oferecer um fluxo de bytes confiável e ponta a ponta sobre uma infraestrutura de rede subjacente inerentemente não confiável. A assertiva II é incorreta pois o protocolo UDP não oferece garantias de ordenação nem de entrega dos datagramas, sendo escolhido em transmissões de vídeo e tempo real justamente por dispensar confirmações de recepção e favorecer a baixa latência. A assertiva III é verdadeira, visto que tanto o TCP quanto o UDP empregam identificadores de 16 bits denominados portas para associar pacotes de transporte aos processos receptores no host final. Dessa forma, confirma-se a alternativa C como gabarito oficial."
+      },
+      {
+        id: 2,
+        title: "Questão 02",
+        statement: "Considere as afirmações a respeito dos serviços da camada de aplicação e de suas portas padrão de transporte na arquitetura TCP/IP.\n\nI - O protocolo SSH (Secure Shell) utiliza, por padrão, a porta TCP 22 para estabelecer conexões de terminal remoto criptografadas e seguras.\nII - O protocolo HTTPS utiliza, por padrão, a porta TCP 8080 para a transferência cifrada de conteúdo na Web com suporte a TLS/SSL.\nIII - O serviço DHCP utiliza o protocolo UDP, operando na porta 67 para o servidor escutar requisições de clientes e na porta 68 para o cliente receber as respostas de configuração de rede.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "(A) Apenas I." },
+          { letter: "B", text: "(B) Apenas II." },
+          { letter: "C", text: "(C) Apenas I e III." },
+          { letter: "D", text: "(D) Apenas II e III." },
+          { letter: "E", text: "(E) I, II e III." }
+        ],
+        correct: "C",
+        resolution: "A assertiva I está correta ao indicar que o protocolo SSH utiliza a porta TCP 22 para prover um canal de comunicação de terminal remoto com criptografia forte. A assertiva II é falsa porque o padrão estabelecido pela Internet Assigned Numbers Authority para conexões HTTPS com segurança TLS/SSL é a porta TCP 443, ao passo que a porta 8080 representa apenas uma alternativa secundária para servidores de teste ou proxies sem garantia de cifragem padrão. A assertiva III é correta ao expor o funcionamento do protocolo DHCP sobre a camada de transporte UDP, valendo-se da porta 67 para o servidor e da porta 68 para a escuta do cliente durante o processo de atribuição dinâmica de endereços de rede. Portanto, a opção correta é a alternativa C."
+      },
+      {
+        id: 3,
+        title: "Questão 03",
+        statement: "Os dois principais protocolos da camada de transporte da arquitetura TCP/IP são o User Datagram Protocol (UDP) e o Transmission Control Protocol (TCP). Com relação às características operacionais e estruturais desses dois protocolos, é correto afirmar que",
+        options: [
+          { letter: "A", text: "(A) tanto o UDP quanto o TCP são orientados à conexão, exigindo o estabelecimento prévio de enlace lógico através do three-way handshake antes do envio de dados." },
+          { letter: "B", text: "(B) o UDP implementa nativamente o controle de fluxo baseado em janela deslizante para evitar o transbordamento do buffer de recepção." },
+          { letter: "C", text: "(C) tanto o UDP quanto o TCP transportam informação de número de porta de origem e número de porta de destino em seus cabeçalhos, permitindo a multiplexação de aplicações." },
+          { letter: "D", text: "(D) o UDP emprega o conceito de porta-fonte e porta-destino, enquanto o TCP não emprega o conceito de portas." },
+          { letter: "E", text: "(E) tanto o UDP quanto o TCP transportam informação de número de sequência, o que permite que aplicações recuperem a ordem de envio das informações." }
+        ],
+        correct: "C",
+        resolution: "A alternativa C reflete com precisão a arquitetura básica do modelo TCP/IP, na qual tanto o TCP quanto o UDP incluem campos para porta de origem e porta de destino em seus respetivos cabeçalhos de transporte, viabilizando o mecanismo de multiplexação e demultiplexação de dados. A alternativa A é incorreta porque o protocolo UDP não é orientado à conexão e não executa o aperto de mão de três vias (three-way handshake). A alternativa B está incorreta visto que o UDP não provê controle de fluxo ou janelas deslizantes. A alternativa D é falsa pois o TCP faz uso extensivo e obrigatório do conceito de portas. Por fim, a alternativa E falha ao atribuir ao UDP a presença de números de sequência para reordenação de pacotes, recurso existente exclusivamente no cabeçalho TCP."
+      },
+      {
+        id: 4,
+        title: "Questão 04",
+        statement: "Preencha corretamente as lacunas do texto a seguir.\n\nNa arquitetura TCP/IP, as aplicações que necessitam de transferência de dados confiável e sem perdas utilizam o protocolo __________, que opera por padrão na porta __________ para requisições Web não criptografadas via HTTP. Por outro lado, para serviços de resolução de nomes de domínio (DNS), o protocolo de transporte utilizado de forma preferencial em consultas rápidas de clientes é o __________, operando na porta padrão __________. \n\nA sequência correta que preenche as lacunas é:",
+        options: [
+          { letter: "A", text: "(A) TCP — 80 — UDP — 53" },
+          { letter: "B", text: "(B) UDP — 8080 — TCP — 53" },
+          { letter: "C", text: "(C) TCP — 443 — UDP — 67" },
+          { letter: "D", text: "(D) UDP — 80 — TCP — 68" },
+          { letter: "E", text: "(E) TCP — 22 — UDP — 443" }
+        ],
+        correct: "A",
+        resolution: "A primeira e a segunda lacunas devem ser preenchidas por TCP e 80, visto que a navegação Web não criptografada via protocolo HTTP requer uma transferência de dados integralmente confiável e sem perdas, utilizando a porta bem conhecida 80 sobre o protocolo de transporte orientado à conexão. A terceira e a quarta lacunas referem-se à resolução de nomes de domínio por meio do protocolo DNS, o qual emprega preferencialmente o protocolo UDP na porta 53 para realizar consultas rápidas e de baixo overhead enviadas por clientes de rede. Dessa forma, a combinação correta preenche a alternativa A."
+      },
+      {
+        id: 5,
+        title: "Questão 05",
+        statement: "A respeito dos protocolos DNS e DHCP e da forma como interagem com a camada de transporte, considere as seguintes afirmações:\n\nI - O DNS utiliza primariamente o protocolo UDP na porta 53 para consultas normais de resolução de nomes enviadas pelos clientes, porém pode recorrer ao TCP na mesma porta 53 para operações de transferência de zona (zone transfer) entre servidores ou quando a resposta excede o tamanho limite do datagrama.\nII - O DHCP opera sobre o protocolo UDP utilizando as portas 67 (servidor) e 68 (cliente), pois necessita realizar transmissões em broadcast na rede local antes que o cliente possua um endereço IP individual válido.\nIII - O protocolo DHCP opera na camada de transporte do modelo OSI, substituindo o protocolo TCP em redes locais para proporcionar maior velocidade no envio de quadros Ethernet.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "(A) Apenas I." },
+          { letter: "B", text: "(B) Apenas III." },
+          { letter: "C", text: "(C) Apenas I e II." },
+          { letter: "D", text: "(D) Apenas II e III." },
+          { letter: "E", text: "(E) I, II e III." }
+        ],
+        correct: "C",
+        resolution: "A assertiva I retrata com exatidão a versatilidade do protocolo DNS, o qual opera por padrão via UDP na porta 53 para consultas leves de clientes, mas migra para TCP na mesma porta 53 quando necessita realizar transferências de zona entre servidores (zone transfer) ou quando a resposta ultrapassa os limites dimensionais do datagrama UDP. A assertiva II é verdadeira ao explicar que o DHCP necessita do transporte UDP nas portas 67 e 68 para emitir pacotes de broadcast antes do estabelecimento de um endereço IP válido no cliente. A assertiva III é incorreta porque o DHCP é um protocolo posicionado na camada de aplicação e depende inteiramente dos serviços do UDP na camada de transporte, não o substituindo. Logo, apenas os itens I e II estão corretos, confirmando a alternativa C."
+      },
+      {
+        id: 6,
+        title: "Questão 06",
+        statement: "Associe os protocolos da camada de aplicação apresentados na Coluna 1 com suas respectivas portas e protocolos de transporte padrão listados na Coluna 2.\n\nColuna 1\n1. HTTP\n2. HTTPS\n3. SSH\n4. DHCP (Servidor)\n\nColuna 2\n(   ) Porta 443 / TCP\n(   ) Porta 67 / UDP\n(   ) Porta 80 / TCP\n(   ) Porta 22 / TCP\n\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+        options: [
+          { letter: "A", text: "(A) 2 — 4 — 1 — 3" },
+          { letter: "B", text: "(B) 1 — 3 — 2 — 4" },
+          { letter: "C", text: "(C) 2 — 3 — 1 — 4" },
+          { letter: "D", text: "(D) 4 — 2 — 3 — 1" },
+          { letter: "E", text: "(E) 3 — 4 — 1 — 2" }
+        ],
+        correct: "A",
+        resolution: "O mapeamento entre os serviços da camada de aplicação e as suas portas padrão de transporte demonstra que o protocolo HTTPS corresponde à porta 443 sobre TCP. O serviço de servidor DHCP relaciona-se com a porta 67 sobre UDP. O protocolo HTTP não seguro vincula-se à porta 80 sobre TCP. Finalmente, o serviço SSH para gerenciamento remoto seguro opera sobre a porta 22 via TCP. A ordenação vertical dos parênteses resultante é 2, 4, 1 e 3, o que corresponde exatamente à alternativa A."
+      },
+      {
+        id: 7,
+        title: "Questão 07",
+        statement: "Considere as asserções a respeito dos mecanismos de confiabilidade e controle existentes na camada de transporte:\n\nI - O controle de fluxo no protocolo TCP busca impedir que um transmissor muito rápido envie dados em velocidade superior à capacidade de processamento e armazenamento do buffer do receptor.\nII - O mecanismo de controle de congestionamento fim a fim existente no protocolo TCP consiste em ajustar dinamicamente a taxa de envio de dados para evitar a saturação dos roteadores e enlaces da rede intermediária.\nIII - O protocolo UDP provê controle de congestionamento por meio da limitação da retransmissão de quadros de enlace que apresentem erros de verificação.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "(A) Apenas I." },
+          { letter: "B", text: "(B) Apenas II." },
+          { letter: "C", text: "(C) Apenas I e II." },
+          { letter: "D", text: "(D) Apenas II e III." },
+          { letter: "E", text: "(E) I, II e III." }
+        ],
+        correct: "C",
+        resolution: "A assertiva I define adequadamente o conceito de controle de fluxo no protocolo TCP, procedimento orientado pelo receptor para impedir o esgotamento do seu buffer de recepção por um transmissor excessivamente veloz. A assertiva II traduz corretamente o controle de congestionamento do TCP, uma dinâmica fim a fim que modula a taxa de injeção de pacotes na rede para prevenir a saturação dos roteadores e links intermediários. A assertiva III apresenta um equívoco conceitual, pois o protocolo UDP não possui nenhum mecanismo interno de controle de congestionamento, de verificação de fluxo ou de retransmissão de quadros. Dessa forma, os itens I e II são os únicos verdadeiros, resultando na opção C."
+      },
+      {
+        id: 8,
+        title: "Questão 08",
+        statement: "Ao analisar o estado dos sockets de transporte em um servidor executando o sistema operacional GNU/Linux com o auxílio de utilitários de rede, um administrador observou que as portas TCP 80, 443 e 22 apresentavam a indicação de estado LISTEN, enquanto uma porta aberta sob o protocolo UDP 67 não exibia qualquer indicação de estado de conexão.\n\nCom base nas características dos protocolos da camada de transporte, considere as afirmações:\n\nI - O servidor possui serviços Web ativos para responder requisições HTTP na porta 80 e HTTPS na porta 443 via protocolo TCP.\nII - O estado LISTEN na porta 22 confirma que o serviço SSH está aguardando conexões orientadas à conexão de clientes remotos.\nIII - O socket UDP na porta 67 refere-se ao serviço do servidor DHCP, o qual não exibe o estado LISTEN por se tratar de um protocolo não orientado à conexão.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "(A) Apenas I." },
+          { letter: "B", text: "(B) Apenas I e II." },
+          { letter: "C", text: "(C) Apenas II e III." },
+          { letter: "D", text: "(D) Apenas I e III." },
+          { letter: "E", text: "(E) I, II e III." }
+        ],
+        correct: "E",
+        resolution: "As afirmações formuladas com base no estado dos sockets do sistema operacional confirmam que as portas TCP 80 e 443 alocam os serviços HTTP e HTTPS para recepção de requisições Web. O estado LISTEN observado na porta TCP 22 certifica que o servidor SSH está ativo e pronto para negociar conexões criptografadas com clientes remotos. A assertiva III traz uma constatação fundamental sobre a arquitetura dos sistemas operacionais e protocolos: o serviço DHCP operando na porta UDP 67 não exibe o estado LISTEN porque o protocolo UDP é não orientado à conexão e não mantém tabela de estados de sessão no kernel. Todos os itens estão corretos, o que valida a alternativa E."
+      },
+      {
+        id: 9,
+        title: "Questão 09",
+        statement: "A Internet Assigned Numbers Authority (IANA) padroniza as faixas de portas de transporte TCP e UDP. Sobre o mapeamento de portas e a identificação de conexões na arquitetura TCP/IP, assinale a alternativa INCORRETA.",
+        options: [
+          { letter: "A", text: "(A) As portas conhecidas (Well-Known Ports) situam-se no intervalo de 0 a 1023 e são reservadas para serviços padronizados de infraestrutura, como SSH (22), HTTP (80) e HTTPS (443)." },
+          { letter: "B", text: "(B) O protocolo UDP dispensa o uso de portas de origem e destino em seus datagramas, dependendo exclusivamente dos endereços IP da camada de rede para direcionar a carga útil aos processos." },
+          { letter: "C", text: "(C) A identificação unívoca de uma conexão TCP ativa entre dois computadores na rede é determinada por uma tupla composta por endereço IP de origem, porta de origem, endereço IP de destino e porta de destino." },
+          { letter: "D", text: "(D) O tamanho do campo reservado para o número de porta no cabeçalho tanto do TCP quanto do UDP é de 16 bits, o que permite um total teórico de 65.536 portas." },
+          { letter: "E", text: "(E) Portas dinâmicas ou efêmeras são alocadas temporariamente pelo sistema operacional do cliente para estabelecer conexões de saída com portas bem conhecidas dos servidores." }
+        ],
+        correct: "B",
+        resolution: "A alternativa B é incorreta e constitui o gabarito da questão porque o protocolo UDP requer obrigatoriamente a presença dos campos de porta de origem e porta de destino em seu cabeçalho para realizar o processo de multiplexação e entrega de dados no nível de processo. As demais alternativas estão corretas: o intervalo de 0 a 1023 engloba as portas bem conhecidas registradas pela IANA; a identificação de conexões TCP exige a quádrupla formada pelos dois endereços IP e pelas duas portas de transporte; o campo reservado para a porta possui 16 bits de extensão, permitindo 65.536 valores; e as portas efêmeras são alocadas dinamicamente para os clientes durante o estabelecimento da comunicação de saída."
+      },
+      {
+        id: 10,
+        title: "Questão 10",
+        statement: "Uma equipe de infraestrutura precisa configurar as regras de um firewall para liberar o tráfego essencial de comunicação de uma sub-rede corporativa. Os serviços a serem liberados incluem:\n\n1. Acesso a terminal remoto com criptografia forte (SSH).\n2. Resolução de nomes de domínio por estações de trabalho (DNS).\n3. Obtenção dinâmica de endereços IP junto ao servidor de rede (DHCP Servidor).\n4. Navegação Web segura e autenticada via TLS/SSL (HTTPS).\n\nPara liberar corretamente o tráfego necessário, o firewall deve permitir a passagem das conexões direcionadas aos respectivos protocolos de transporte e portas de destino:",
+        options: [
+          { letter: "A", text: "(A) TCP / porta 22 — UDP / porta 53 — UDP / porta 67 — TCP / porta 443" },
+          { letter: "B", text: "(B) UDP / porta 22 — TCP / porta 53 — TCP / porta 68 — TCP / porta 80" },
+          { letter: "C", text: "(C) TCP / porta 23 — UDP / porta 53 — UDP / porta 68 — TCP / porta 8080" },
+          { letter: "D", text: "(D) TCP / porta 22 — TCP / porta 80 — UDP / porta 67 — TCP / porta 443" },
+          { letter: "E", text: "(E) UDP / porta 22 — UDP / porta 53 — TCP / porta 67 — TCP / porta 443" }
+        ],
+        correct: "A",
+        resolution: "Para a elaboração correta de regras em firewalls de borda ou de host, deve-se mapear com exatidão o protocolo de transporte e a porta de destino correspondentes a cada serviço requisitado. O protocolo SSH requer permissão para TCP na porta 22. A resolução de nomes de domínio via DNS requer o transporte UDP na porta 53. O serviço de atribuição dinâmica de endereçamento por servidor DHCP demanda UDP na porta 67. O tráfego Web seguro codificado via HTTPS exige a liberação de conexões TCP na porta 443. Essa correspondência exata encontra-se disposta na alternativa A."
+      }
+    ];
+
+    const userAnswers = {};
+    let isFinished = false;
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      questionsData.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `question-card-${q.id}`;
+
+        const questionHeader = document.createElement("div");
+        questionHeader.className = "question-header";
+        
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.innerText = q.title;
+
+        const badge = document.createElement("span");
+        badge.className = "question-status-badge";
+        badge.id = `badge-${q.id}`;
+        badge.innerText = "Não respondida";
+
+        questionHeader.appendChild(title);
+        questionHeader.appendChild(badge);
+
+        const statement = document.createElement("div");
+        statement.className = "statement";
+        statement.innerText = q.statement;
+
+        const optionsList = document.createElement("div");
+        optionsList.className = "options-list";
+
+        q.options.forEach(opt => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${q.id}-${opt.letter}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${q.id}`;
+          radio.value = opt.letter;
+          radio.onchange = () => selectOption(q.id, opt.letter);
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "option-text";
+          textSpan.innerText = opt.text;
+
+          label.appendChild(radio);
+          label.appendChild(textSpan);
+          optionsList.appendChild(label);
+        });
+
+        const resolutionBox = document.createElement("div");
+        resolutionBox.className = "resolution-box";
+        resolutionBox.id = `resolution-${q.id}`;
+        resolutionBox.innerHTML = `
+          <h4>Resolução e Comentário:</h4>
+          <p>${q.resolution}</p>
+        `;
+
+        card.appendChild(questionHeader);
+        card.appendChild(statement);
+        card.appendChild(optionsList);
+        card.appendChild(resolutionBox);
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(questionId, letter) {
+      if (isFinished) return;
+
+      userAnswers[questionId] = letter;
+
+      // Update selection styling
+      const q = questionsData.find(item => item.id === questionId);
+      q.options.forEach(opt => {
+        const label = document.getElementById(`label-${questionId}-${opt.letter}`);
+        if (opt.letter === letter) {
+          label.classList.add("selected");
+        } else {
+          label.classList.remove("selected");
+        }
+      });
+
+      // Update status badge
+      const badge = document.getElementById(`badge-${questionId}`);
+      badge.innerText = "Respondida";
+      badge.style.backgroundColor = "#e0f2fe";
+      badge.style.color = "#0369a1";
+
+      // Remove highlight border if present
+      document.getElementById(`question-card-${questionId}`).classList.remove("unanswered-highlight");
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = questionsData.length;
+      const percent = (answeredCount / total) * 100;
+
+      document.getElementById("progressBar").style.width = `${percent}%`;
+      document.getElementById("statusText").innerText = `${answeredCount} de ${total} questões respondidas`;
+    }
+
+    function finishQuiz() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = questionsData.length;
+
+      if (answeredCount < total) {
+        const confirmFinish = confirm(`Você respondeu ${answeredCount} de ${total} questões. Deseja finalizar mesmo assim?`);
+        if (!confirmFinish) {
+          // Highlight unanswered questions
+          questionsData.forEach(q => {
+            if (!userAnswers[q.id]) {
+              document.getElementById(`question-card-${q.id}`).classList.add("unanswered-highlight");
+            }
+          });
+          return;
+        }
+      }
+
+      isFinished = true;
+      let score = 0;
+
+      questionsData.forEach(q => {
+        const selected = userAnswers[q.id];
+        const correct = q.correct;
+
+        // Disable all radio buttons
+        const radios = document.querySelectorAll(`input[name="q${q.id}"]`);
+        radios.forEach(r => r.disabled = true);
+
+        const badge = document.getElementById(`badge-${q.id}`);
+
+        if (selected === correct) {
+          score++;
+          badge.innerText = "Correto";
+          badge.style.backgroundColor = "var(--success-bg)";
+          badge.style.color = "var(--success-text)";
+        } else if (selected) {
+          badge.innerText = "Incorreto";
+          badge.style.backgroundColor = "var(--error-bg)";
+          badge.style.color = "var(--error-text)";
+        } else {
+          badge.innerText = "Não respondida";
+          badge.style.backgroundColor = "#f3f4f6";
+          badge.style.color = "#6b7280";
+        }
+
+        // Highlight options
+        q.options.forEach(opt => {
+          const label = document.getElementById(`label-${q.id}-${opt.letter}`);
+          label.style.cursor = "default";
+
+          if (opt.letter === correct) {
+            label.classList.add("correct");
+          } else if (opt.letter === selected && selected !== correct) {
+            label.classList.add("incorrect");
+          }
+        });
+
+        // Display individual resolution block
+        document.getElementById(`resolution-${q.id}`).style.display = "block";
+      });
+
+      // Display Score Summary Banner
+      const scoreSummary = document.getElementById("scoreSummary");
+      document.getElementById("scoreValue").innerText = `${score} / ${total}`;
+      
+      const percentage = (score / total) * 100;
+      let msg = "";
+      if (percentage === 100) {
+        msg = "Excelente! Você demonstrou domínio completo dos conteúdos cobrados pela FAURGS.";
+      } else if (percentage >= 70) {
+        msg = "Ótimo desempenho! Você possui um forte conhecimento em protocolos e portas de rede.";
+      } else if (percentage >= 50) {
+        msg = "Bom trabalho! Revise os pontos em que houve dúvida para consolidar seus conhecimentos.";
+      } else {
+        msg = "Continue praticando! Leia atentamente as resoluções abaixo para fixar o conteúdo.";
+      }
+      document.getElementById("scoreMessage").innerText = msg;
+      scoreSummary.style.display = "block";
+
+      // Display Summary & Reference Section
+      document.getElementById("referenceSection").style.display = "block";
+
+      // Scroll to top score summary
+      scoreSummary.scrollIntoView({ behavior: "smooth" });
+
+      // Hide submit button
+      document.getElementById("submitBtn").style.display = "none";
+    }
+
+    function restartQuiz() {
+      isFinished = false;
+      for (let key in userAnswers) delete userAnswers[key];
+
+      document.getElementById("scoreSummary").style.display = "none";
+      document.getElementById("referenceSection").style.display = "none";
+      document.getElementById("submitBtn").style.display = "inline-block";
+
+      renderQuiz();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Initial render
+    renderQuiz();
+  </script>
+</body>
+</html>

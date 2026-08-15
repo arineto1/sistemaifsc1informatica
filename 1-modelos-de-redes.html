@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Reta Final Completo: Modelos OSI e TCP/IP - IFSC (FAURGS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Utility highlights for rapid visual absorption */
+        .grifo {
+            background-color: #fef08a; /* Soft Yellow */
+            color: #0f172a;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-verde {
+            background-color: #dcfce7; /* Soft Green */
+            color: #14532d;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-vermelho {
+            background-color: #fee2e2; /* Soft Red */
+            color: #7f1d1d;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-azul {
+            background-color: #e0f2fe; /* Soft Blue */
+            color: #0c4a6e;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-roxo {
+            background-color: #f3e8ff; /* Soft Purple */
+            color: #581c87;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-yellow-200 selection:text-slate-900">
+
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 backdrop-blur-md bg-white/95">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="bg-brand-600 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wider uppercase">
+                    IFSC - FAURGS
+                </span>
+                <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                    Redes de Computadores: Reta Final
+                </h1>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-slate-600">
+                <a href="#fundamentos" class="hover:text-brand-600 px-2 py-1 transition-colors">Fundamentos</a>
+                <a href="#tabela" class="hover:text-brand-600 px-2 py-1 transition-colors">Tabela Mestra</a>
+                <a href="#camadas-detalhadas" class="hover:text-brand-600 px-2 py-1 transition-colors">Camadas</a>
+                <a href="#protocolos-portas" class="hover:text-brand-600 px-2 py-1 transition-colors">Portas & Protocolos</a>
+                <a href="#equipamentos" class="hover:text-brand-600 px-2 py-1 transition-colors">Equipamentos</a>
+                <a href="#pegadinhas" class="hover:text-brand-600 px-2 py-1 transition-colors text-red-600 font-semibold">Pegadinhas FAURGS</a>
+                <a href="#mnemonicos" class="hover:text-brand-600 px-2 py-1 transition-colors">Mnemônicos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow space-y-12 w-full">
+
+        <!-- REPRODUTOR DE ÁUDIO INTEGRADO -->
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-headphones text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Áudio da Aula / Resumo Guiado</h2>
+                        <p class="text-xs text-slate-500">Ouça a aula enquanto acompanha o texto com destaques visualmente grifados.</p>
+                    </div>
+                </div>
+
+                <!-- Campo para troca dinâmica de arquivo MP3 -->
+                <div class="flex items-center gap-2 bg-white p-2 border border-slate-200 rounded-xl text-xs">
+                    <label for="mp3PathInput" class="font-medium text-slate-600 shrink-0">
+                        <i class="fa-regular fa-file-audio text-slate-400 mr-1"></i>Arquivo MP3:
+                    </label>
+                    <input type="text" id="mp3PathInput" value="audio1.mp3" 
+                           placeholder="ex: audio1.mp3" 
+                           class="bg-slate-50 border border-slate-300 text-slate-800 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-600 w-36 sm:w-48 font-mono">
+                    <button onclick="updateAudioSource()" 
+                            class="bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1 rounded font-medium transition-colors text-xs">
+                        Carregar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Player HTML5 Integrado -->
+            <div class="space-y-2">
+                <audio id="mainAudioPlayer" controls class="w-full rounded-lg focus:outline-none h-12">
+                    <source id="audioSource" src="audio1.mp3" type="audio/mpeg">
+                    Seu navegador não suporta a reprodução de áudio em HTML5.
+                </audio>
+                <div class="flex flex-wrap justify-between items-center text-[11px] text-slate-500 px-1 gap-2">
+                    <span><i class="fa-solid fa-circle-info mr-1 text-slate-400"></i>O arquivo de áudio deve ser salvo na mesma pasta do arquivo HTML.</span>
+                    <div class="flex items-center gap-1 font-mono">
+                        <span class="text-slate-600 font-sans">Velocidade:</span>
+                        <button onclick="setPlaybackSpeed(1.0)" class="hover:text-brand-700 font-semibold px-1 py-0.5 rounded bg-white border border-slate-200">1.0x</button>
+                        <button onclick="setPlaybackSpeed(1.25)" class="hover:text-brand-700 font-semibold px-1 py-0.5 rounded bg-white border border-slate-200">1.25x</button>
+                        <button onclick="setPlaybackSpeed(1.5)" class="hover:text-brand-700 font-semibold px-1 py-0.5 rounded bg-white border border-slate-200">1.5x</button>
+                        <button onclick="setPlaybackSpeed(2.0)" class="hover:text-brand-700 font-semibold px-1 py-0.5 rounded bg-white border border-slate-200">2.0x</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTRODUÇÃO E TÍTULO -->
+        <section class="border-b border-slate-200 pb-6">
+            <div class="inline-block bg-brand-50 text-brand-800 border border-brand-200 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                Edital Professor EBTT IFSC - Disciplina: Informática / Redes
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Guia Definitivo de Memorização: Modelos OSI e TCP/IP
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Conteúdo <span class="font-bold">integralmente sintetizado</span> com foco estratégico nas cobranças recorrentes da banca <span class="grifo">FAURGS</span>. Domine divisões de camadas, Unidades de Dados (PDUs), encapsulamento, protocolos, portas e isolamento de domínios por equipamentos.
+            </p>
+        </section>
+
+        <!-- SEÇÃO 0: FUNDAMENTOS TEÓRICOS E ENCAPSULAMENTO -->
+        <section id="fundamentos" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">0. Conceitos Fundamentais e Arquitetura de Redes</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <!-- Modelo de Referência OSI -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-brand-600"></i> Modelo OSI (ISO/IEC 7498)
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Modelo conceitual <span class="grifo">estritamente teórico</span> criado pela ISO em 1984. Serve como padrão de referência para interconexão de sistemas abertos. É composto por <span class="grifo font-mono">7 camadas formais</span>.
+                    </p>
+                    <div class="bg-slate-50 p-2.5 rounded border border-slate-200 text-slate-700">
+                        <span class="font-bold text-slate-900 block mb-1">Ponto Focal para Prova:</span>
+                        O Modelo OSI <span class="grifo-vermelho">não implementa protocolos na prática</span>; ele padroniza funções para garantir interoperabilidade.
+                    </div>
+                </div>
+
+                <!-- Arquitetura TCP/IP -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-globe text-brand-600"></i> Arquitetura TCP/IP (Internet Protocol Suite)
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Arquitetura prática <span class="grifo-verde">prática e de fato</span> desenvolvida pela ARPANET/DoD. É orientada a protocolos reais. Pode ser abordada no edital em <span class="grifo">4 camadas</span> (RFC 1122 / Tanenbaum) ou <span class="grifo">5 camadas</span> (Kurose / Forouzan).
+                    </p>
+                    <div class="bg-slate-50 p-2.5 rounded border border-slate-200 text-slate-700">
+                        <span class="font-bold text-slate-900 block mb-1">Mapeamento Comercial de 5 Camadas:</span>
+                        1. Física, 2. Enlace, 3. Rede/Internet, 4. Transporte, 5. Aplicação (agrupa Sessão/Apresentação/Aplicação).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Encapsulamento de Dados -->
+            <div class="border border-slate-200 bg-slate-50/60 p-4 rounded-xl text-xs space-y-3">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-box-open text-slate-700"></i> O Processo de Encapsulamento e Desencapsulamento
+                </h3>
+                <p class="text-slate-600 leading-relaxed">
+                    À medida que os dados descendem na pilha de protocolos (L7 $\rightarrow$ L1), cada camada adiciona um <span class="grifo font-semibold">cabeçalho (Header)</span> com informações de controle. A camada de Enlace (L2) adiciona também um <span class="grifo-verde font-semibold">trailer (FCS - Frame Check Sequence)</span> para detecção de erros.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-center font-mono text-[11px]">
+                    <div class="p-2 bg-white rounded border border-slate-200">
+                        <span class="font-bold text-slate-900 block text-xs font-sans">L4 - Transporte</span>
+                        <span class="grifo-azul block mt-1">Segmento (TCP)</span>
+                        <span class="text-[10px] text-slate-500 font-sans">Header L4 + Dados</span>
+                    </div>
+                    <div class="p-2 bg-white rounded border border-slate-200">
+                        <span class="font-bold text-slate-900 block text-xs font-sans">L3 - Rede</span>
+                        <span class="grifo block mt-1">Pacote IP</span>
+                        <span class="text-[10px] text-slate-500 font-sans">Header L3 + Segmento</span>
+                    </div>
+                    <div class="p-2 bg-white rounded border border-slate-200">
+                        <span class="font-bold text-slate-900 block text-xs font-sans">L2 - Enlace</span>
+                        <span class="grifo-verde block mt-1">Quadro / Frame</span>
+                        <span class="text-[10px] text-slate-500 font-sans">Header L2 + Pacote + FCS</span>
+                    </div>
+                    <div class="p-2 bg-white rounded border border-slate-200">
+                        <span class="font-bold text-slate-900 block text-xs font-sans">L1 - Física</span>
+                        <span class="grifo-roxo block mt-1">Sinal Elétrico / Bit</span>
+                        <span class="text-[10px] text-slate-500 font-sans">Fluxo de Bits na Mídia</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 1: TABELA MESTRA DE CORRELAÇÃO -->
+        <section id="tabela" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">1. Tabela Mestra de Correlação Integral</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">
+                Resumo comparativo fluido das camadas, PDUs, funções vitais, protocolos e equipamentos de interconexão.
+            </p>
+
+            <!-- Visão Tabela Desktop (sem scroll horizontal) -->
+            <div class="hidden md:block w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+                <table class="w-full text-xs text-left border-collapse table-fixed">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 uppercase text-[11px] tracking-wider">
+                            <th class="p-2.5 w-[13%] border-r border-slate-200">Camada OSI</th>
+                            <th class="p-2.5 w-[13%] border-r border-slate-200">TCP/IP (5 Cam.)</th>
+                            <th class="p-2.5 w-[12%] border-r border-slate-200">PDU</th>
+                            <th class="p-2.5 w-[25%] border-r border-slate-200">Função Principal / Conceito-Chave</th>
+                            <th class="p-2.5 w-[21%] border-r border-slate-200">Protocolos Nativos</th>
+                            <th class="p-2.5 w-[16%]">Equipamentos / Dispositivos</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700 leading-relaxed">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">7. Aplicação</td>
+                            <td class="p-2.5 border-r border-slate-200">5. Aplicação</td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200">Dados / Mensagem</td>
+                            <td class="p-2.5 border-r border-slate-200">Interface de serviços de rede com programas e usuários.</td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">
+                                <span class="grifo">HTTP, HTTPS</span>, SMTP, POP3, IMAP, <span class="grifo">DNS, DHCP</span>, FTP, SNMP, SSH
+                            </td>
+                            <td class="p-2.5 font-medium">WAF, Proxy Cache, Load Balancer L7, Gateway de App</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">6. Apresentação</td>
+                            <td class="p-2.5 text-slate-400 italic border-r border-slate-200" rowspan="3">
+                                <span class="text-slate-500 font-normal">Agrupadas na Camada de Aplicação no TCP/IP</span>
+                            </td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200">Dados</td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                Sintaxe, semântica, <span class="grifo-verde">formatação</span>, <span class="grifo-verde">compressão</span> e <span class="grifo-verde">criptografia</span>.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">ASCII, EBCDIC, JPEG, MPEG, TLS/SSL</td>
+                            <td class="p-2.5 font-medium">Gateways de tradução de dados e codificadores</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">5. Sessão</td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200">Dados</td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                <span class="grifo-verde">Controle de diálogo</span>, turnos de fala e <span class="grifo-verde">checkpoints</span> de restauração.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">NetBIOS, RPC, Sockets (conceito)</td>
+                            <td class="p-2.5 font-medium">Servidores de sessão e APIs de conexão</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">4. Transporte</td>
+                            <td class="p-2.5 border-r border-slate-200 font-semibold">4. Transporte</td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                <span class="grifo">Segmento</span> (TCP)<br><span class="grifo">Datagrama</span> (UDP)
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                Comunicação <span class="grifo">processo-a-processo</span> (portas 0-65535) e controle fim a fim.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 font-mono text-[11px]">
+                                <span class="grifo-verde">TCP</span> (com conexão)<br><span class="grifo-azul">UDP</span> (sem conexão)
+                            </td>
+                            <td class="p-2.5 font-medium">Firewall Stateful (L4), Load Balancer L4</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">3. Rede</td>
+                            <td class="p-2.5 border-r border-slate-200 font-semibold">3. Rede / Internet</td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200"><span class="grifo">Pacote</span> / Datagrama IP</td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                Endereçamento lógico (IP) e <span class="grifo">roteamento</span> de dados entre sub-redes.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">
+                                IPv4, IPv6, <span class="grifo-vermelho">ICMP</span>, <span class="grifo-vermelho">ARP</span>, OSPF, BGP, RIP
+                            </td>
+                            <td class="p-2.5 font-medium">
+                                <span class="grifo">Roteador</span>, Switch Camada 3 (L3)
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">2. Enlace</td>
+                            <td class="p-2.5 border-r border-slate-200 font-semibold">2. Enlace de Dados</td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200"><span class="grifo">Quadro</span> (Frame)</td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                Endereçamento físico (<span class="grifo">MAC 48 bits</span>), enquadramento e detecção de erros.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">
+                                Ethernet (802.3), Wi-Fi (802.11), PPP, STP (802.1D)
+                            </td>
+                            <td class="p-2.5 font-medium">
+                                <span class="grifo">Switch L2</span>, Ponte (Bridge), Placa de Rede (NIC)
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">1. Física</td>
+                            <td class="p-2.5 border-r border-slate-200 font-semibold">1. Física</td>
+                            <td class="p-2.5 font-semibold text-slate-800 border-r border-slate-200"><span class="grifo">Bit</span></td>
+                            <td class="p-2.5 border-r border-slate-200">
+                                Transmissão bruta de sinais elétricos, ópticos ou RF pelo meio.
+                            </td>
+                            <td class="p-2.5 border-r border-slate-200 break-words font-mono text-[11px]">
+                                100BASE-TX, 1000BASE-T, RS-232, DSL
+                            </td>
+                            <td class="p-2.5 font-medium">
+                                <span class="grifo">Hub</span>, Repetidor, Access Point
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Visão Cartões Responsivos Mobile (Garantia de ZERO Scroll Horizontal) -->
+            <div class="block md:hidden space-y-3">
+                <div class="border border-slate-200 bg-white rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">7. Aplicação (OSI) / 5. Aplicação (TCP/IP)</span>
+                        <span class="grifo text-[10px]">PDU: Dados / Mensagem</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Interface com usuário e serviços de rede.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">HTTP, HTTPS, SMTP, POP3, IMAP, DNS, DHCP, FTP, SNMP, SSH</span></p>
+                    <p><span class="font-semibold text-slate-700">Equipamentos:</span> WAF, Proxy Cache, Load Balancer L7</p>
+                </div>
+                <div class="border border-slate-200 bg-slate-50/50 rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">6. Apresentação (OSI)</span>
+                        <span class="font-semibold text-slate-700 text-[10px]">PDU: Dados</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Sintaxe, semântica, <span class="grifo-verde">formatação</span>, <span class="grifo-verde">compressão</span> e <span class="grifo-verde">criptografia</span>.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">ASCII, EBCDIC, JPEG, MPEG, TLS/SSL</span></p>
+                </div>
+                <div class="border border-slate-200 bg-white rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">5. Sessão (OSI)</span>
+                        <span class="font-semibold text-slate-700 text-[10px]">PDU: Dados</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> <span class="grifo-verde">Controle de diálogo</span>, turnos de fala e <span class="grifo-verde">checkpoints</span> de restauração.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">NetBIOS, RPC, Sockets</span></p>
+                </div>
+                <div class="border border-slate-200 bg-slate-50/50 rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">4. Transporte (OSI e TCP/IP)</span>
+                        <span class="grifo text-[10px]">Segmento (TCP) / Datagrama (UDP)</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Comunicação <span class="grifo">processo-a-processo</span> (Portas 0-65535) e controle fim a fim.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">TCP (com conexão), UDP (sem conexão)</span></p>
+                    <p><span class="font-semibold text-slate-700">Equipamentos:</span> Firewall Stateful (L4)</p>
+                </div>
+                <div class="border border-slate-200 bg-white rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">3. Rede / Internet</span>
+                        <span class="grifo text-[10px]">PDU: Pacote / Datagrama IP</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Endereçamento lógico (IP) e <span class="grifo">roteamento</span> de dados.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">IPv4, IPv6, ICMP, ARP, OSPF, BGP, RIP</span></p>
+                    <p><span class="font-semibold text-slate-700">Equipamentos:</span> <span class="grifo">Roteador</span>, Switch L3</p>
+                </div>
+                <div class="border border-slate-200 bg-slate-50/50 rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">2. Enlace de Dados</span>
+                        <span class="grifo text-[10px]">PDU: Quadro (Frame)</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Endereçamento físico (<span class="grifo">MAC 48 bits</span>), enquadramento e erros.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">Ethernet (802.3), Wi-Fi (802.11), PPP, STP</span></p>
+                    <p><span class="font-semibold text-slate-700">Equipamentos:</span> <span class="grifo">Switch L2</span>, Bridge, Placa de Rede (NIC)</p>
+                </div>
+                <div class="border border-slate-200 bg-white rounded-lg p-3 text-xs space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                        <span class="font-bold text-slate-900">1. Física</span>
+                        <span class="grifo text-[10px]">PDU: Bit</span>
+                    </div>
+                    <p><span class="font-semibold text-slate-700">Função:</span> Transmissão bruta de sinais elétricos, ópticos ou RF pelo meio.</p>
+                    <p><span class="font-semibold text-slate-700">Protocolos:</span> <span class="font-mono text-[11px]">100BASE-TX, 1000BASE-T, RS-232, DSL</span></p>
+                    <p><span class="font-semibold text-slate-700">Equipamentos:</span> <span class="grifo">Hub</span>, Repetidor, Access Point</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: DETALHAMENTO TÉCNICO DAS CAMADAS -->
+        <section id="camadas-detalhadas" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">2. Análise Detalhada por Camada</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                
+                <!-- Camada Física -->
+                <div class="border border-slate-200 bg-white rounded-xl p-4 space-y-2 hover:border-slate-300 transition-colors">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Camada Física (L1)
+                        </h3>
+                        <span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">PDU: Bit</span>
+                    </div>
+                    <ul class="text-slate-600 space-y-1.5 list-disc list-inside">
+                        <li><span class="font-semibold text-slate-800">Responsabilidades:</span> Especificações mecânicas, elétricas, funcionais e procedimentais do meio de transmissão. Define níveis de voltagem, taxa de bits (bps) e sincronização.</li>
+                        <li><span class="font-semibold text-slate-800">Padrões do Meio:</span> Coaxial, Par Trançado (UTP Cat5e/6/6a), Fibra Óptica (SMF/MMF), Ondas de Rádio.</li>
+                        <li><span class="font-semibold text-slate-800">Dispositivos Principais:</span> <span class="grifo">Hub</span> e <span class="grifo">Repetidor</span>. Atuam como regeneradores de sinal elétrico, sem examinar endereços MAC ou IP.</li>
+                    </ul>
+                </div>
+
+                <!-- Camada de Enlace -->
+                <div class="border border-slate-200 bg-white rounded-xl p-4 space-y-2 hover:border-slate-300 transition-colors">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>Camada de Enlace de Dados (L2)
+                        </h3>
+                        <span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">PDU: Quadro (Frame)</span>
+                    </div>
+                    <ul class="text-slate-600 space-y-1.5 list-disc list-inside">
+                        <li><span class="font-semibold text-slate-800">Responsabilidades:</span> Transferência confiável no enlace local, enquadramento (framing), endereçamento físico <span class="grifo">MAC (48 bits / 6 octetos hexadecimais)</span> e checagem de erro com FCS/CRC.</li>
+                        <li><span class="font-semibold text-slate-800">Subcamadas IEEE 802:</span>
+                            <div class="ml-4 mt-1 space-y-1">
+                                <div>1. <span class="grifo-azul">LLC (802.2)</span>: Controle de Enlace Lógico; interface com a camada de rede superior.</div>
+                                <div>2. <span class="grifo-azul">MAC (802.3 / 802.11)</span>: Controle de Acesso ao Meio físico.</div>
+                            </div>
+                        </li>
+                        <li><span class="font-semibold text-slate-800">Mecanismos de Acesso ao Meio:</span>
+                            <div class="ml-4 mt-1 space-y-0.5">
+                                <div>• <span class="grifo font-mono">CSMA/CD:</span> Ethernet em meio compartilhado Half-Duplex (Detecta Colisão).</div>
+                                <div>• <span class="grifo font-mono">CSMA/CA:</span> Wi-Fi 802.11 sem fio (Evita Colisão via RTS/CTS).</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Camada de Rede -->
+                <div class="border border-slate-200 bg-white rounded-xl p-4 space-y-2 hover:border-slate-300 transition-colors">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>Camada de Rede / Interrede (L3)
+                        </h3>
+                        <span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">PDU: Pacote IP</span>
+                    </div>
+                    <ul class="text-slate-600 space-y-1.5 list-disc list-inside">
+                        <li><span class="font-semibold text-slate-800">Responsabilidades:</span> Endereçamento lógico (<span class="grifo">IPv4: 32 bits</span> / <span class="grifo">IPv6: 128 bits</span>), roteamento de dados através de múltiplas sub-redes e fragmentação.</li>
+                        <li><span class="font-semibold text-slate-800">Protocolos Decisivos:</span>
+                            <div class="ml-4 mt-1 space-y-1">
+                                <div>• <span class="font-semibold text-slate-900">IP:</span> Protocolo base sem conexão e não confiável (melhor esforço).</div>
+                                <div>• <span class="grifo-vermelho font-semibold">ARP:</span> Mapeia IP em MAC na rede local.</div>
+                                <div>• <span class="grifo-vermelho font-semibold">ICMP:</span> Envia mensagens de controle e erro (ping, traceroute).</div>
+                                <div>• <span class="font-semibold text-slate-900">Roteamento:</span> OSPF (Link-State), RIP (Distance Vector), BGP (Path-Vector).</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Camada de Transporte -->
+                <div class="border border-slate-200 bg-white rounded-xl p-4 space-y-2 hover:border-slate-300 transition-colors">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>Camada de Transporte (L4)
+                        </h3>
+                        <span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">Segmento / Datagrama</span>
+                    </div>
+                    <ul class="text-slate-600 space-y-1.5 list-disc list-inside">
+                        <li><span class="font-semibold text-slate-800">Responsabilidades:</span> Comunicação <span class="grifo">processo-a-processo</span> fim a fim. Utiliza endereçamento por portas numéricas (<span class="grifo font-mono">0 a 65535</span>).</li>
+                        <li><span class="font-semibold text-slate-800">Dois Pilares de Transporte:</span>
+                            <div class="ml-4 mt-1 space-y-1.5">
+                                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                                    <span class="font-bold text-emerald-900">TCP:</span> Orientado à conexão (<span class="grifo-verde">3-Way Handshake: SYN $\rightarrow$ SYN-ACK $\rightarrow$ ACK</span>); garantia de entrega; controle de fluxo via <span class="grifo-verde">Janela Deslizante</span>; controle de congestionamento. Cabeçalho mínimo: 20 bytes.
+                                </div>
+                                <div class="bg-amber-50 p-2 rounded border border-amber-100">
+                                    <span class="font-bold text-amber-900">UDP:</span> Não orientado à conexão; <span class="grifo-vermelho">sem confirmação/ACK</span>; rápido e de baixo overhead (ideal para streaming, VoIP, DNS). Cabeçalho fixo: 8 bytes.
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Camadas Superior (L5, L6, L7) -->
+                <div class="md:col-span-2 border border-slate-200 bg-white rounded-xl p-4 space-y-3 hover:border-slate-300 transition-colors">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Camadas Superiores de Alto Nível (L5, L6, L7)
+                        </h3>
+                        <span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">PDU: Mensagem / Dados</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1">
+                            <div class="font-bold text-slate-900">5. Sessão (L5)</div>
+                            <p class="text-slate-600">Estabelecimento, manutenção e término de conexões. <span class="grifo-verde">Controle de diálogo</span> (simplex, half-duplex, full-duplex) e <span class="grifo-verde">checkpoints</span> de restauração para evitar reinício de downloads longos.</p>
+                        </div>
+                        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1">
+                            <div class="font-bold text-slate-900">6. Apresentação (L6)</div>
+                            <p class="text-slate-600">Sintaxe, semântica e representação dos dados. Responsável pela <span class="grifo-verde">formatação de caracteres</span> (ASCII, EBCDIC), <span class="grifo-verde">compressão de dados</span> e <span class="grifo-verde">criptografia</span> (TLS/SSL).</p>
+                        </div>
+                        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1">
+                            <div class="font-bold text-slate-900">7. Aplicação (L7)</div>
+                            <p class="text-slate-600">Interface direta ao usuário e programas de aplicação. Protocolos de nível superior: Web (<span class="font-mono">HTTP/HTTPS</span>), E-mail (<span class="font-mono">SMTP/POP3/IMAP</span>), Arquivos (<span class="font-mono">FTP</span>), Nomes (<span class="font-mono">DNS</span>), IPs (<span class="font-mono">DHCP</span>).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: DEEP DIVE EM PROTOCOLOS E PORTAS BEM CONHECIDAS -->
+        <section id="protocolos-portas" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">3. Mapeamento de Portas Bem Conhecidas (Well-Known Ports)</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">
+                A IANA divide as portas em: Well-Known Ports (<span class="grifo font-mono">0 a 1023</span>), Registered Ports (<span class="grifo font-mono">1024 a 49151</span>) e Dynamic/Private Ports (<span class="grifo font-mono">49152 a 65535</span>).
+            </p>
+
+            <!-- Tabela de Portas sem Scroll Horizontal -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-3 font-mono">
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">20 / 21:</span> FTP (Data/Control)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">22:</span> SSH / SFTP</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">23:</span> Telnet</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">25:</span> SMTP (Envio)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">53:</span> DNS (UDP/TCP)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">67 / 68:</span> DHCP (Serv/Cli)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">80:</span> HTTP</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">110:</span> POP3 (Recebimento)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">123:</span> NTP (Sinc. Hora)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">143:</span> IMAP (Sinc. E-mail)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">161 / 162:</span> SNMP (Gerência)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">443:</span> HTTPS (TLS/SSL)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">587:</span> SMTP TLS/Submission</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">993:</span> IMAPS (Seguro)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">995:</span> POP3S (Seguro)</div>
+                    <div class="p-2 bg-slate-50 rounded border border-slate-200"><span class="font-bold text-slate-900">3389:</span> RDP (Telas Remotas)</div>
+                </div>
+            </div>
+
+            <!-- Protocolos Críticos que despencam na FAURGS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mt-4">
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <span class="grifo-vermelho">ARP</span> Address Resolution Protocol
+                    </h3>
+                    <p class="text-slate-600">
+                        Opera na <span class="grifo font-semibold">fronteira entre Enlace (L2) e Rede (L3)</span>. Converte um endereço lógico <span class="font-semibold text-slate-900">IP conhecido</span> em um endereço físico <span class="font-semibold text-slate-900">MAC desconhecido</span> através de mensagem em Broadcast local (<span class="font-mono text-[11px]">FF:FF:FF:FF:FF:FF</span>).
+                    </p>
+                </div>
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <span class="grifo-vermelho">ICMP</span> Internet Control Message Protocol
+                    </h3>
+                    <p class="text-slate-600">
+                        Atua na <span class="grifo font-semibold">Camada de Rede (L3)</span> enviando relatórios de erro e diagnósticos. Usado pelas ferramentas <span class="font-mono font-semibold">ping</span> (Echo Request Tipo 8 / Echo Reply Tipo 0) e <span class="font-mono font-semibold">traceroute</span> (manipulação do campo TTL do IP). <span class="grifo-vermelho font-semibold">NÃO usa TCP nem UDP!</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: EQUIPAMENTOS E DOMÍNIOS DE BROADCAST E COLISÃO -->
+        <section id="equipamentos" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">4. Equipamentos e Isolação de Domínios</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">
+                A FAURGS ama testar se o candidato sabe exatamente qual equipamento isola ou propaga colisão e broadcast.
+            </p>
+
+            <!-- Tabela Fluida de Domínios -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white text-xs shadow-sm">
+                <table class="w-full text-left border-collapse table-fixed">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 uppercase text-[11px]">
+                            <th class="p-3 w-[25%] border-r border-slate-200">Equipamento</th>
+                            <th class="p-3 w-[15%] border-r border-slate-200">Camada</th>
+                            <th class="p-3 w-[30%] border-r border-slate-200">Domínios de Colisão</th>
+                            <th class="p-3 w-[30%]">Domínios de Broadcast</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Hub / Repetidor</td>
+                            <td class="p-3 border-r border-slate-200">Camada 1 (Física)</td>
+                            <td class="p-3 border-r border-slate-200"><span class="grifo-vermelho">Apenas 1 único domínio</span> (todas as portas colidem)</td>
+                            <td class="p-3"><span class="grifo-vermelho">Apenas 1 único domínio</span> (propaga para todos)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Switch L2 / Bridge</td>
+                            <td class="p-3 border-r border-slate-200">Camada 2 (Enlace)</td>
+                            <td class="p-3 border-r border-slate-200"><span class="grifo-verde">Múltiplos domínios</span> (1 por porta ativa)</td>
+                            <td class="p-3"><span class="grifo-vermelho">Apenas 1 único domínio</span> (sem VLANs)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Roteador / Switch L3</td>
+                            <td class="p-3 border-r border-slate-200">Camada 3 (Rede)</td>
+                            <td class="p-3 border-r border-slate-200"><span class="grifo-verde">Múltiplos domínios</span> (1 por porta)</td>
+                            <td class="p-3"><span class="grifo-verde">Múltiplos domínios</span> (Isola Broadcasts)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: AS 7 PEGADINHAS CLÁSSICAS DA BANCA FAURGS -->
+        <section id="pegadinhas" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-6 bg-red-600 rounded-full inline-block"></span>
+                    <h2 class="text-xl font-bold text-slate-900">5. Raio-X FAURGS: As 7 Pegadinhas e Armadilhas Clássicas</h2>
+                </div>
+                <span class="text-xs font-bold text-red-600 uppercase tracking-wider bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-skull-crossbones mr-1"></i>Atenção Máxima
+                </span>
+            </div>
+
+            <div class="space-y-3">
+
+                <!-- Pegadinha 1 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">1</span>
+                        Modelo Teórico OSI x Protocolos do Mundo Real (TCP/UDP)
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Afirmar que <i>"o modelo OSI define formalmente as especificações de cabeçalho dos protocolos TCP e UDP"</i>.
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            O Modelo OSI é <span class="grifo">estritamente teórico</span> (ISO 7498). O TCP e UDP pertencem à arquitetura TCP/IP e apenas realizam funções correspondentes à Camada 4 do OSI.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 2 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">2</span>
+                        Protocolos ICMP e ARP: Localização e Dependências
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Afirmar que o ICMP é um protocolo da camada de transporte por ser usado pelo comando ping, ou que o ARP roteia pacotes.
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            O <span class="grifo">ICMP opera na Camada 3 (Rede)</span> sem usar TCP ou UDP. O <span class="grifo">ARP atua na transição L2/L3</span> para mapear IP em MAC local e <span class="grifo-vermelho">NÃO faz roteamento</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 3 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">3</span>
+                        Inversão de Papéis entre Sessão (L5) e Apresentação (L6)
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Atribuir criptografia, compressão e formatação de dados à Camada de Sessão.
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            <span class="grifo-verde">Apresentação (L6)</span> = Criptografia, Compressão, Sintaxe e Formatação.<br>
+                            <span class="grifo-azul">Sessão (L5)</span> = Controle de Diálogo e Checkpoints de Restauração.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 4 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">4</span>
+                        Controle de Fluxo x Controle de Congestionamento
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Confundir controle de fluxo (evitar que o transmissor afogue o receptor) com controle de congestionamento (evitar saturação da rede).
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            O TCP executa o <span class="grifo">controle de fluxo fim-a-fim</span> no receptor via <span class="grifo-verde">Janela Deslizante (Sliding Window)</span>. O controle de congestionamento é acionado em resposta a perdas e estouro de timeouts na rede.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 5 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">5</span>
+                        Switches L2 não filtram broadcasts!
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Dizer que a instalação de um Switch L2 divide o domínio de broadcast da rede local.
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            O Switch L2 divide apenas o <span class="grifo-verde">domínio de colisão</span>. Para dividir domínios de broadcast, exige-se <span class="grifo">Roteadores (L3)</span> ou a criação lógica de <span class="grifo">VLANs (802.1Q)</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 6 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">6</span>
+                        Flags do TCP: Handshake (3 vias) x Encerramento (4 vias)
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="bg-red-50/70 p-2.5 rounded border border-red-100">
+                            <span class="font-bold text-red-900 block mb-1"><i class="fa-solid fa-xmark mr-1"></i>Armadilha da FAURGS:</span>
+                            Inverter a ordem das flags na abertura de conexão TCP.
+                        </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded border border-emerald-100">
+                            <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-check mr-1"></i>Gabarito Certo:</span>
+                            Abertura (Three-Way Handshake): <span class="grifo-verde font-mono">1. SYN $\rightarrow$ 2. SYN-ACK $\rightarrow$ 3. ACK</span>.<br>
+                            Encerramento gracioso: utiliza as flags <span class="grifo-vermelho font-mono">FIN</span> e <span class="grifo-vermelho font-mono">ACK</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 7 -->
+                <div class="border border-red-200 bg-white rounded-xl p-4 shadow-sm space-y-2 text-xs">
+                    <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                        <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs">7</span>
+                        Tamanhos de Endereços Físicos e Lógicos
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded border border-slate-200 font-mono text-[11px] grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div><b>MAC Address:</b> <span class="grifo">48 bits</span> (6 octetos Hexa)</div>
+                        <div><b>IPv4 Address:</b> <span class="grifo">32 bits</span> (4 octetos Decimal)</div>
+                        <div><b>IPv6 Address:</b> <span class="grifo">128 bits</span> (16 octetos Hexa)</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: CHECKLIST EXPRESSO DE MNEMÔNICOS E MEMORIZAÇÃO -->
+        <section id="mnemonicos" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 bg-brand-600 rounded-full inline-block"></span>
+                <h2 class="text-xl font-bold text-slate-900">6. Mnemônicos e Flashcards Expresso para a Véspera</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                
+                <!-- Mnemônico OSI -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2 shadow-sm">
+                    <div class="font-bold text-slate-900 flex items-center justify-between">
+                        <span>Camadas OSI (L1 $\rightarrow$ L7)</span>
+                        <i class="fa-solid fa-key text-brand-600"></i>
+                    </div>
+                    <p class="text-slate-600">Sequência de baixo para cima:</p>
+                    <div class="bg-brand-50 border border-brand-200 p-2 rounded font-bold text-brand-900 text-center text-sm font-mono tracking-widest">
+                        FERTSAA
+                    </div>
+                    <div class="text-[11px] text-slate-500 leading-tight space-y-0.5">
+                        <b>F</b>ísica, <b>E</b>nlace, <b>R</b>ede, <b>T</b>ransporte, <b>S</b>essão, <b>A</b>presentação, <b>A</b>plicação.
+                    </div>
+                </div>
+
+                <!-- Mnemônico PDUs -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2 shadow-sm">
+                    <div class="font-bold text-slate-900 flex items-center justify-between">
+                        <span>PDUs (L1 $\rightarrow$ L4)</span>
+                        <i class="fa-solid fa-cubes text-brand-600"></i>
+                    </div>
+                    <p class="text-slate-600">Unidades de dados sequenciais:</p>
+                    <div class="bg-brand-50 border border-brand-200 p-2 rounded font-bold text-brand-900 text-center text-sm font-mono tracking-widest">
+                        BQPS
+                    </div>
+                    <div class="text-[11px] text-slate-500 leading-tight space-y-0.5">
+                        <b>B</b>its, <b>Q</b>uadros (Frames), <b>P</b>acotes, <b>S</b>egmentos.
+                    </div>
+                </div>
+
+                <!-- Subcamadas L2 -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2 shadow-sm">
+                    <div class="font-bold text-slate-900 flex items-center justify-between">
+                        <span>Subcamadas Enlace</span>
+                        <i class="fa-solid fa-sitemap text-brand-600"></i>
+                    </div>
+                    <p class="text-slate-600">Divisão do Padrão IEEE 802:</p>
+                    <div class="bg-brand-50 border border-brand-200 p-2 rounded font-bold text-brand-900 text-center text-sm font-mono tracking-widest">
+                        LLC + MAC
+                    </div>
+                    <div class="text-[11px] text-slate-500 leading-tight space-y-0.5">
+                        <b>LLC:</b> Controle de Enlace Lógico.<br>
+                        <b>MAC:</b> Controle de Acesso ao Meio.
+                    </div>
+                </div>
+
+                <!-- TCP Handshake -->
+                <div class="border border-slate-200 bg-white p-4 rounded-xl space-y-2 shadow-sm">
+                    <div class="font-bold text-slate-900 flex items-center justify-between">
+                        <span>Handshake 3 Vias</span>
+                        <i class="fa-solid fa-handshake text-brand-600"></i>
+                    </div>
+                    <p class="text-slate-600">Estabelecimento da Conexão:</p>
+                    <div class="bg-brand-50 border border-brand-200 p-2 rounded font-bold text-brand-900 text-center text-xs font-mono">
+                        1. SYN <br> 2. SYN-ACK <br> 3. ACK
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO DE AÇÃO - BOTÃO PARA QUESTÕES -->
+        <section class="pt-6 pb-10 border-t border-slate-200 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4 max-w-2xl mx-auto shadow-sm">
+                <div class="w-12 h-12 bg-brand-100 text-brand-700 rounded-full flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Hora de Praticar e Fixar!</h3>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Agora que você revisou todo o conteúdo teórico e as pegadinhas da banca FAURGS, teste seus conhecimentos resolvendo a bateria de questões.
+                </p>
+                <div>
+                    <a href="questoes1.html" 
+                       class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5">
+                        <span>Ir para as Questões de Fixação</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    Direciona para a página <b>questoes.html</b>
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>© IFSC Concurso - Professor de Informática EBTT (Banca FAURGS)</p>
+            <p class="mt-1 text-[11px] text-slate-400">Material de revisão de alta performance totalmente condensado.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT DE GERENCIAMENTO DO ÁUDIO -->
+    <script>
+        function updateAudioSource() {
+            const inputVal = document.getElementById('mp3PathInput').value.trim();
+            if (!inputVal) return;
+            
+            const audioPlayer = document.getElementById('mainAudioPlayer');
+            const audioSource = document.getElementById('audioSource');
+            
+            audioSource.src = inputVal;
+            audioPlayer.load();
+            audioPlayer.play().catch(function(e) {
+                console.log("Aguardando ação do usuário para iniciar reprodução de áudio:", e);
+            });
+        }
+
+        function setPlaybackSpeed(rate) {
+            const audioPlayer = document.getElementById('mainAudioPlayer');
+            audioPlayer.playbackRate = rate;
+        }
+    </script>
+</body>
+</html>
