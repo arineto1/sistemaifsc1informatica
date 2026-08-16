@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Completo de Memorização: Escalonamento de Processos (FAURGS/IFSC)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Font - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- KaTeX for Math LaTeX Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        /* Soft study highlighter effect - light theme optimized */
+        mark.highlight {
+            background-color: #fef08a; /* soft yellow */
+            color: #0f172a;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.highlight-blue {
+            background-color: #e0f2fe; /* soft sky blue */
+            color: #0369a1;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.highlight-green {
+            background-color: #dcfce7; /* soft emerald */
+            color: #15803d;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.highlight-rose {
+            background-color: #ffe4e6; /* soft rose */
+            color: #be123c;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        /* Prevent table overflow and force full visibility without horizontal scroll */
+        .responsive-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .responsive-table th, 
+        .responsive-table td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        /* Print optimization */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Audio Player Section -->
+    <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm py-3 px-4">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-2.5 w-full sm:w-auto">
+                <span class="inline-flex items-center justify-center p-2.5 bg-slate-100 rounded-xl text-slate-700">
+                    <i class="fa-solid fa-headphones text-lg"></i>
+                </span>
+                <div>
+                    <h2 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Áudio de Apoio & Memorização</h2>
+                    <p class="text-sm font-bold text-slate-900">Escutar Resumo Falado</p>
+                </div>
+            </div>
+
+            <!-- Custom Audio Controls Container -->
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
+                    <label for="audio-filename" class="text-xs font-semibold text-slate-600 whitespace-nowrap">
+                        <i class="fa-solid fa-file-audio text-slate-500 mr-1"></i>Arquivo MP3:
+                    </label>
+                    <input type="text" id="audio-filename" value="audio5.mp3" 
+                           class="text-xs px-2.5 py-1 border border-slate-300 rounded-lg bg-white text-slate-900 w-32 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                           placeholder="ex: aula05.mp3" onchange="updateAudioSource()">
+                </div>
+                
+                <audio id="main-audio-player" controls class="w-full sm:w-64 h-8 text-xs">
+                    <source id="audio-source" src="audio5.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 space-y-10">
+
+        <!-- Title Header -->
+        <section class="border-b border-slate-200 pb-6 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
+                <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-800 rounded-full border border-slate-200">
+                    <i class="fa-solid fa-graduation-cap mr-1 text-slate-600"></i> Professor EBTT IFSC
+                </span>
+                <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-800 rounded-full border border-slate-200">
+                    <i class="fa-solid fa-building-columns mr-1 text-slate-600"></i> Banca FAURGS
+                </span>
+                <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-800 rounded-full border border-slate-200">
+                    <i class="fa-solid fa-microchip mr-1 text-slate-600"></i> Sistemas Operacionais
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                Guia Definitivo de Memorização: Escalonamento de Processos
+            </h1>
+            <p class="mt-2 text-sm text-slate-600">
+                Sintetizado para alta retenção em prova objetiva. Contém conceitos essenciais, fórmulas matemáticas, matriz comparativa completa e checklist de pegadinhas da FAURGS.
+            </p>
+        </section>
+
+        <!-- SECTION 0: PREEMPTIVO VS NÃO-PREEMPTIVO -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3 border-l-4 border-slate-900 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">1. Diferença Fundamental: Algoritmos Preemptivos vs. Não-Preemptivos</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <!-- Non-Preemptive Box -->
+                <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-lock text-slate-700"></i> Escalonamento Não-Preemptivo
+                        </h3>
+                        <span class="px-2 py-0.5 text-xs font-bold bg-rose-100 text-rose-800 rounded">Cooperativo</span>
+                    </div>
+                    <p class="text-slate-700 text-xs">
+                        Uma vez que um processo recebe a CPU, ele <mark class="highlight-rose">mantém o controle até terminar</mark> ou até solicitar voluntariamente uma operação de Entrada/Saída (E/S) ou espera por evento.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1 text-slate-800">
+                        <p class="font-semibold text-slate-900">• Transições de Estado Permitidas:</p>
+                        <p>1. <mark class="highlight">Executando $\rightarrow$ Espera (Bloqueado)</mark> (Ex: E/S voluntária)</p>
+                        <p>2. <mark class="highlight">Executando $\rightarrow$ Terminado</mark> (Fim da execução)</p>
+                    </div>
+                    <p class="text-xs text-slate-600"><strong>Exemplos de Prova:</strong> FCFS / FIFO, SJF Tradicional (Não-preemptivo).</p>
+                </div>
+
+                <!-- Preemptive Box -->
+                <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-slate-700"></i> Escalonamento Preemptivo
+                        </h3>
+                        <span class="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">Interrupção Forçada</span>
+                    </div>
+                    <p class="text-slate-700 text-xs">
+                        O Sistema Operacional <mark class="highlight-green">pode interromper o processo em execução</mark> e retirar a CPU para alocá-la a outro processo (seja por estouro de <em>quantum</em> ou por chegada de processo de maior prioridade/menor tempo).
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1 text-slate-800">
+                        <p class="font-semibold text-slate-900">• Transições de Estado Permitidas (Além das Não-preemptivas):</p>
+                        <p>3. <mark class="highlight-blue">Executando $\rightarrow$ Pronto</mark> (Preempção por timer ou prioridade)</p>
+                        <p>4. <mark class="highlight-blue">Espera $\rightarrow$ Pronto</mark> (Conclusão de E/S reavalia fila)</p>
+                    </div>
+                    <p class="text-xs text-slate-600"><strong>Exemplos de Prova:</strong> Round-Robin (RR), SRTF (SJF Preemptivo), Prioridades Preemptivo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: CARTÃO DE MEMÓRIA -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-slate-900 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">2. Cartão de Memória: Conceitos e Fórmulas Essenciais</h2>
+            </div>
+
+            <!-- Conceitos-Chave (Vocabulário de Prova) -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-slate-700"></i> Conceitos-Chave e Vocabulário de Prova FAURGS
+                </h3>
+                
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Escalonador de Curto Prazo (CPU Scheduler):</mark>
+                        </strong>
+                        Seleciona entre os processos na <mark class="highlight-blue">fila de prontos</mark> aquele que receberá a CPU para execução imediata. Executa em milissegundos.
+                    </li>
+
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Despachante (<em>Dispatcher</em>):</mark>
+                        </strong>
+                        Módulo que efetivamente passa o controle da CPU ao processo escolhido. Realiza a <mark class="highlight-blue">troca de contexto</mark>, muda para modo usuário e salta para o ponto de instrução. Gera o atraso de despacho (<em>dispatch latency / overhead</em>).
+                    </li>
+
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Inanição (<em>Starvation</em> / Postergação Indefinida):</mark>
+                        </strong>
+                        Ocorre quando um processo pronto fica privado indefinidamente de alocação de CPU devido à chegada contínua de processos de maior prioridade ou menores surtos.
+                    </li>
+
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Envelhecimento (<em>Aging</em>):</mark>
+                        </strong>
+                        Técnica e solução direta para conter o <em>starvation</em>. <mark class="highlight-green">Aumenta gradualmente a prioridade</mark> de processos que permanecem muito tempo aguardando na fila.
+                    </li>
+
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Processo <em>CPU-Bound</em> (Processamento Intensivo):</mark>
+                        </strong>
+                        Caracterizado por <mark class="highlight-blue">surtos longos de CPU</mark> e poucas requisições de E/S. Ocupa a CPU por longos períodos se não houver preempção.
+                    </li>
+
+                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 block mb-1">
+                            • <mark class="highlight">Processo <em>I/O-Bound</em> (Entrada/Saída Intensiva):</mark>
+                        </strong>
+                        Caracterizado por <mark class="highlight-blue">surtos curtos de CPU</mark> e frequentes operações de E/S. Libera a CPU rapidamente.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Fórmulas Exigidas em Questões Quantitativas -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-slate-700"></i> Fórmulas Exigidas em Questões Quantitativas
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <p class="font-semibold text-slate-700 text-xs uppercase tracking-wide">Tempo de Turnaround (Execução Total / Retorno)</p>
+                        <div class="py-1 text-slate-900 font-medium">
+                            $$\text{Tempo de Turnaround } (T_{\text{turnaround}}) = T_{\text{término}} - T_{\text{chegada}}$$
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <p class="font-semibold text-slate-700 text-xs uppercase tracking-wide">Tempo de Espera (Fila de Prontos)</p>
+                        <div class="py-1 text-slate-900 font-medium">
+                            $$\text{Tempo de Espera } (T_{\text{espera}}) = T_{\text{turnaround}} - T_{\text{burst}}$$
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <p class="font-semibold text-slate-700 text-xs uppercase tracking-wide">Tempo de Resposta (Início da Execução)</p>
+                        <div class="py-1 text-slate-900 font-medium">
+                            $$\text{Tempo de Resposta } (T_{\text{resposta}}) = T_{\text{primeira execução}} - T_{\text{chegada}}$$
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <p class="font-semibold text-slate-700 text-xs uppercase tracking-wide">Média das Métricas no Sistema</p>
+                        <div class="py-1 text-slate-900 font-medium">
+                            $$\text{Média } (\bar{T}) = \frac{\sum_{i=1}^{N} T_i}{N_{\text{total de processos}}}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm">
+                    <p class="font-semibold text-slate-700 text-xs uppercase tracking-wide">Média Exponencial (Previsão do Próximo Surto de CPU no SJF)</p>
+                    <div class="py-1 text-slate-900 font-medium text-center">
+                        $$\tau_{n+1} = \alpha t_n + (1 - \alpha) \tau_n \quad \text{onde } 0 \le \alpha \le 1$$
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-1">
+                        $\tau_{n+1}$ é o valor previsto para o próximo surto, $t_n$ é o tamanho do surto mais recente e $\alpha$ é o fator de ponderação do histórico.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MATRIZ COMPARATIVA DE ALGORITMOS -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-slate-900 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">3. Matriz Comparativa Completa de Algoritmos para Memorização</h2>
+            </div>
+
+            <!-- Table Block designed to prevent scroll and wrap gracefully -->
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <!-- Desktop & Tablet Responsive Table View (No Scrollbar - Custom Wrap) -->
+                <div class="hidden sm:block">
+                    <table class="responsive-table text-left text-xs text-slate-900">
+                        <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-200 uppercase text-[11px] tracking-wider">
+                            <tr>
+                                <th class="p-3 w-[18%]">Algoritmo</th>
+                                <th class="p-3 w-[12%]">Preemptivo?</th>
+                                <th class="p-3 w-[18%]">Critério Seleção</th>
+                                <th class="p-3 w-[22%]">Vantagem Ouro</th>
+                                <th class="p-3 w-[30%]">Patologia / Regra FAURGS</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <!-- FCFS -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">FCFS / FIFO</mark>
+                                </td>
+                                <td class="p-3 font-semibold text-rose-700 bg-rose-50/50">Não</td>
+                                <td class="p-3">Ordem de chegada na fila de prontos</td>
+                                <td class="p-3">Simplicidade extrema na implementação; <mark class="highlight-green">zero overhead de preempção</mark>.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-rose-800">• Efeito Comboio (<em>Convoy Effect</em>):</strong> Um processo longo retarda todos os processos curtos atrás dele.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Liberação da CPU ocorre unicamente por término ou solicitação de E/S voluntária.</p>
+                                </td>
+                            </tr>
+
+                            <!-- SJF -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">SJF</mark><br>
+                                    <span class="text-[10px] text-slate-500 font-normal">(Não-Preemptivo)</span>
+                                </td>
+                                <td class="p-3 font-semibold text-rose-700 bg-rose-50/50">Não</td>
+                                <td class="p-3">Menor próximo surto de CPU ($T_{\text{burst}}$)</td>
+                                <td class="p-3"><mark class="highlight-green">Minimiza o tempo médio de espera</mark> ($\bar{T}_{\text{espera}}$). Matematicamente ótimo.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-rose-800">• Inanição (<em>Starvation</em>):</strong> Processos com longos surtos podem nunca executar.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Se houver empate no tamanho do surto, usa-se FCFS como critério de desempate.</p>
+                                </td>
+                            </tr>
+
+                            <!-- SRTF -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">SRTF</mark><br>
+                                    <span class="text-[10px] text-slate-500 font-normal">(SJF Preemptivo)</span>
+                                </td>
+                                <td class="p-3 font-semibold text-emerald-700 bg-emerald-50/50">Sim</td>
+                                <td class="p-3">Menor tempo <strong>restante</strong> de CPU</td>
+                                <td class="p-3">Resposta ágil a novos processos curtos que chegam ao sistema.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-rose-800">• Alto Overhead:</strong> Múltiplas trocas de contexto; risco de inanição.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Se chegar processo com tempo menor que o <mark class="highlight">tempo restante</mark> do processo atual, interrompe a CPU na hora.</p>
+                                </td>
+                            </tr>
+
+                            <!-- Round-Robin -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">Round-Robin (RR)</mark>
+                                </td>
+                                <td class="p-3 font-semibold text-emerald-700 bg-emerald-50/50">Sim</td>
+                                <td class="p-3">Fila FIFO circular + limite de tempo (<em>quantum</em> $q$)</td>
+                                <td class="p-3"><mark class="highlight-green">Equidade e interatividade:</mark> Tempo de resposta rigorosamente delimitado.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-slate-900">• Sensível ao Quantum:</strong> $q$ muito pequeno desperdiça CPU com trocas de contexto.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Se $q \to \infty \Rightarrow \text{FCFS}$. Se $q \to 0 \Rightarrow \text{Processor Sharing}$.</p>
+                                </td>
+                            </tr>
+
+                            <!-- Prioridades -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">Prioridades</mark>
+                                </td>
+                                <td class="p-3 font-semibold text-slate-700 bg-slate-100">Ambos</td>
+                                <td class="p-3">Processo com maior prioridade numérica</td>
+                                <td class="p-3">Garante atendimento prioritário a tarefas críticas de sistema.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-rose-800">• Inanição Rígida:</strong> Processos de baixa prioridade ficam bloqueados.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Solucionado unicamente pelo mecanismo de <mark class="highlight-green">Aging (Envelhecimento)</mark>.</p>
+                                </td>
+                            </tr>
+
+                            <!-- Filas Múltiplas com Realimentação -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-3 font-bold text-slate-900">
+                                    <mark class="highlight">Filas Múltiplas (MFQ)</mark>
+                                </td>
+                                <td class="p-3 font-semibold text-emerald-700 bg-emerald-50/50">Sim</td>
+                                <td class="p-3">Prioridade da fila + dinamicidade do comportamento</td>
+                                <td class="p-3">O mais genérico e flexível; favorece processos $I/O-Bound$ automaticamente.</td>
+                                <td class="p-3 space-y-1">
+                                    <p><strong class="text-slate-900">• Complexidade Alta:</strong> Exige definir número de filas, algoritmos de cada fila e regras de subida/descida.</p>
+                                    <p class="text-[11px] text-slate-600"><strong>Regra de Ouro:</strong> Processos que gastam todo o $q$ descem para fila de menor prioridade.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Stacked Card View (Ensures 100% readability on phones without horizontal scroll) -->
+                <div class="block sm:hidden divide-y divide-slate-200 text-xs">
+                    <!-- FCFS Mobile Card -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm text-slate-900"><mark class="highlight">FCFS / FIFO</mark></span>
+                            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Não-Preemptivo</span>
+                        </div>
+                        <p><strong>Critério:</strong> Ordem de chegada</p>
+                        <p><strong>Vantagem Ouro:</strong> Simplicidade; zero overhead de preempção.</p>
+                        <p class="text-rose-800"><strong>Gargalo:</strong> <mark class="highlight">Efeito Comboio (Convoy Effect)</mark> - processos longos atrasam os curtos.</p>
+                        <p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Regra da Prova:</strong> Ordem de chegada rígida. Liberação só ocorre por fim do processo ou E/S voluntária.</p>
+                    </div>
+
+                    <!-- SJF Mobile Card -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm text-slate-900"><mark class="highlight">SJF (Não-Preemptivo)</mark></span>
+                            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Não-Preemptivo</span>
+                        </div>
+                        <p><strong>Critério:</strong> Menor surto de CPU ($T_{\text{burst}}$)</p>
+                        <p><strong>Vantagem Ouro:</strong> <mark class="highlight-green">Minimiza o tempo médio de espera</mark> ($\bar{T}_{\text{espera}}$).</p>
+                        <p class="text-rose-800"><strong>Gargalo:</strong> Inanição (<em>Starvation</em>) de processos longos.</p>
+                        <p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Regra da Prova:</strong> Exige saber tempo antecedente. Se houver empate no tempo de surto, desempate por FCFS.</p>
+                    </div>
+
+                    <!-- SRTF Mobile Card -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm text-slate-900"><mark class="highlight">SRTF (SJF Preemptivo)</mark></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Preemptivo</span>
+                        </div>
+                        <p><strong>Critério:</strong> Menor tempo restante de CPU</p>
+                        <p><strong>Vantagem Ouro:</strong> Resposta rápida a novos processos curtos que chegam.</p>
+                        <p class="text-rose-800"><strong>Gargalo:</strong> Alto overhead de troca de contexto; risco de inanição.</p>
+                        <p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Regra da Prova:</strong> Se chegar processo com tempo menor que o <mark class="highlight">restante</mark> do atual, interrompe a CPU imediatamente.</p>
+                    </div>
+
+                    <!-- Round-Robin Mobile Card -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm text-slate-900"><mark class="highlight">Round-Robin (RR)</mark></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Preemptivo</span>
+                        </div>
+                        <p><strong>Critério:</strong> Fila circular + fatia de tempo (<em>quantum</em> $q$)</p>
+                        <p><strong>Vantagem Ouro:</strong> Equidade e interatividade: tempo de resposta delimitado.</p>
+                        <p class="text-amber-800"><strong>Gargalo:</strong> Sensível ao tamanho do quantum (muito pequeno eleva o overhead).</p>
+                        <p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Regra da Prova:</strong> Se $q \to \infty \Rightarrow \text{FCFS}$. Se $q \to 0 \Rightarrow \text{Processor Sharing}$.</p>
+                    </div>
+
+                    <!-- Prioridades Mobile Card -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm text-slate-900"><mark class="highlight">Prioridades</mark></span>
+                            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">Preemptivo / Não-Preemptivo</span>
+                        </div>
+                        <p><strong>Critério:</strong> Maior prioridade atribuída</p>
+                        <p><strong>Vantagem Ouro:</strong> Atendimento garantido a tarefas críticas do sistema.</p>
+                        <p class="text-rose-800"><strong>Gargalo:</strong> Starvation dos processos com baixa prioridade.</p>
+                        <p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Regra da Prova:</strong> Resolvido por <mark class="highlight-green">Aging (Envelhecimento)</mark>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ROTEIRO PASSO A PASSO DA FAURGS -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-slate-900 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">4. Roteiro Passo a Passo: Resolução de Questões de Gráfico de Gantt</h2>
+            </div>
+
+            <p class="text-sm text-slate-700">
+                Ao se deparar com uma questão quantitativa da FAURGS contendo tabela de processos e tempos de chegada/execução, siga rigorosamente este algoritmo de resolução:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <!-- Step 1 -->
+                <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex space-x-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">1</span>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-slate-900">Identifique o Algoritmo Pedido</h3>
+                        <p class="text-xs text-slate-600">
+                            • <em>"Menor tempo médio de espera"?</em> $\rightarrow$ <mark class="highlight">SJF / SRTF</mark><br>
+                            • <em>"Fatia de tempo / tempo compartilhado"?</em> $\rightarrow$ <mark class="highlight">Round-Robin</mark>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex space-x-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">2</span>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-slate-900">Verifique a Regra de Preempção</h3>
+                        <p class="text-xs text-slate-600">
+                            • <strong>Não-preemptivo:</strong> O processo só sai da CPU ao concluir todo o surto de execução.<br>
+                            • <strong>Preemptivo:</strong> Reavalie a fila a cada nova chegada ou fim de <em>quantum</em>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex space-x-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">3</span>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-slate-900">Monte a Linha do Tempo (Gantt)</h3>
+                        <p class="text-xs text-slate-600">
+                            Acompanhe o tempo corrente $t$. Registre o tempo exato de chegada $T_{\text{chegada}}$ de cada processo na fila de prontos antes de selecionar o próximo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex space-x-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">4</span>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-slate-900">Calcule as Métricas com Cuidado</h3>
+                        <p class="text-xs text-slate-600">
+                            Subtraia $T_{\text{chegada}}$ para obter $T_{\text{turnaround}}$ e $T_{\text{espera}}$. <mark class="highlight-blue">Cuidado de Ouro:</mark> <strong>Sempre subtraia $T_{\text{chegada}}$</strong> dos processos que chegaram após $t=0$!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: CHECKLIST ANTI-PEGADINHAS DA FAURGS -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-slate-900 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">5. Checklist Anti-Pegadinhas da Banca FAURGS</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4 text-xs sm:text-sm">
+                <p class="font-semibold text-slate-800">
+                    A banca FAURGS costuma utilizar distratores teóricos bem definidos em concursos EBTT. Revise estes 4 pontos críticos antes da prova:
+                </p>
+
+                <div class="space-y-3">
+                    <!-- Trap Item 1 -->
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-start space-x-3">
+                        <input type="checkbox" id="trap1" class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+                        <label for="trap1" class="cursor-pointer text-slate-800">
+                            <strong class="text-slate-900 block mb-0.5">Pegadinha do Quantum Pequeno no Round-Robin:</strong>
+                            Reduzir o <em>quantum</em> <mark class="highlight">NÃO aumenta o desempenho útil do sistema</mark>. Embora melhore o tempo de resposta percebido pelo usuário, <mark class="highlight-blue">diminui a eficiência do processador</mark> devido ao custo excessivo das trocas de contexto (<em>overhead</em>).
+                        </label>
+                    </div>
+
+                    <!-- Trap Item 2 -->
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-start space-x-3">
+                        <input type="checkbox" id="trap2" class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+                        <label for="trap2" class="cursor-pointer text-slate-800">
+                            <strong class="text-slate-900 block mb-0.5">Pegadinha da Liberação por E/S no FCFS:</strong>
+                            A saída de um processo da CPU no algoritmo FCFS para realizar uma operação de E/S <mark class="highlight">NÃO caracteriza preempção</mark>. Trata-se de uma desistência ou renúncia voluntária da CPU pelo próprio processo.
+                        </label>
+                    </div>
+
+                    <!-- Trap Item 3 -->
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-start space-x-3">
+                        <input type="checkbox" id="trap3" class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+                        <label for="trap3" class="cursor-pointer text-slate-800">
+                            <strong class="text-slate-900 block mb-0.5">Pegadinha do SJF para Menor Tempo de Espera:</strong>
+                            O SJF é demonstrado matematicamente como o algoritmo ótimo para <mark class="highlight-green">minimizar o tempo médio de espera</mark> ($\bar{T}_{\text{espera}}$). Se a FAURGS solicitar a ordenação de execução para obter o menor tempo de espera global, ordene os processos de forma crescente pelos seus tempos de surto.
+                        </label>
+                    </div>
+
+                    <!-- Trap Item 4 -->
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-start space-x-3">
+                        <input type="checkbox" id="trap4" class="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+                        <label for="trap4" class="cursor-pointer text-slate-800">
+                            <strong class="text-slate-900 block mb-0.5">Diferença Precisa entre Tempo de Espera e Tempo de Resposta:</strong>
+                            • <strong>Tempo de Resposta:</strong> Intervalo do momento de chegada até a <mark class="highlight">PRIMEIRA vez</mark> que o processo começa a executar.<br>
+                            • <strong>Tempo de Espera:</strong> A <mark class="highlight-blue">SOMA TOTAL de todos os intervalos</mark> em que o processo permaneceu na fila de prontos.
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM ACTION BUTTON SECTION -->
+        <section class="pt-6 pb-12 border-t border-slate-200 text-center">
+            <div class="max-w-md mx-auto space-y-3">
+                <p class="text-sm text-slate-600 font-semibold">Conteúdo de revisão concluído. Pronto para testar com questões?</p>
+                <a href="questoes5.html" 
+                   class="inline-flex items-center justify-center space-x-2 w-full py-3.5 px-6 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow border border-slate-800 transition-all transform active:scale-95">
+                    <span>Ir para Questões (questoes.html)</span>
+                    <i class="fa-solid fa-arrow-right text-xs ml-1"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Page Footer -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>Material de estudo e revisão rápida para Concurso Professor EBTT IFSC | Banca FAURGS</p>
+    </footer>
+
+    <!-- Audio Helper Script -->
+    <script>
+        function updateAudioSource() {
+            var filenameInput = document.getElementById('audio-filename').value.trim();
+            var audioPlayer = document.getElementById('main-audio-player');
+            var audioSource = document.getElementById('audio-source');
+
+            if (filenameInput !== "") {
+                audioSource.src = filenameInput;
+                audioPlayer.load();
+            }
+        }
+    </script>
+</body>
+</html>

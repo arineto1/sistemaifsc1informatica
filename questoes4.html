@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz FAURGS - Criptografia e Assinatura Digital</title>
+  <!-- KaTeX para renderização elegante de fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    :root {
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text-main: #2d3748;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --correct-bg: #f0fdf4;
+      --correct-border: #86efac;
+      --correct-text: #166534;
+
+      --incorrect-bg: #fef2f2;
+      --incorrect-border: #fca5a5;
+      --incorrect-text: #991b1b;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding: 24px 16px 60px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 24px;
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-sticky {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 12px 20px;
+      border-radius: 30px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 10px;
+      background-color: var(--border-color);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 28px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.answered {
+      border-left: 4px solid var(--primary);
+    }
+
+    .question-card.is-correct {
+      border-left: 5px solid var(--correct-text);
+    }
+
+    .question-card.is-incorrect {
+      border-left: 5px solid var(--incorrect-text);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .badge-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: none;
+    }
+
+    .badge-status.correct {
+      display: inline-block;
+      background-color: var(--correct-bg);
+      color: var(--correct-text);
+      border: 1px solid var(--correct-border);
+    }
+
+    .badge-status.incorrect {
+      display: inline-block;
+      background-color: var(--incorrect-bg);
+      color: var(--incorrect-text);
+      border: 1px solid var(--incorrect-border);
+    }
+
+    .question-text {
+      font-size: 1.02rem;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .question-text ul {
+      margin-left: 20px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: #fafbfc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.98rem;
+    }
+
+    .option-item:hover:not(.disabled) {
+      background-color: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+    .option-item.selected {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+
+    .option-item.selected .radio-circle {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+
+    .option-item.correct-answer {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text) !important;
+      font-weight: 600;
+    }
+
+    .option-item.correct-answer .radio-circle {
+      border-color: var(--correct-text);
+      background-color: var(--correct-text);
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+
+    .option-item.wrong-answer {
+      background-color: var(--incorrect-bg) !important;
+      border-color: var(--incorrect-border) !important;
+      color: var(--incorrect-text) !important;
+      text-decoration: line-through;
+    }
+
+    .option-item.wrong-answer .radio-circle {
+      border-color: var(--incorrect-text);
+      background-color: var(--incorrect-text);
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+
+    .option-item.disabled {
+      cursor: default;
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      margin-right: 12px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .explanation-box {
+      margin-top: 24px;
+      padding: 20px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .explanation-box.visible {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .explanation-content {
+      color: #334155;
+    }
+
+    .explanation-content p {
+      margin-bottom: 8px;
+    }
+
+    .explanation-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions-container {
+      text-align: center;
+      margin: 36px 0;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 14px 36px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: #1e40af;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .result-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    .result-feedback {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 8px 40px 8px;
+      }
+      .question-card {
+        padding: 18px;
+      }
+      header {
+        padding: 18px;
+      }
+      .result-score {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Simulado FAURGS: Criptografia e Assinatura Digital</h1>
+      <p>10 Questões em formato de concurso • Estilo Banca FAURGS</p>
+    </header>
+
+    <div class="progress-sticky" id="progressSticky">
+      <span class="progress-text" id="progressText">0 de 10 respondidas</span>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+    </div>
+
+    <!-- Container dos Resultados (visível após finalizar) -->
+    <div class="result-card" id="resultCard">
+      <h2>Resultado Final</h2>
+      <div class="result-score" id="resultScore">0 / 10</div>
+      <p class="result-feedback" id="resultFeedback"></p>
+      <button class="btn" onclick="resetQuiz()">Refazer Quiz</button>
+    </div>
+
+    <!-- Formulário das Questões -->
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+
+      <div class="actions-container">
+        <button type="button" class="btn" id="submitBtn" onclick="finishQuiz()">Finalizar Quiz e Ver Resoluções</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const questionsData = [
+      {
+        id: 1,
+        question: `Considere as seguintes afirmações sobre os conceitos de criptografia simétrica e assimétrica em ambientes de Segurança da Informação:
+
+I. A criptografia simétrica faz uso de uma única chave secreta compartilhada entre o emissor e o receptor para as operações de cifragem e decifragem de dados, apresentando alto desempenho computacional e sendo amplamente empregada no ciframento de grandes volumes de dados.
+II. A criptografia assimétrica utiliza um par de chaves matematicamente associadas (chave pública e chave privada), eliminando a necessidade primária de compartilhamento prévio de chaves secretas entre as partes comunicantes.
+III. No processo de geração de uma assinatura digital para assegurar a autenticidade de uma mensagem, o emissor utiliza a sua própria chave pública para cifrar o resumo criptográfico do documento.
+
+Quais estão corretas?`,
+        options: [
+          { letter: "A", text: "Apenas I." },
+          { letter: "B", text: "Apenas II." },
+          { letter: "C", text: "Apenas I e II." },
+          { letter: "D", text: "Apenas II e III." },
+          { letter: "E", text: "I, II e III." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p><strong>Item I (Correto):</strong> A criptografia simétrica caracteriza-se pela utilização de uma única chave secreta que deve ser compartilhada entre o emissor e o receptor. Por demandar operações aritméticas de menor complexidade computacional em comparação aos algoritmos de chave pública, apresenta alta velocidade no processamento, sendo o padrão preferencial para o ciframento de dados massivos em repouso ou em trânsito.</p>
+<p><strong>Item II (Correto):</strong> A criptografia assimétrica baseia-se na existência de um par de chaves assimétricas relacionadas por propriedades matemáticas complexas. A chave pública pode ser amplamente distribuída sem comprometer o sistema, enquanto a chave privada permanece em segredo estrito com o titular, resolvendo o problema histórico de distribuição segura de segredos em redes abertas.</p>
+<p><strong>Item III (Incorreto):</strong> Na criação de uma assinatura digital, o emissor necessita utilizar a sua <strong>chave privada</strong> para cifrar o resumo criptográfico (<em>hash</em>) gerado a partir do documento. O uso da chave pública do emissor cabe ao receptor durante a fase de verificação para validar se o resumo cifrado pertence de fato ao titular da chave.</p>
+<p>Dessa forma, conclui-se que estão corretas apenas as afirmativas I e II. <strong>Alternativa C</strong>.</p>`
+      },
+      {
+        id: 2,
+        question: `Considere um sistema criptográfico de chave assimétrica com o seguinte conjunto de dados e operações:
+
+- $T_{pub}$: Chave pública do emissor (Transmissor)
+- $T_{prv}$: Chave privada do emissor (Transmissor)
+- $R_{pub}$: Chave pública do receptor
+- $R_{prv}$: Chave privada do receptor
+- $M$: Mensagem original (dados em texto claro)
+- $C(M, Ch)$: Operação de cifragem da mensagem $M$ com a chave $Ch$
+- $D(M, Ch)$: Operação de decifração do texto cifrado com a chave $Ch$
+
+Assinale a alternativa que apresenta a sequência de operações que assegura estritamente a confidencialidade e a integridade dos dados enviados do emissor ao receptor, sem garantir a autenticidade do emissor.`,
+        options: [
+          { letter: "A", text: "$C(M, R_{pub})$ – $D(M, R_{prv})$" },
+          { letter: "B", text: "$C(M, R_{prv})$ – $D(M, R_{prv})$" },
+          { letter: "C", text: "$C(M, T_{prv})$ – $D(M, T_{pub})$" },
+          { letter: "D", text: "$C(M, T_{pub})$ – $D(M, R_{prv})$" },
+          { letter: "E", text: "$C(M, R_{prv})$ – $D(M, T_{prv})$" }
+        ],
+        correct: "A",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>O modelo formal de comunicação assíncrona com chaves assimétricas estabelece papeis específicos para cada chave do par no tocante às propriedades garantidas:</p>
+<p>• Para garantir <strong>confidencialidade</strong>, a informação deve ser tornada ininteligível para qualquer entidade, exceto o receptor pretendido. Para tanto, o emissor cifrará os dados utilizando a <strong>chave pública do receptor</strong> ($R_{pub}$), resultando no texto cifrado $C(M, R_{pub})$. Como a chave pública é conhecida, qualquer um pode cifrar, mas apenas o portador da correspondente <strong>chave privada do receptor</strong> ($R_{prv}$) conseguirá executar a operação de decifração $D(M, R_{prv})$.</p>
+<p>• A <strong>integridade</strong> fica assegurada pelo próprio alinhamento matemático da transformação criptográfica: se o texto cifrado for adulterado no canal, a decifração pela chave privada resultará em uma falha ou em dados corrompidos.</p>
+<p>• O cenário descrito <strong>não garante autenticidade</strong>. Visto que a chave pública do receptor ($R_{pub}$) é acessível a todos, qualquer agente malicioso poderia ter cifrado a mensagem e enviado ao receptor fingindo ser o emissor legítimo. Para prover autenticidade, o emissor precisaria assinar os dados com sua chave privada ($T_{prv}$).</p>
+<p>Portanto, a sequência exata de operações para obter confidencialidade e integridade sem autenticidade é $C(M, R_{pub})$ seguida por $D(M, R_{prv})$. <strong>Alternativa A</strong>.</p>`
+      },
+      {
+        id: 3,
+        question: `A assinatura digital de um documento eletrônico envolve a geração de um resumo criptográfico desse documento (hash) e a subsequente cifragem desse resumo. Para obter o resumo criptográfico e realizar a sua cifragem para fins de assinatura digital pelo emissor do documento, podem ser utilizados, respectivamente:`,
+        options: [
+          { letter: "A", text: "Chave privada do emissor e chave pública do destinatário." },
+          { letter: "B", text: "Chave pública do emissor e chave privada do emissor." },
+          { letter: "C", text: "Algoritmo SHA-256 e chave privada do emissor do documento." },
+          { letter: "D", text: "Algoritmo SHA-256 e chave pública do receptor do documento." },
+          { letter: "E", text: "Chave privada do destinatário e algoritmo MD5." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>O mecanismo técnico da assinatura digital desdobra-se em duas etapas essenciais:</p>
+<p>1. <strong>Geração do Resumo Criptográfico (Hash)</strong>: O documento em texto claro passa por uma função de <em>hash</em> criptográfica unidirecional (como SHA-1, SHA-256 ou MD5), produzindo uma representação digital de tamanho fixo denominada resumo ou <em>digest</em>.</p>
+<p>2. <strong>Cifragem do Resumo</strong>: O resumo gerado é submetido ao algoritmo criptográfico assimétrico e cifrado especificamente com a <strong>chave privada do emissor do documento</strong>.</p>
+<p>A junção do documento original com o resumo cifrado constitui a estrutura da assinatura digital. Para a consecução de ambas as etapas, utilizam-se, respectivamente, um algoritmo de <em>hash</em> (como SHA-256) e a chave privada do emissor. <strong>Alternativa C</strong>.</p>`
+      },
+      {
+        id: 4,
+        question: `A assinatura digital é um mecanismo central na segurança da informação para validar transações e documentos digitais. Do ponto de vista conceitual, quais propriedades de segurança da informação são garantidas pela aplicação de uma assinatura digital em um documento eletrônico?`,
+        options: [
+          { letter: "A", text: "Apenas integridade." },
+          { letter: "B", text: "Apenas confidencialidade." },
+          { letter: "C", text: "Autenticidade, integridade e não repúdio (irretratabilidade)." },
+          { letter: "D", text: "Confidencialidade e integridade." },
+          { letter: "E", text: "Autenticidade, confidencialidade e disponibilidade." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>A assinatura digital foi concebida para projetar a validade jurídica do mundo físico no âmbito computacional, assegurando as seguintes propriedades:</p>
+<p>• <strong>Autenticidade</strong>: Confirma a origem e a identidade do signatário, pois somente o titular exclusivo da chave privada poderia ter cifrado o resumo criptográfico daquela mensagem.</p>
+<p>• <strong>Integridade</strong>: Assegura que o documento não sofreu nenhuma modificação voluntária ou acidental durante o tráfego. Caso um único bit do documento seja alterado, o resumo criptográfico recalculado pelo receptor divergirá do resumo decifrado da assinatura.</p>
+<p>• <strong>Não Repúdio (Irretratabilidade)</strong>: Impede formalmente que o emissor negue a autoria da mensagem ou do documento, já que a chave privada utilizada é de sua responsabilidade individual e intransferível.</p>
+<p>Cabe ressaltar que a assinatura digital isolada <strong>não garante confidencialidade</strong>, uma vez que o documento original trafega em texto claro para que o receptor possa lê-lo e gerar o <em>hash</em> de validação. <strong>Alternativa C</strong>.</p>`
+      },
+      {
+        id: 5,
+        question: `No âmbito dos controles de segurança da informação, a função de resumo criptográfico (hash) desempenha papel fundamental na verificação de arquivos e mensagens. O emprego isolado de uma função de resumo criptográfico garante, única e exclusivamente, a propriedade da:`,
+        options: [
+          { letter: "A", text: "Autenticidade." },
+          { letter: "B", text: "Confidencialidade." },
+          { letter: "C", text: "Disponibilidade." },
+          { letter: "D", text: "Integridade." },
+          { letter: "E", text: "Irretratabilidade." }
+        ],
+        correct: "D",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>As funções de resumo criptográfico (<em>hash</em>) operam como mapeamentos matemáticos unidirecionais sem o emprego de chaves. Elas convertem entradas de tamanho variável em cadeias de comprimento fixo com alta sensibilidade a alterações no conteúdo de origem:</p>
+<p>• Se um arquivo for transmitido juntamente com o seu valor de <em>hash</em>, o receptor poderá aplicar o mesmo algoritmo ao arquivo recebido e comparar o resultado com o <em>hash</em> original.</p>
+<p>• Se ambos os valores de <em>hash</em> forem rigorosamente iguais, comprova-se que a informação manteve-se exata e inalterada, atendendo isoladamente ao princípio da <strong>integridade</strong>.</p>
+<p>• O <em>hash</em> isolado não provê autenticidade ou não repúdio porque qualquer pessoa pode alterar um arquivo, calcular o novo <em>hash</em> do arquivo alterado e substituir o <em>hash</em> original. A atribuição de autoria exige o uso conjunto de uma chave privada (assinatura digital). <strong>Alternativa D</strong>.</p>`
+      },
+      {
+        id: 6,
+        question: `Uma das aplicações da certificação digital é a realização da verificação de integridade e autenticidade de documentos por meio do uso de criptografia no resultado de uma função de resumo (hash). Qual informação, contida no certificado digital do emissor, é utilizada pelo destinatário durante o processo de validação para decifrar a assinatura digital?`,
+        options: [
+          { letter: "A", text: "Chave de criptografia privada do emissor." },
+          { letter: "B", text: "Chave de criptografia pública do emissor." },
+          { letter: "C", text: "Chave de criptografia simétrica de sessão." },
+          { letter: "D", text: "Nome do programa de verificação utilizado." },
+          { letter: "E", text: "Assinatura digital da Autoridade Certificadora Raiz." }
+        ],
+        correct: "B",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>A validação de uma assinatura digital embasa-se na relação de complementaridade matemática entre as chaves pública e privada do emissor:</p>
+<p>1. O receptor obtém o documento e a assinatura digital contida nele.</p>
+<p>2. O receptor extrai do <strong>certificado digital do emissor</strong> a <strong>chave pública do emissor</strong>.</p>
+<p>3. O receptor decifra a assinatura digital empregando a chave pública do emissor, obtendo assim o resumo criptográfico original.</p>
+<p>4. O receptor calcula de forma independente o <em>hash</em> do documento recebido.</p>
+<p>5. Ao constatar a igualdade entre o <em>hash</em> decifrado e o <em>hash</em> calculado, valida-se a autenticidade da autoria e a integridade do arquivo.</p>
+<p>Assim, a informação do certificado utilizada para decifrar a assinatura é estritamente a chave pública do emissor. <strong>Alternativa B</strong>.</p>`
+      },
+      {
+        id: 7,
+        question: `Considere a seguinte afirmação sobre a classificação dos algoritmos criptográficos:
+
+"Um sistema de criptografia de fluxo consiste em um método que utiliza ______, em que o ______ é um exemplo desse tipo de sistema."
+
+Assinale a alternativa que preenche, correta e respectivamente, as lacunas do parágrafo acima.`,
+        options: [
+          { letter: "A", text: "chave assimétrica – RSA" },
+          { letter: "B", text: "chave simétrica – RC4" },
+          { letter: "C", text: "segredo compartilhado – MD5" },
+          { letter: "D", text: "chave simétrica – AES" },
+          { letter: "E", text: "chave assimétrica – 3DES" }
+        ],
+        correct: "B",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>A criptografia simétrica divide os seus algoritmos estruturais em duas famílias principais: cifras de bloco e cifras de fluxo:</p>
+<p>• <strong>Cifra de Fluxo (Stream Cipher)</strong>: O algoritmo processa o texto claro de maneira contínua, bit a bit ou byte a byte, combinando os dados com uma sequência pseudoaleatória de chave (<em>keystream</em>). Exige o uso de uma <strong>chave simétrica</strong> compartilhada. O algoritmo <strong>RC4</strong> figura como o exemplo histórico mais proeminente de cifra de fluxo simétrica.</p>
+<p>• <strong>Cifra de Bloco (Block Cipher)</strong>: O algoritmo agrupa o texto claro em blocos de tamanho fixo (ex.: 128 bits) para cifrá-los conjuntamente. O <strong>AES</strong> e o <strong>3DES</strong> são algoritmos simétricos de bloco. O <strong>RSA</strong> é um algoritmo assimétrico de chave pública.</p>
+<p>A lacuna é corretamente preenchida por "chave simétrica – RC4". <strong>Alternativa B</strong>.</p>`
+      },
+      {
+        id: 8,
+        question: `Em uma comunicação segura estabelecida por meio do protocolo TLS (Transport Layer Security), os mecanismos de negociação e autenticação utilizam conceitos de chave pública e privada, enquanto a transmissão efetiva dos dados de aplicação pelo TLS Record Protocol utiliza criptografia de chave:`,
+        options: [
+          { letter: "A", text: "Assimétrica, visando maximizar o nível de confidencialidade de cada pacote." },
+          { letter: "B", text: "Pública, garantindo que o servidor decifre mensagens com sua chave privada." },
+          { letter: "C", text: "Simétrica, visando otimizar a velocidade do processamento e reduzir o custo computacional." },
+          { letter: "D", text: "Privada do cliente, assegurando a irretratabilidade das requisições trafegadas." },
+          { letter: "E", text: "Hash unidirecional, convertendo blocos de dados diretamente em textos ilegíveis." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>A arquitetura do protocolo TLS utiliza uma abordagem criptográfica híbrida projetada para aliar segurança robusta a alto desempenho:</p>
+<p>• Durante a fase de estabelecimento do canal (<em>TLS Handshake Protocol</em>), utilizam-se algoritmos assimétricos (como RSA ou ECC) para autenticar o servidor e realizar a troca segura da chave de sessão.</p>
+<p>• Uma vez negociada a chave de sessão, a transferência em massa dos dados de aplicação pelo <em>TLS Record Protocol</em> passa a utilizar estritamente a <strong>criptografia simétrica</strong> (como AES).</p>
+<p>• A razão para esta mudança operacional reside no fato de que a criptografia simétrica exige um custo computacional sensivelmente menor e oferece velocidade de processamento muito superior à assimétrica, viabilizando o tráfego contínuo em redes de alta velocidade. <strong>Alternativa C</strong>.</p>`
+      },
+      {
+        id: 9,
+        question: `Em relação aos conceitos fundamentais de criptografia simétrica, assimétrica e assinatura digital, assinale a alternativa correta:`,
+        options: [
+          { letter: "A", text: "A utilização de assinatura digital garante que o conteúdo do documento assinado seja mantido criptografado e estritamente confidencial durante o tráfego." },
+          { letter: "B", text: "Uma função de resumo criptográfico (hash) isolada é suficiente para identificar a autoria inequívoca de um documento." },
+          { letter: "C", text: "Um documento eletrônico assinado digitalmente oferece garantia quanto à autenticidade e à integridade das informações contidas nesse documento, assegurando o não repúdio." },
+          { letter: "D", text: "Entre as desvantagens da criptografia simétrica, em comparação com a assimétrica, estão o seu alto custo computacional e a lentidão de processamento." },
+          { letter: "E", text: "Entre as informações mantidas em um certificado digital público do usuário, encontra-se armazenada a sua chave privada." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>Análise minuciosa das proposições:</p>
+<p>• <strong>(A) Incorreta</strong>: Assinar digitalmente um documento não significa cifrar seu conteúdo. O documento assinado pode ser lido abertamente por terceiros caso não receba cifragem adicional para sigilo.</p>
+<p>• <strong>(B) Incorreta</strong>: Uma função de <em>hash</em> não possui elemento de ligação pessoal a um indivíduo específico (falta de chave privada).</p>
+<p>• <strong>(C) Correta</strong>: Conforme estabelecido pelas normas de segurança digital, o documento assinado digitalmente provê garantias formais de autenticidade, integridade e não repúdio (irretratabilidade).</p>
+<p>• <strong>(D) Incorreta</strong>: O alto custo computacional e o elevado tempo de processamento são desvantagens associadas à criptografia <em>assimétrica</em>, ao passo que a simétrica destaca-se pela rapidez.</p>
+<p>• <strong>(E) Incorreta</strong>: Os certificados digitais públicos contêm a chave pública do titular, além do seu nome, CPF/CNPJ e dados da AC emissora. A chave privada jamais é inserida ou exposta no certificado digital público. <strong>Alternativa C</strong>.</p>`
+      },
+      {
+        id: 10,
+        question: `No contexto de Infraestrutura de Chaves Públicas (PKI) e validação de documentos digitais, a verificação do estado de revogação e validade de um certificado digital exige mecanismos específicos de infraestrutura. Assinale a alternativa correta sobre a arquitetura de validação criptográfica no padrão ICP-Brasil:`,
+        options: [
+          { letter: "A", text: "A Autoridade Certificadora (AC) envia a chave privada do titular do certificado para o receptor do documento com o objetivo de decifrar o hash assinado." },
+          { letter: "B", text: "O certificado digital de chave pública do titular contém a chave privada correspondente codificada em padrão X.509." },
+          { letter: "C", text: "A verificação do estado de integridade e validade de um certificado digital exige a checagem na Lista de Certificados Revogados (LCR) ou a consulta online via protocolo OCSP mantido pela Autoridade Certificadora." },
+          { letter: "D", text: "A assinatura digital descarta o uso de funções hash, realizando a criptografia direta de todo o texto claro do arquivo por meio da chave pública do receptor." },
+          { letter: "E", text: "A revogação de um certificado digital mantém a validade de assinaturas criadas com a chave privada após a data de revogação, desde que a chave pública seja mantida no repositório." }
+        ],
+        correct: "C",
+        explanation: `<strong>Resolução Comentada:</strong>
+<p>Na estrutura de uma Infraestrutura de Chaves Públicas (PKI), como a ICP-Brasil, a segurança depende também do ciclo de vida dos certificados:</p>
+<p>• Um certificado digital pode ser revogado antes de seu prazo de expiração natural por razões como roubo da chave privada, perda do dispositivo criptográfico ou alteração nos dados do titular.</p>
+<p>• Para validar a eficácia jurídica de uma assinatura digital, o sistema receptor deve checar obrigatoriamente a validade do certificado na <strong>Lista de Certificados Revogados (LCR)</strong> publicada periodicamente pela AC, ou efetuar consulta em tempo real por meio do protocolo <strong>OCSP</strong> (<em>Online Certificate Status Protocol</em>).</p>
+<p>• As demais opções contêm erros conceituais severos: chaves privadas nunca são enviadas por ACs; certificados não contêm chaves privadas; a assinatura digital exige <em>hash</em> prévio; e assinaturas produzidas após a revogação de um certificado são nulas. <strong>Alternativa C</strong>.</p>`
+      }
+    ];
+
+    const userAnswers = {};
+    let isFinished = false;
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      questionsData.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-card-${q.id}`;
+
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="question-number">Questão ${q.id}</span>
+            <span class="badge-status" id="badge-${q.id}"></span>
+          </div>
+          <div class="question-text">${q.question}</div>
+          <div class="options-list">
+            ${q.options.map(opt => `
+              <div class="option-item" 
+                   id="option-${q.id}-${opt.letter}" 
+                   onclick="selectOption(${q.id}, '${opt.letter}')">
+                <div class="radio-circle"></div>
+                <div class="option-text"><strong>(${opt.letter})</strong> ${opt.text}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="explanation-box" id="explanation-${q.id}">
+            <div class="explanation-title">💡 Resolução da Questão ${q.id}</div>
+            <div class="explanation-content">${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body);
+      }
+    }
+
+    function selectOption(questionId, letter) {
+      if (isFinished) return;
+
+      userAnswers[questionId] = letter;
+
+      // Atualiza estilos das opções da questão
+      const qData = questionsData.find(q => q.id === questionId);
+      qData.options.forEach(opt => {
+        const el = document.getElementById(`option-${questionId}-${opt.letter}`);
+        if (opt.letter === letter) {
+          el.classList.add('selected');
+        } else {
+          el.classList.remove('selected');
+        }
+      });
+
+      const card = document.getElementById(`question-card-${questionId}`);
+      card.classList.add('answered');
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = questionsData.length;
+      const percentage = (answeredCount / total) * 100;
+
+      document.getElementById('progressText').innerText = `${answeredCount} de ${total} respondidas`;
+      document.getElementById('progressBarFill').style.width = `${percentage}%`;
+    }
+
+    function finishQuiz() {
+      if (isFinished) return;
+
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < questionsData.length) {
+        const confirmSubmit = confirm(`Você respondeu ${answeredCount} de ${questionsData.length} questões. Deseja finalizar mesmo assim?`);
+        if (!confirmSubmit) return;
+      }
+
+      isFinished = true;
+
+      let score = 0;
+
+      questionsData.forEach(q => {
+        const userChoice = userAnswers[q.id];
+        const isCorrect = userChoice === q.correct;
+
+        if (isCorrect) score++;
+
+        const card = document.getElementById(`question-card-${q.id}`);
+        const badge = document.getElementById(`badge-${q.id}`);
+        const expBox = document.getElementById(`explanation-${q.id}`);
+
+        if (isCorrect) {
+          card.classList.add('is-correct');
+          badge.className = 'badge-status correct';
+          badge.innerText = 'Correta';
+        } else {
+          card.classList.add('is-incorrect');
+          badge.className = 'badge-status incorrect';
+          badge.innerText = userChoice ? 'Incorreta' : 'Não Respondida';
+        }
+
+        // Estiliza cada opção da questão
+        q.options.forEach(opt => {
+          const optEl = document.getElementById(`option-${q.id}-${opt.letter}`);
+          optEl.classList.add('disabled');
+
+          if (opt.letter === q.correct) {
+            optEl.classList.add('correct-answer');
+          } else if (opt.letter === userChoice && userChoice !== q.correct) {
+            optEl.classList.add('wrong-answer');
+          }
+        });
+
+        // Revela a explicação abaixo da questão
+        expBox.classList.add('visible');
+      });
+
+      // Exibe painel de resultado
+      const resultCard = document.getElementById('resultCard');
+      const resultScore = document.getElementById('resultScore');
+      const resultFeedback = document.getElementById('resultFeedback');
+
+      resultScore.innerText = `${score} / ${questionsData.length}`;
+
+      const pct = (score / questionsData.length) * 100;
+      if (pct >= 80) {
+        resultFeedback.innerText = "Excelente desempenho! Você demonstrou forte domínio dos conceitos de Criptografia e Assinatura Digital no estilo FAURGS.";
+      } else if (pct >= 50) {
+        resultFeedback.innerText = "Bom trabalho! Você teve um aproveitamento razoável. Revise as resoluções comentadas abaixo para consolidar os pontos fracos.";
+      } else {
+        resultFeedback.innerText = "Continue praticando! Leia atenciosamente as resoluções detalhadas de cada questão abaixo para fixar os conceitos exigidos.";
+      }
+
+      resultCard.classList.add('visible');
+      document.getElementById('submitBtn').style.display = 'none';
+      document.getElementById('progressSticky').style.display = 'none';
+
+      // Rola suavemente para o resultado
+      resultCard.scrollIntoView({ behavior: 'smooth' });
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body);
+      }
+    }
+
+    function resetQuiz() {
+      isFinished = false;
+      for (let key in userAnswers) {
+        delete userAnswers[key];
+      }
+
+      document.getElementById('resultCard').classList.remove('visible');
+      document.getElementById('submitBtn').style.display = 'inline-block';
+      document.getElementById('progressSticky').style.display = 'flex';
+
+      renderQuestions();
+      updateProgress();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuestions();
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

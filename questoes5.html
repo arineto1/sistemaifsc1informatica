@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz: Escalonamento de Processos (Padrão FAURGS)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for technical reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            reading: {
+              bg: '#fcfbf9',      /* Paper-like soft off-white background */
+              card: '#ffffff',    /* Clean white for reading cards */
+              text: '#1e293b',    /* High contrast dark slate text */
+              muted: '#64748b',   /* Soft grey for secondary details */
+              border: '#e2e8f0',  /* Subtle dividers */
+              accent: '#2563eb',  /* Professional blue */
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .math-block {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #f1f5f9;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-card:hover:not(.disabled) {
+      border-color: #93c5fd;
+      background-color: #f0f9ff;
+    }
+
+    .option-card.selected {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+
+    .option-card.correct-target {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4 !important;
+      color: #14532d !important;
+    }
+
+    .option-card.incorrect-target {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Custom smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-reading-bg min-h-screen text-reading-text pb-24">
+
+  <!-- Top Navigation & Sticky Progress Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-reading-border shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-sm">
+          FAURGS
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight text-slate-800">Escalonamento de Processos</h1>
+          <p class="text-xs text-reading-muted">10 Questões de Provas Anteriores</p>
+        </div>
+      </div>
+
+      <!-- Question Jumpers & Submit CTA -->
+      <div class="flex items-center space-x-3">
+        <span id="progress-text" class="text-xs font-semibold text-reading-muted hidden sm:inline">
+          0/10 Respondidas
+        </span>
+        <button id="finish-btn" onclick="submitQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+          Finalizar Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progress-bar" class="bg-blue-600 h-1.5 w-0 transition-all duration-300"></div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-8">
+
+    <!-- Intro Banner -->
+    <section id="intro-banner" class="mb-8 bg-white p-6 rounded-2xl border border-reading-border shadow-sm">
+      <div class="flex items-start space-x-4">
+        <div class="p-3 bg-blue-50 rounded-xl text-blue-600 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 mb-1">Simulado Interativo de Leitura Longa</h2>
+          <p class="text-sm text-reading-muted leading-relaxed">
+            Este quiz reúne 10 questões no estilo da banca <strong>FAURGS</strong> sobre a gerência do processador, algoritmos FIFO/FCFS, SJF, SRTF e Round-Robin. Marque suas alternativas e clique em <strong>"Finalizar Quiz"</strong> ao término para conferir sua pontuação final e as resoluções detalhadas com todos os cálculos passo a passo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Score & Results Banner (Hidden until finished) -->
+    <section id="result-summary" class="hidden mb-10 bg-white p-6 sm:p-8 rounded-2xl border border-blue-200 shadow-md">
+      <div class="text-center">
+        <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold uppercase tracking-wider mb-2">
+          Resultado do Quiz
+        </span>
+        <h2 id="score-headline" class="text-3xl font-extrabold text-slate-800 mb-2"></h2>
+        <p id="score-subtext" class="text-slate-600 text-base mb-6 max-w-xl mx-auto"></p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-6 text-center">
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+            <div id="stat-correct" class="text-2xl font-bold text-emerald-700">0</div>
+            <div class="text-xs font-medium text-emerald-600 uppercase">Acertos</div>
+          </div>
+          <div class="p-4 bg-rose-50 rounded-xl border border-rose-100">
+            <div id="stat-incorrect" class="text-2xl font-bold text-rose-700">0</div>
+            <div class="text-xs font-medium text-rose-600 uppercase">Erros</div>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <div id="stat-accuracy" class="text-2xl font-bold text-slate-700">0%</div>
+            <div class="text-xs font-medium text-slate-500 uppercase">Aproveitamento</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="resetQuiz()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition shadow">
+            Refazer Simulado
+          </button>
+          <a href="#q1" class="px-5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold rounded-xl transition border border-blue-200">
+            Ver Resoluções Abaixo
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Container -->
+    <div id="questions-container" class="space-y-8"></div>
+
+  </main>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        title: "Questão 01",
+        topic: "Preempção x Não-Preempção",
+        text: `Em relação aos conceitos fundamentais de gerência do processador e às diferenças entre políticas de escalonamento preemptivas e não-preemptivas em sistemas operacionais modernos, assinale a alternativa correta.`,
+        table: null,
+        options: [
+          { letter: "A", text: "No escalonamento não-preemptivo, o sistema operacional pode interromper a execução de um processo a qualquer momento para alocar a CPU a um processo de maior prioridade." },
+          { letter: "B", text: "A preempção ocorre exclusivamente quando um processo realiza uma chamada de sistema (system call) para solicitar uma operação de entrada e saída." },
+          { letter: "C", text: "Algoritmos preemptivos dependem de interrupções de hardware, como temporizadores (timers), que devolvem o controle do processador ao escalonador periodicamente." },
+          { letter: "D", text: "O escalonamento preemptivo reduz o overhead do sistema, pois elimina a necessidade de salvar e restaurar o contexto dos processos." },
+          { letter: "E", text: "Processos alocados sob políticas não-preemptivas sofrem frequentemente do problema de preempção involuntária quando entram no estado de pronto." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        Em sistemas operacionais modernos, a implementação da preempção requer suporte direto de hardware para que o núcleo mantenha autoridade total sobre o tempo de uso do processador. O circuito temporizador (<em>programmable interval timer</em>) envia interrupções periódicas de hardware ao processador. Essas interrupções desviam a linha de execução do modo usuário para o modo núcleo, acionando a rotina do escalonador, que salva o estado atual do processo e avalia a necessidade de redistribuir a CPU.<br><br>
+        <strong>Análise das alternativas incorretas:</strong><br>
+        • <strong>(A) Incorreta:</strong> No escalonamento não-preemptivo, a remoção da CPU ocorre apenas por término da tarefa ou por bloqueio voluntário decorrente de requisições de E/S.<br>
+        • <strong>(B) Incorreta:</strong> Solicitações de E/S causam o bloqueio voluntário do processo, enquanto a preempção é uma ação involuntária imposta pelo sistema.<br>
+        • <strong>(D) Incorreta:</strong> Políticas preemptivas exigem rotinas recorrentes de salvamento e restauração do Bloco de Controle do Processo (PCB), o que eleva a taxa de <em>overhead</em>.<br>
+        • <strong>(E) Incorreta:</strong> A preempção involuntária é uma característica exclusiva de políticas preemptivas.`
+      },
+      {
+        id: 2,
+        title: "Questão 02",
+        topic: "Shortest Job First (SJF) Não-Preemptivo",
+        text: `Um escalonador de um sistema operacional em lote (<em>batch</em>) precisa determinar a ordem de execução de cinco tarefas não-preemptivas recebidas simultaneamente no tempo t = 0 ms, com o objetivo de minimizar o tempo médio de espera dos processos. Os tempos previstos de utilização do processador (<em>CPU burst</em>) para as tarefas A, B, C, D e E são apresentados na tabela a seguir:`,
+        table: {
+          headers: ["Processo", "Tempo de CPU (Burst)"],
+          rows: [
+            ["A", "10 ms"],
+            ["B", "4 ms"],
+            ["C", "2 ms"],
+            ["D", "6 ms"],
+            ["E", "8 ms"]
+          ]
+        },
+        options: [
+          { letter: "A", text: "A — B — C — D — E e 12,0 ms." },
+          { letter: "B", text: "C — B — D — E — A e 8,0 ms." },
+          { letter: "C", text: "C — B — D — E — A e 6,0 ms." },
+          { letter: "D", text: "A — E — D — B — C e 10,0 ms." },
+          { letter: "E", text: "B — C — D — E — A e 8,0 ms." }
+        ],
+        correctAnswer: "B",
+        resolution: `<strong>Gabarito: B</strong><br><br>
+        O requisito formal de minimizar o tempo médio de espera em ambientes de processamento em lote com conhecimento prévio dos tempos de <em>CPU burst</em> é atendido pela aplicação da política <strong>Shortest Job First (SJF) não-preemptiva</strong>.<br><br>
+        A ordenação crescente dos tempos de execução dos processos alocados no tempo t = 0 ms estabelece a seguinte ordem de atendimento: <strong>Processo C (2 ms) &rarr; Processo B (4 ms) &rarr; Processo D (6 ms) &rarr; Processo E (8 ms) &rarr; Processo A (10 ms)</strong>.<br><br>
+        A avaliação dos tempos individuais de espera no estado de pronto fornece os seguintes valores:<br>
+        • T_espera(C) = 0 ms<br>
+        • T_espera(B) = 2 ms<br>
+        • T_espera(D) = 2 + 4 = 6 ms<br>
+        • T_espera(E) = 6 + 6 = 12 ms<br>
+        • T_espera(A) = 12 + 8 = 20 ms<br><br>
+        <div class="math-block p-3 rounded-md text-sm my-2">
+        Tempo Médio de Espera = (0 + 2 + 6 + 12 + 20) / 5 = 40 / 5 = 8,0 ms
+        </div>`
+      },
+      {
+        id: 3,
+        title: "Questão 03",
+        topic: "Round-Robin e Tamanho do Quantum",
+        text: `Considere o algoritmo de escalonamento <em>Round-Robin</em> (Alternância Circular) aplicado ao gerenciamento de processos interativos em um sistema multiprogramado. Sobre a definição do tamanho da fatia de tempo (<em>quantum</em>) e suas consequências no desempenho do sistema, assinale a alternativa correta.`,
+        table: null,
+        options: [
+          { letter: "A", text: "Adoção de um quantum extremamente pequeno maximiza a eficiência da CPU, pois anula a latência das trocas de contexto." },
+          { letter: "B", text: "Se o quantum for definido com um valor substancialmente maior do que o maior tempo de CPU burst dos processos ativos, o comportamento do Round-Robin degenera para o algoritmo First-Come, First-Served (FCFS)." },
+          { letter: "C", text: "O algoritmo Round-Robin é classificado como não-preemptivo, uma vez que cada processo mantém posse da CPU até concluir voluntariamente seu processamento." },
+          { letter: "D", text: "O aumento do quantum reduz o tempo de resposta percebido pelos processos interativos e garante que requisições curtas sejam priorizadas." },
+          { letter: "E", text: "A fila de processos prontos no algoritmo Round-Robin é estruturada em uma pilha LIFO (Last-In, First-Out), na qual novos processos ganham prioridade máxima." }
+        ],
+        correctAnswer: "B",
+        resolution: `<strong>Gabarito: B</strong><br><br>
+        A dinâmica da política <em>Round-Robin</em> é regulada pela dimensão da fatia de tempo (<em>quantum</em>). Quando o valor fixado para o <em>quantum</em> excede a duração do maior tempo de CPU exigido por qualquer um dos processos prontos no sistema, nenhum processo é interrompido por tempo de execução.<br><br>
+        Consequentemente, cada processo executa continuamente até a sua finalização ou até sofrer bloqueio por E/S, mantendo rigorosamente a ordem de chegada na fila. Esse comportamento reduz o algoritmo <em>Round-Robin</em> a uma execução <strong>First-Come, First-Served (FCFS)</strong>.<br><br>
+        <strong>Por que as outras estão incorretas?</strong><br>
+        • <strong>(A):</strong> Um quantum extremamente pequeno eleva drasticamente as trocas de contexto, gastando tempo útil de CPU.<br>
+        • <strong>(C):</strong> O Round-Robin é essencialmente um algoritmo preemptivo por tempo.<br>
+        • <strong>(D):</strong> Aumentar o quantum piora o tempo de resposta percebido por processos interativos.<br>
+        • <strong>(E):</strong> A fila do Round-Robin é uma fila FIFO circular, não uma pilha LIFO.`
+      },
+      {
+        id: 4,
+        title: "Questão 04",
+        topic: "Análise Comparativa: FCFS x SJF",
+        text: `Considere as seguintes assertivas sobre os algoritmos de escalonamento <em>First-Come, First-Served</em> (FCFS) e <em>Shortest Job First</em> (SJF):<br><br>
+        I. O algoritmo FCFS pode ocasionar o "Efeito Comboio" (<em>Convoy Effect</em>), situação na qual diversos processos curtos orientados a entrada e saída (<em>I/O-bound</em>) ficam retidos na fila de prontos aguardando a finalização de um processo longo orientado a processamento (<em>CPU-bound</em>).<br>
+        II. O algoritmo SJF em sua versão não-preemptiva é comprovadamente ótimo em termos de minimização do tempo médio de espera para um conjunto estático de processos disponibilizados simultaneamente.<br>
+        III. O algoritmo SJF possui como desvantagem a possibilidade de causar <em>starvation</em> (postergação indefinida) de processos com longos tempos de execução, caso ocorra uma chegada constante de processos de execução curta.<br>
+        IV. No algoritmo FCFS, a escolha do próximo processo a ser executado baseia-se na prioridade dinâmica calculada pela razão entre o tempo gasto em E/S e o tempo total de CPU.<br><br>
+        Quais estão corretas?`,
+        table: null,
+        options: [
+          { letter: "A", text: "Apenas I e II." },
+          { letter: "B", text: "Apenas III e IV." },
+          { letter: "C", text: "Apenas I, II e III." },
+          { letter: "D", text: "Apenas II, III e IV." },
+          { letter: "E", text: "I, II, III e IV." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        <strong>Análise detalhada das assertivas:</strong><br>
+        • <strong>I. Correta:</strong> Descreve perfeitamente o <em>Convoy Effect</em>, no qual um processo CPU-bound retém a CPU e força múltiplos processos curtos I/O-bound a esperarem na fila.<br>
+        • <strong>II. Correta:</strong> O SJF não-preemptivo é comprovadamente ótimo para conjuntos estáticos em relação ao menor tempo médio de espera.<br>
+        • <strong>III. Correta:</strong> Aponta o principal efeito colateral do SJF, que é a possibilidade de <em>starvation</em> de processos longos diante de um fluxo ininterrupto de processos curtos.<br>
+        • <strong>IV. Incorreta:</strong> No FCFS a escolha é feita estritamente por ordem cronológica de chegada na fila de prontos, sem cálculo de prioridades dinâmicas.`
+      },
+      {
+        id: 5,
+        title: "Questão 05",
+        topic: "Cálculo do Tempo de Espera: FCFS x SJF",
+        text: `Três processos (P1, P2 e P3) chegam à fila de prontos de um sistema de processamento mono-CPU no tempo t = 0 ms, nessa ordem exata. Os tempos necessários de CPU para cada processo são exibidos na tabela abaixo:`,
+        table: {
+          headers: ["Processo", "Tempo de CPU (Burst)"],
+          rows: [
+            ["P1", "24 ms"],
+            ["P2", "3 ms"],
+            ["P3", "3 ms"]
+          ]
+        },
+        options: [
+          { letter: "A", text: "3 ms." },
+          { letter: "B", text: "12 ms." },
+          { letter: "C", text: "14 ms." },
+          { letter: "D", text: "17 ms." },
+          { letter: "E", text: "21 ms." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        <strong>1. Algoritmo FCFS (Ordem: P1 &rarr; P2 &rarr; P3):</strong><br>
+        • T_espera(P1) = 0 ms<br>
+        • T_espera(P2) = 24 ms<br>
+        • T_espera(P3) = 24 + 3 = 27 ms<br>
+        • Tempo Médio FCFS = (0 + 24 + 27) / 3 = 51 / 3 = <strong>17,0 ms</strong><br><br>
+        <strong>2. Algoritmo SJF Não-Preemptivo (Ordem: P2 &rarr; P3 &rarr; P1):</strong><br>
+        • T_espera(P2) = 0 ms<br>
+        • T_espera(P3) = 3 ms<br>
+        • T_espera(P1) = 3 + 3 = 6 ms<br>
+        • Tempo Médio SJF = (0 + 3 + 6) / 3 = 9 / 3 = <strong>3,0 ms</strong><br><br>
+        <div class="math-block p-3 rounded-md text-sm my-2">
+        Diferença entre os tempos médios de espera = 17,0 ms - 3,0 ms = 14,0 ms
+        </div>`
+      },
+      {
+        id: 6,
+        title: "Questão 06",
+        topic: "Round-Robin com Quantum de 3 ms",
+        text: `Considere um sistema operacional em que três processos entram na fila de prontos no instante t = 0 ms, com as seguintes características de tempo de execução:`,
+        table: {
+          headers: ["Processo", "Instante de Chegada", "Tempo de CPU (Burst)"],
+          rows: [
+            ["P1", "0 ms", "5 ms"],
+            ["P2", "0 ms", "3 ms"],
+            ["P3", "0 ms", "8 ms"]
+          ]
+        },
+        options: [
+          { letter: "A", text: "8,0 ms." },
+          { letter: "B", text: "9,33 ms." },
+          { letter: "C", text: "11,0 ms." },
+          { letter: "D", text: "12,67 ms." },
+          { letter: "E", text: "16,0 ms." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        O sistema executa <em>Round-Robin</em> com quantum Q = 3 ms. Fila inicial em t=0 ms: <code>[P1, P2, P3]</code>.<br><br>
+        <strong>Linha do Tempo de Execução:</strong><br>
+        • <strong>[0 - 3 ms]:</strong> P1 executa 3 ms (restam 2 ms). Fila vira <code>[P2, P3, P1]</code>.<br>
+        • <strong>[3 - 6 ms]:</strong> P2 executa 3 ms e <strong>conclui no instante t = 6 ms</strong>. Fila vira <code>[P3, P1]</code>.<br>
+        • <strong>[6 - 9 ms]:</strong> P3 executa 3 ms (restam 5 ms). Fila vira <code>[P1, P3]</code>.<br>
+        • <strong>[9 - 11 ms]:</strong> P1 executa 2 ms restantes e <strong>conclui no instante t = 11 ms</strong>. Fila vira <code>[P3]</code>.<br>
+        • <strong>[11 - 14 ms]:</strong> P3 executa 3 ms (restam 2 ms).<br>
+        • <strong>[14 - 16 ms]:</strong> P3 executa 2 ms finais e <strong>conclui no instante t = 16 ms</strong>.<br><br>
+        <strong>Tempo de Retorno (Turnaround = Término - Chegada):</strong><br>
+        • T_turnaround(P1) = 11 - 0 = 11 ms<br>
+        • T_turnaround(P2) = 6 - 0 = 6 ms<br>
+        • T_turnaround(P3) = 16 - 0 = 16 ms<br><br>
+        <div class="math-block p-3 rounded-md text-sm my-2">
+        Média do Turnaround = (11 + 6 + 16) / 3 = 33 / 3 = 11,0 ms
+        </div>`
+      },
+      {
+        id: 7,
+        title: "Questão 07",
+        topic: "Shortest Remaining Time First (SRTF / SJF Preemptivo)",
+        text: `Em um sistema operacional com suporte a escalonamento preemptivo baseado no menor tempo restante, denominado <em>Shortest Remaining Time First</em> (SRTF) ou SJF preemptivo, considere a chegada dos seguintes processos:`,
+        table: {
+          headers: ["Processo", "Instante de Chegada", "Tempo de CPU (Burst)"],
+          rows: [
+            ["P1", "0 ms", "7 ms"],
+            ["P2", "2 ms", "4 ms"],
+            ["P3", "4 ms", "1 ms"]
+          ]
+        },
+        options: [
+          { letter: "A", text: "2,0 ms." },
+          { letter: "B", text: "3,33 ms." },
+          { letter: "C", text: "4,0 ms." },
+          { letter: "D", text: "6,0 ms." },
+          { letter: "E", text: "7,33 ms." }
+        ],
+        correctAnswer: "A",
+        resolution: `<strong>Gabarito: A</strong><br><br>
+        No SRTF, o escalonador reavalia a CPU a cada nova chegada.<br><br>
+        <strong>Passo a passo:</strong><br>
+        • <strong>t = 0 ms:</strong> Chega P1 (7 ms). P1 assume a CPU.<br>
+        • <strong>t = 2 ms:</strong> Chega P2 (4 ms). P1 já executou 2 ms (resta 5 ms). Como P2 (4 ms) < P1 (5 ms), P1 sofre preempção e P2 assume a CPU.<br>
+        • <strong>t = 4 ms:</strong> Chega P3 (1 ms). P2 já executou 2 ms (resta 2 ms). Como P3 (1 ms) < P2 (2 ms), P2 sofre preempção e P3 assume a CPU.<br>
+        • <strong>t = 5 ms:</strong> P3 termina. Na fila estão P2 (resta 2 ms) e P1 (resta 5 ms). P2 assume.<br>
+        • <strong>t = 7 ms:</strong> P2 termina. P1 assume e roda até o fim.<br>
+        • <strong>t = 12 ms:</strong> P1 encerra.<br><br>
+        <strong>Cálculo dos tempos de espera acumulados:</strong><br>
+        • P1 aguardou de t = 2 a t = 7 ms &rarr; T_espera = 5 ms.<br>
+        • P2 aguardou de t = 4 a t = 5 ms &rarr; T_espera = 1 ms.<br>
+        • P3 executou imediatamente ao chegar (t = 4) &rarr; T_espera = 0 ms.<br><br>
+        <div class="math-block p-3 rounded-md text-sm my-2">
+        Tempo Médio de Espera = (5 + 1 + 0) / 3 = 6 / 3 = 2,0 ms
+        </div>`
+      },
+      {
+        id: 8,
+        title: "Questão 08",
+        topic: "Transição de Estados de Processos",
+        text: `O escalonador de processos utiliza transições de estados para gerenciar o ciclo de vida dos programas em execução no computador. A transição direta do estado <strong>Executando (Running)</strong> para o estado <strong>Pronto (Ready)</strong> ocorre especificamente quando:`,
+        table: null,
+        options: [
+          { letter: "A", text: "Um processo solicita o término de sua execução por meio de uma chamada de sistema de saída (exit)." },
+          { letter: "B", text: "Um processo em execução efetua uma operação bloqueante de leitura ou escrita em disco." },
+          { letter: "C", text: "Um algoritmo preemptivo retira voluntariamente a CPU do processo devido ao esgotamento de seu quantum de tempo ou à chegada de um processo de maior prioridade." },
+          { letter: "D", text: "O dispositivo de entrada e saída conclui a transferência de dados requerida anteriormente e gera uma interrupção de hardware." },
+          { letter: "E", text: "O processo passa do modo usuário para o modo kernel para executar uma chamada de sistema sem perda do controle da CPU." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        A transição direta de <strong>Executando &rarr; Pronto</strong> ocorre sem passar pelo estado Bloqueado e representa o mecanismo puro de <strong>preempção</strong> no sistema operacional.<br><br>
+        Ocorre quando o escalonador retira temporariamente a CPU do processo, seja por esgotamento da fatia de tempo (<em>quantum</em>) configurada pelo temporizador ou pela interrupção gerada por um processo de prioridade superior ingressando na fila de prontos.<br><br>
+        <strong>Outras transições indicadas:</strong><br>
+        • (A) Executando &rarr; Terminado<br>
+        • (B) Executando &rarr; Bloqueado<br>
+        • (D) Bloqueado &rarr; Pronto`
+      },
+      {
+        id: 9,
+        title: "Questão 09",
+        topic: "Limitações de Algoritmos de Escalonamento",
+        text: `Diferentes algoritmos de escalonamento foram projetados para atender a métricas específicas, tais como maximização de vazão (<em>throughput</em>), minimização do tempo de resposta e utilização da CPU. Assinale a alternativa que associa corretamente o algoritmo de escalonamento à sua respectiva limitação comportamental clássica.`,
+        table: null,
+        options: [
+          { letter: "A", text: "Round-Robin: vulnerabilidade à ocorrência do Efeito Comboio (Convoy Effect)." },
+          { letter: "B", text: "Shortest Job First (SJF): propensão ao fenômeno de starvation para processos com longos tempos de processamento." },
+          { letter: "C", text: "First-Come, First-Served (FCFS): elevado overhead de processador provocado pelo chaveamento excessivo de contexto." },
+          { letter: "D", text: "Round-Robin: dependência crítica da estimativa precisa da duração do próximo CPU burst por parte do programador." },
+          { letter: "E", text: "Shortest Remaining Time First (SRTF): imposição de uma estrutura estática de prioridades sem preempção." }
+        ],
+        correctAnswer: "B",
+        resolution: `<strong>Gabarito: B</strong><br><br>
+        O algoritmo <strong>Shortest Job First (SJF)</strong> prioriza continuamente tarefas com menores estimativas de tempo de execução.<br><br>
+        Em cenários reais onde chegam continuamente tarefas curtas, processos longos ficam indefinitely retidos na fila de prontos sem obter tempo de CPU, caracterizando o clássico problema de <strong>starvation</strong> (postergação indefinida).`
+      },
+      {
+        id: 10,
+        title: "Questão 10",
+        topic: "Métricas e Propriedades de Escalonamento",
+        text: `Analise as afirmações a respeito do desempenho de algoritmos de escalonamento de CPU e assinale a alternativa correta.`,
+        table: null,
+        options: [
+          { letter: "A", text: "A métrica de tempo de turnaround representa o tempo total decorrido desde a submissão do processo até o momento em que ele obtém a CPU pela primeira vez." },
+          { letter: "B", text: "Em um ambiente de tempo compartilhado (timesharing), a métrica primária a ser otimizada pelo escalonador é a vazão de trabalhos por hora, em detrimento do tempo de resposta." },
+          { letter: "C", text: "O algoritmo Round-Robin garante que nenhum processo permaneça indefinidamente na fila sem receber atenção da CPU, eliminando estruturalmente o problema de starvation." },
+          { letter: "D", text: "O escalonamento FCFS apresenta resultados otimizados quando a carga de trabalho é composta majoritariamente por processos heterogêneos de tempos de CPU altamente variados." },
+          { letter: "E", text: "A troca de contexto entre processos executados em modo preemptivo ocorre sem custos operacionais, pois o estado dos registradores é mantido diretamente na memória cache L1." }
+        ],
+        correctAnswer: "C",
+        resolution: `<strong>Gabarito: C</strong><br><br>
+        No algoritmo <em>Round-Robin</em> com <em>n</em> processos na fila e quantum <em>Q</em>, cada processo aguarda no máximo <code>(n - 1) * Q</code> unidades de tempo até sua próxima execução.<br><br>
+        Essa garantia determinística impede que qualquer processo fique esquecido na fila, <strong>eliminando estruturalmente o problema de starvation</strong>.<br><br>
+        <strong>Correções das demais alternativas:</strong><br>
+        • <strong>(A) Incorreta:</strong> O tempo até obter a CPU pela 1ª vez é o Tempo de Resposta (<em>Response Time</em>).<br>
+        • <strong>(B) Incorreta:</strong> Em <em>timesharing</em>, a prioridade máxima é otimizar o tempo de resposta.<br>
+        • <strong>(D) Incorreta:</strong> Processos heterogêneos no FCFS causam o Efeito Comboio.<br>
+        • <strong>(E) Incorreta:</strong> Trocas de contexto envolvem salvamento de registradores no PCB, alteração de registradores MMU e potenciais perdas de cache.`
+      }
+    ];
+
+    const userAnswers = {};
+    let isSubmitted = false;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderQuestions();
+      updateProgressBar();
+    });
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      questions.forEach((q) => {
+        const questionCard = document.createElement("article");
+        questionCard.id = `q${q.id}`;
+        questionCard.className = "bg-white p-6 sm:p-8 rounded-2xl border border-reading-border shadow-sm transition-all";
+
+        let tableHtml = "";
+        if (q.table) {
+          tableHtml = `
+            <div class="my-4 overflow-x-auto">
+              <table class="min-w-full text-sm border-collapse border border-slate-200">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    ${q.table.headers.map(h => `<th class="border border-slate-200 px-4 py-2 font-semibold text-left">${h}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${q.table.rows.map(row => `
+                    <tr class="hover:bg-slate-50">
+                      ${row.map(cell => `<td class="border border-slate-200 px-4 py-2 font-mono text-slate-800">${cell}</td>`).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        let optionsHtml = q.options.map(opt => `
+          <div 
+            id="q${q.id}-opt-${opt.letter}" 
+            onclick="selectOption(${q.id}, '${opt.letter}')"
+            class="option-card flex items-start space-x-3 p-4 rounded-xl border border-reading-border cursor-pointer select-none"
+          >
+            <div class="opt-badge font-bold text-xs w-6 h-6 rounded-full bg-slate-100 border border-slate-300 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+              ${opt.letter}
+            </div>
+            <div class="text-sm text-slate-800 leading-relaxed font-normal">
+              ${opt.text}
+            </div>
+          </div>
+        `).join("");
+
+        questionCard.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider">
+              ${q.title}
+            </span>
+            <span class="text-xs font-medium text-reading-muted bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md">
+              ${q.topic}
+            </span>
+          </div>
+
+          <p class="text-base font-normal text-slate-900 mb-4 leading-relaxed">
+            ${q.text}
+          </p>
+
+          ${tableHtml}
+
+          <div class="space-y-3 mt-4">
+            ${optionsHtml}
+          </div>
+
+          <!-- Individual Resolution Container (Hidden until submission) -->
+          <div id="q${q.id}-resolution" class="hidden mt-6 pt-6 border-t border-slate-200">
+            <div id="q${q.id}-badge" class="mb-3 inline-flex items-center space-x-2 text-xs font-bold px-3 py-1.5 rounded-lg"></div>
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 text-sm leading-relaxed text-slate-800">
+              ${q.resolution}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(questionCard);
+      });
+    }
+
+    function selectOption(questionId, letter) {
+      if (isSubmitted) return; // Freeze selection after final submission
+
+      userAnswers[questionId] = letter;
+
+      // Update UI selection state for this question
+      const q = questions.find(item => item.id === questionId);
+      q.options.forEach(opt => {
+        const el = document.getElementById(`q${questionId}-opt-${opt.letter}`);
+        if (opt.letter === letter) {
+          el.classList.add("selected");
+        } else {
+          el.classList.remove("selected");
+        }
+      });
+
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = questions.length;
+      const percentage = (answeredCount / total) * 100;
+
+      document.getElementById("progress-bar").style.width = `${percentage}%`;
+      document.getElementById("progress-text").textContent = `${answeredCount}/${total} Respondidas`;
+    }
+
+    function submitQuiz() {
+      if (isSubmitted) return;
+
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < questions.length) {
+        if (!confirm(`Você respondeu ${answeredCount} de ${questions.length} questões. Deseja finalizar assim mesmo e ver o gabarito?`)) {
+          return;
+        }
+      }
+
+      isSubmitted = true;
+      let score = 0;
+
+      questions.forEach((q) => {
+        const selectedLetter = userAnswers[q.id];
+        const isCorrect = selectedLetter === q.correctAnswer;
+        if (isCorrect) score++;
+
+        // Reveal options highlighting
+        q.options.forEach(opt => {
+          const optionEl = document.getElementById(`q${q.id}-opt-${opt.letter}`);
+          optionEl.classList.add("disabled");
+
+          if (opt.letter === q.correctAnswer) {
+            optionEl.classList.add("correct-target");
+          } else if (opt.letter === selectedLetter && !isCorrect) {
+            optionEl.classList.add("incorrect-target");
+          }
+        });
+
+        // Reveal resolution text below question
+        const resEl = document.getElementById(`q${q.id}-resolution`);
+        const badgeEl = document.getElementById(`q${q.id}-badge`);
+        resEl.classList.remove("hidden");
+
+        if (isCorrect) {
+          badgeEl.className = "mb-3 inline-flex items-center space-x-1 text-xs font-bold px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300";
+          badgeEl.innerHTML = `
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>Resposta Correta</span>
+          `;
+        } else if (selectedLetter) {
+          badgeEl.className = "mb-3 inline-flex items-center space-x-1 text-xs font-bold px-3 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+          badgeEl.innerHTML = `
+            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <span>Sua Resposta: (${selectedLetter}) — Incorreta</span>
+          `;
+        } else {
+          badgeEl.className = "mb-3 inline-flex items-center space-x-1 text-xs font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300";
+          badgeEl.innerHTML = `
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <span>Não Respondida</span>
+          `;
+        }
+      });
+
+      // Update Summary Header
+      const percentage = Math.round((score / questions.length) * 100);
+      document.getElementById("stat-correct").textContent = score;
+      document.getElementById("stat-incorrect").textContent = questions.length - score;
+      document.getElementById("stat-accuracy").textContent = `${percentage}%`;
+
+      const scoreHeadline = document.getElementById("score-headline");
+      const scoreSubtext = document.getElementById("score-subtext");
+
+      if (percentage >= 80) {
+        scoreHeadline.textContent = `Excelente Desempenho! (${score}/10)`;
+        scoreSubtext.textContent = "Você demonstrou grande domínio técnico sobre os algoritmos de escalonamento de processos da banca FAURGS.";
+      } else if (percentage >= 60) {
+        scoreHeadline.textContent = `Bom Resultado! (${score}/10)`;
+        scoreSubtext.textContent = "Você teve um bom desempenho, mas vale a pena revisar os cálculos passo a passo nas resoluções abaixo.";
+      } else {
+        scoreHeadline.textContent = `Resultado: ${score}/10 Acertos`;
+        scoreSubtext.textContent = "Recomendamos estudar a fundamentação detalhada do gabarito abaixo para reforçar os conceitos de preempção e ordenação de CPU.";
+      }
+
+      document.getElementById("result-summary").classList.remove("hidden");
+      document.getElementById("finish-btn").classList.add("hidden");
+
+      // Scroll to top of results summary
+      document.getElementById("result-summary").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      for (let key in userAnswers) {
+        delete userAnswers[key];
+      }
+      isSubmitted = false;
+
+      document.getElementById("result-summary").classList.add("hidden");
+      document.getElementById("finish-btn").classList.remove("hidden");
+
+      renderQuestions();
+      updateProgressBar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>

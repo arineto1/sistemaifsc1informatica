@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado FAURGS - Deadlocks e Gerenciamento de Impasses</title>
+  <!-- KaTeX CSS e JS para renderização elegante de fórmulas matemáticas e notação formal -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    /* Variáveis de cores para fundo claro e alto conforto de leitura */
+    :root {
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --border-color: #e2e8f0;
+      
+      --correct-bg: #f0fdf4;
+      --correct-border: #22c55e;
+      --correct-text: #15803d;
+
+      --incorrect-bg: #fef2f2;
+      --incorrect-border: #ef4444;
+      --incorrect-text: #b91c1c;
+
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.7;
+      font-size: 1.05rem;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .progress-bar-container {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 4px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      color: #0f172a;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background-color: #fff;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .option-item:hover {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .option-item input[type="radio"] {
+      margin-top: 5px;
+      margin-right: 12px;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    /* Estilos pós-envio */
+    .option-item.correct-answer {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text) !important;
+      font-weight: 600;
+    }
+
+    .option-item.incorrect-user-choice {
+      background-color: var(--incorrect-bg) !important;
+      border-color: var(--incorrect-border) !important;
+      color: var(--incorrect-text) !important;
+    }
+
+    .badge-status {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-correct {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-incorrect {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .resolution-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .resolution-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Painel de Resultados */
+    #results-summary {
+      display: none;
+      background-color: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .score-circle {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 60px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      margin: 16px 0;
+    }
+
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .actions-bar {
+      margin-top: 32px;
+      text-align: center;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 6px -1px rgba(30, 64, 175, 0.2);
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: #64748b;
+      margin-left: 12px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  
+  <header>
+    <h1>Simulado de Concurso: Deadlocks e Impasses</h1>
+    <p><strong>Banca:</strong> FAURGS | <strong>Disciplina:</strong> Sistemas Operacionais | <strong>Questões:</strong> 10</p>
+  </header>
+
+  <div class="progress-bar-container" id="progress-container">
+    <span class="progress-text" id="progress-text">0 de 10 respondidas</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Painel Superior de Resultado (Exibido após finalizar) -->
+  <div id="results-summary">
+    <h2>Resultado do Simulado</h2>
+    <div class="score-circle">
+      <span class="score-number" id="score-percentage">0%</span>
+      <span class="score-total" id="score-fraction">0 / 10</span>
+    </div>
+    <p id="feedback-message" style="font-size: 1.1rem; font-weight: 600; color: var(--text-main); margin-bottom: 12px;"></p>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">Confira a resolução detalhada de cada questão logo abaixo na página.</p>
+  </div>
+
+  <!-- Form de Questões -->
+  <form id="quiz-form">
+    
+    <!-- Questão 01 -->
+    <div class="question-card" id="q1-card">
+      <div class="question-header">
+        <span class="question-number">Questão 01</span>
+      </div>
+      <div class="question-text">Em relação às quatro condições necessárias enunciadas por Edward G. Coffman Jr. para que ocorra uma situação de <em>deadlock</em> (impasse) em sistemas operacionais, analise as assertivas abaixo.
+
+I - Exclusão Mútua: Cada recurso está alocado a exatamente um processo por vez ou está disponível; nenhum recurso não compartilhável pode ser acessado simultaneamente por mais de um processo.
+II - Posse e Espera (<em>Hold and Wait</em>): Processos que já retêm recursos concedidos anteriormente podem solicitar novos recursos sem ter que liberar os recursos já sob sua posse.
+III - Não-Preempção: Recursos concedidos a um processo não podem ser retirados forçosamente dele; eles só podem ser liberados voluntariamente pelo processo após a conclusão de sua tarefa.
+IV - Espera Circular: Deve existir um encadeamento circular de dois ou mais processos, no qual cada processo do ciclo está à espera de um recurso mantido pelo próximo processo na cadeia.
+
+Quais estão corretas?</div>
+      <div class="options-list">
+        <label class="option-item" for="q1-a">
+          <input type="radio" name="q1" id="q1-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Apenas I e II.</span>
+        </label>
+        <label class="option-item" for="q1-b">
+          <input type="radio" name="q1" id="q1-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Apenas III e IV.</span>
+        </label>
+        <label class="option-item" for="q1-c">
+          <input type="radio" name="q1" id="q1-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Apenas I, II e III.</span>
+        </label>
+        <label class="option-item" for="q1-d">
+          <input type="radio" name="q1" id="q1-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Apenas II, III e IV.</span>
+        </label>
+        <label class="option-item" for="q1-e">
+          <input type="radio" name="q1" id="q1-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) I, II, III e IV.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q1-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        A ocorrência de um <em>deadlock</em> em um sistema operacional depende do surgimento simultâneo de quatro condições formais enunciadas por Edward G. Coffman Jr. em 1971.<br><br>
+        • <strong>Exclusão Mútua:</strong> estabelece que pelo menos um recurso deve ser mantido em modo não compartilhável, significando que apenas um processo pode fazer uso do recurso em determinado instante.<br>
+        • <strong>Posse e Espera (<em>Hold and Wait</em>):</strong> caracterizada pelo fato de um processo reter um ou mais recursos enquanto aguarda a alocação de recursos adicionais que estão em posse de outros processos.<br>
+        • <strong>Não-Preempção:</strong> postula que os recursos alocados a um processo não podem ser forçosamente removidos pelo sistema operacional, sendo liberados somente pelo próprio processo de forma voluntária após a conclusão de sua execução.<br>
+        • <strong>Espera Circular:</strong> estabelece uma cadeia fechada de processos $\{P_0, P_1, \dots, P_n\}$, onde $P_0$ espera por um recurso retido por $P_1$, $P_1$ por $P_2$, e $P_n$ por $P_0$.<br><br>
+        Dado que todas as quatro afirmativas descrevem exatamente o conceito dessas condições necessárias, todas as assertivas estão corretas.<br><br>
+        <strong>Gabarito Oficial: (E)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 02 -->
+    <div class="question-card" id="q2-card">
+      <div class="question-header">
+        <span class="question-number">Questão 02</span>
+      </div>
+      <div class="question-text">As abordagens clássicas de gerenciamento de impasses em sistemas operacionais diferenciam-se entre Prevenção (<em>Prevention</em>), Evasão (<em>Avoidance</em>) e Detecção/Recuperação. Em relação à estratégia de Prevenção de <em>deadlocks</em>, analise as assertivas a seguir.
+
+I - A Prevenção atua assegurando estruturalmente que pelo menos uma das quatro condições de Coffman seja negada, impedindo a ocorrência teórica do impasse.
+II - A negação da condição de Espera Circular pode ser obtida estabelecendo-se uma ordenação global rigorosa de todos os recursos do sistema, exigindo que os processos os solicitem exclusivamente em ordem crescente de enumeração.
+III - Um dos principais efeitos colaterais favoráveis das técnicas de Prevenção é a otimização extrema da utilização dos dispositivos de E/S e o aumento expressivo do <em>throughput</em> do sistema.
+
+Quais estão corretas?</div>
+      <div class="options-list">
+        <label class="option-item" for="q2-a">
+          <input type="radio" name="q2" id="q2-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Apenas I.</span>
+        </label>
+        <label class="option-item" for="q2-b">
+          <input type="radio" name="q2" id="q2-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Apenas II.</span>
+        </label>
+        <label class="option-item" for="q2-c">
+          <input type="radio" name="q2" id="q2-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Apenas I e II.</span>
+        </label>
+        <label class="option-item" for="q2-d">
+          <input type="radio" name="q2" id="q2-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Apenas II e III.</span>
+        </label>
+        <label class="option-item" for="q2-e">
+          <input type="radio" name="q2" id="q2-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) I, II e III.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q2-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>Assertiva I (Correta):</strong> A Prevenção atua imposição de restrições rígidas às requisições com o objetivo de anular pelo menos uma das quatro condições de Coffman.<br>
+        • <strong>Assertiva II (Correta):</strong> A negação da Espera Circular é obtida atribuindo-se um valor numérico inteiro a cada recurso e exigindo solicitação em ordem estritamente crescente.<br>
+        • <strong>Assertiva III (Incorreta):</strong> A prevenção gera subutilização massiva dos recursos do sistema (como dispositivos de E/S) e degrada o <em>throughput</em> global devido às restrições rígidas impostas.<br><br>
+        <strong>Gabarito Oficial: (C)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 03 -->
+    <div class="question-card" id="q3-card">
+      <div class="question-header">
+        <span class="question-number">Questão 03</span>
+      </div>
+      <div class="question-text">Considere uma arquitetura de sistema operacional na qual se deseja eliminar a condição necessária de "Posse e Espera" (<em>Hold and Wait</em>) para prevenir a ocorrência de <em>deadlocks</em>. Assinale a alternativa que descreve corretamente um protocolo de alocação capaz de eliminar dita condição.</div>
+      <div class="options-list">
+        <label class="option-item" for="q3-a">
+          <input type="radio" name="q3" id="q3-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Exigir que um processo solicite e receba a concessão de todos os recursos necessários para a sua execução integral antes de iniciar seu processamento.</span>
+        </label>
+        <label class="option-item" for="q3-b">
+          <input type="radio" name="q3" id="q3-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Permitir que um processo tome a posse de recursos de prioridade inferior mesmo quando esses recursos já estiverem alocados a outro processo ativo.</span>
+        </label>
+        <label class="option-item" for="q3-c">
+          <input type="radio" name="q3" id="q3-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Converter todos os recursos não compartilháveis do sistema em recursos virtuais gerenciados exclusivamente por escalonamento de CPU.</span>
+        </label>
+        <label class="option-item" for="q3-d">
+          <input type="radio" name="q3" id="q3-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Interromper a execução de todos os processos do sistema sempre que a utilização de memória RAM atingir um patamar crítico.</span>
+        </label>
+        <label class="option-item" for="q3-e">
+          <input type="radio" name="q3" id="q3-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) Implementar a verificação continuada de grafos de alocação em tempo de execução para abortar processos que entrarem em ciclos de espera.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q3-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        Para inviabilizar a condição de Posse e Espera (<em>Hold and Wait</em>), o sistema operacional deve garantir que, no momento em que um processo solicitar determinado recurso, ele não esteja retendo nenhum outro recurso previamente concedido.<br><br>
+        A abordagem mais tradicional exige que cada processo declare e requisite a totalidade dos recursos que utilizará ao longo de seu ciclo de vida antes mesmo do início de sua execução. Se todos os recursos solicitados estiverem disponíveis, eles são atribuídos ao processo; caso contrário, o processo aguarda sem reter nenhum recurso.<br><br>
+        <strong>Gabarito Oficial: (A)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 04 -->
+    <div class="question-card" id="q4-card">
+      <div class="question-header">
+        <span class="question-number">Questão 04</span>
+      </div>
+      <div class="question-text">No âmbito das técnicas de Evasão de <em>Deadlocks</em> (<em>Deadlock Avoidance</em>), destaca-se o Algoritmo do Banqueiro. Em relação aos estados de segurança de um sistema operacional e ao funcionamento desse algoritmo, analise as afirmações abaixo.
+
+I - Um estado é considerado seguro se existe uma sequência de processos $\langle P_1, P_2, \dots, P_n \rangle$ tal que, para cada $P_i$, as requisições máximas de recursos que $P_i$ ainda pode fazer podem ser satisfeitas pelos recursos correntemente disponíveis somados aos recursos retidos por todos os $P_j$ com $j < i$.
+II - Um estado inseguro é conceitualmente equivalente a um estado de <em>deadlock</em>, visto que a entrada do sistema em um estado inseguro resulta no travamento imediato e inevitável de todos os processos.
+III - O Algoritmo do Banqueiro exige que o sistema operacional tenha conhecimento prévio da quantidade máxima de recursos de cada tipo que cada processo poderá solicitar durante o seu ciclo de vida.
+
+Quais estão corretas?</div>
+      <div class="options-list">
+        <label class="option-item" for="q4-a">
+          <input type="radio" name="q4" id="q4-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Apenas I.</span>
+        </label>
+        <label class="option-item" for="q4-b">
+          <input type="radio" name="q4" id="q4-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Apenas III.</span>
+        </label>
+        <label class="option-item" for="q4-c">
+          <input type="radio" name="q4" id="q4-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Apenas I e II.</span>
+        </label>
+        <label class="option-item" for="q4-d">
+          <input type="radio" name="q4" id="q4-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Apenas I e III.</span>
+        </label>
+        <label class="option-item" for="q4-e">
+          <input type="radio" name="q4" id="q4-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) I, II e III.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q4-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>Assertiva I (Correta):</strong> Descreve a definição formal rigorosa do Estado Seguro (<em>Safe State</em>).<br>
+        • <strong>Assertiva II (Incorreta):</strong> Um estado inseguro NÃO é equivalente a um <em>deadlock</em>. O estado inseguro apenas representa uma configuração de risco na qual o sistema operacional não consegue garantir que evitará um impasse caso todos os processos exijam suas demandas máximas simultaneamente.<br>
+        • <strong>Assertiva III (Correta):</strong> A precondição fundamental para a aplicação do Algoritmo do Banqueiro é que cada processo declare antecipadamente o limite máximo de instâncias de cada recurso que solicitará.<br><br>
+        <strong>Gabarito Oficial: (D)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 05 -->
+    <div class="question-card" id="q5-card">
+      <div class="question-header">
+        <span class="question-number">Questão 05</span>
+      </div>
+      <div class="question-text">Considere um ambiente computacional gerenciado por um sistema operacional que utiliza um Grafo de Espera (<em>Wait-For Graph</em>) para a detecção dinâmica de impasses. Suponha que o estado corrente do sistema contemple as seguintes dependências de bloqueio entre as transações $T_0, T_1, T_2, T_3, T_4$ e $T_5$:
+
+• $T_0$ está aguardando um recurso mantido por $T_1$;
+• $T_1$ está aguardando um recurso mantido por $T_4$;
+• $T_4$ está aguardando um recurso mantido por $T_5$;
+• $T_2$ está aguardando um recurso mantido por $T_3$;
+• $T_3$ está aguardando um recurso mantido por $T_2$;
+• $T_0$ também está aguardando um recurso mantido por $T_2$.
+
+Considerando exclusivamente o cenário descrito e a estrutura de ciclos no grafo, assinale a alternativa que indica a transação cuja interrupção (aborto) elimina o <em>deadlock</em> instalado.</div>
+      <div class="options-list">
+        <label class="option-item" for="q5-a">
+          <input type="radio" name="q5" id="q5-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) $T_0$</span>
+        </label>
+        <label class="option-item" for="q5-b">
+          <input type="radio" name="q5" id="q5-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) $T_1$</span>
+        </label>
+        <label class="option-item" for="q5-c">
+          <input type="radio" name="q5" id="q5-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) $T_3$</span>
+        </label>
+        <label class="option-item" for="q5-d">
+          <input type="radio" name="q5" id="q5-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) $T_4$</span>
+        </label>
+        <label class="option-item" for="q5-e">
+          <input type="radio" name="q5" id="q5-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) $T_5$</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q5-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        A análise de detecção de <em>deadlocks</em> via Grafo de Espera (<em>Wait-For Graph</em>) consiste em identificar ciclos dirigidos na estrutura de dependências.<br><br>
+        O cenário apresenta:<br>
+        1. Cadeia linear: $T_0 \rightarrow T_1 \rightarrow T_4 \rightarrow T_5$<br>
+        2. Ciclo fechado de bloqueio mútuo: $T_2 \rightarrow T_3 \rightarrow T_2$<br>
+        3. A transação $T_0$ possui uma dependência extra para $T_2$ ($T_0 \rightarrow T_2$).<br><br>
+        O único ciclo causador do <em>deadlock</em> no sistema é composto por $T_2$ e $T_3$. Para romper o ciclo, o sistema deve abortar $T_2$ ou $T_3$. Entre as alternativas disponíveis, a transação $T_3$ é a única pertencente ao ciclo de impasse.<br><br>
+        <strong>Gabarito Oficial: (C)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 06 -->
+    <div class="question-card" id="q6-card">
+      <div class="question-header">
+        <span class="question-number">Questão 06</span>
+      </div>
+      <div class="question-text">Analise as afirmações abaixo em relação aos métodos de Recuperação de <em>Deadlocks</em> (<em>Recovery</em>) após a fase de detecção pelo sistema operacional, marcando V para Verdadeiro e F para Falso.
+
+( ) A eliminação de processos envolvidos no impasse pode ser efetuada abortando-se todos os processos em <em>deadlock</em> de uma só vez ou abortando-se um processo por vez até que o ciclo de dependências seja destruído.
+( ) A recuperação por preempção de recursos exige que o recurso retirado do processo possa ser alocado a outro sem causar corrupção de dados, exigindo mecanismos de <em>rollback</em> e salvamento de <em>checkpoints</em>.
+( ) A técnica de <em>rollback</em> completo implica reiniciar a execução do processo a partir de seu estado inicial absoluto, sendo impossível utilizar pontos de checagem salvos previamente.
+( ) O critério de seleção do processo vítima (<em>victim selection</em>) para desalocação em sistemas operacionais considera variáveis como a prioridade do processo, o tempo de CPU já consumido e os recursos retidos.
+
+A sequência correta de preenchimento dos parênteses, de cima para baixo, é:</div>
+      <div class="options-list">
+        <label class="option-item" for="q6-a">
+          <input type="radio" name="q6" id="q6-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) V – V – F – V.</span>
+        </label>
+        <label class="option-item" for="q6-b">
+          <input type="radio" name="q6" id="q6-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) V – F – V – F.</span>
+        </label>
+        <label class="option-item" for="q6-c">
+          <input type="radio" name="q6" id="q6-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) F – V – F – V.</span>
+        </label>
+        <label class="option-item" for="q6-d">
+          <input type="radio" name="q6" id="q6-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) V – V – V – F.</span>
+        </label>
+        <label class="option-item" for="q6-e">
+          <input type="radio" name="q6" id="q6-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) F – F – V – V.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q6-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>1ª Afirmativa (Verdadeira):</strong> A eliminação de processos pode ser total/drástica ou incremental (abortando um por vez até romper o ciclo).<br>
+        • <strong>2ª Afirmativa (Verdadeira):</strong> A preempção de recursos exige mecanismos de salvamento de pontos de checagem (<em>checkpoints</em>) para garantir consistência.<br>
+        • <strong>3ª Afirmativa (Falsa):</strong> O <em>rollback</em> pode ser parcial. Caso o sistema utilize <em>checkpoints</em> periódicos, o processo não precisa ser reiniciado do zero absoluto, retornando ao último estado seguro registrado.<br>
+        • <strong>4ª Afirmativa (Verdadeira):</strong> A seleção do processo vítima considera parâmetros econômicos (prioridade, tempo consumido e recursos alocados).<br><br>
+        <strong>Gabarito Oficial: (A)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 07 -->
+    <div class="question-card" id="q7-card">
+      <div class="question-header">
+        <span class="question-number">Questão 07</span>
+      </div>
+      <div class="question-text">No contexto do gerenciamento de recursos, a quebra da condição de Exclusão Mútua é complexa para dispositivos inerentemente não compartilháveis (como impressoras físicas ou gravadores de fita). A técnica empregada em sistemas operacionais para contornar essa restrição, transformando um dispositivo de acesso exclusivo em um recurso virtualmente compartilhável através do armazenamento intermediário em disco, é denominada:</div>
+      <div class="options-list">
+        <label class="option-item" for="q7-a">
+          <input type="radio" name="q7" id="q7-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Swapping de memória dinâmica.</span>
+        </label>
+        <label class="option-item" for="q7-b">
+          <input type="radio" name="q7" id="q7-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Paging sob demanda.</span>
+        </label>
+        <label class="option-item" for="q7-c">
+          <input type="radio" name="q7" id="q7-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Spooling (Simultaneous Peripheral Operation On-Line).</span>
+        </label>
+        <label class="option-item" for="q7-d">
+          <input type="radio" name="q7" id="q7-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Chaveamento de contexto (Context Switching).</span>
+        </label>
+        <label class="option-item" for="q7-e">
+          <input type="radio" name="q7" id="q7-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) Bloqueio em duas fases (Two-Phase Locking).</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q7-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        A técnica de <em>Spooling</em> (<em>Simultaneous Peripheral Operation On-Line</em>) contorna a Exclusão Mútua ao interpor um daemon de sistema e um buffer em disco entre os processos de usuário e o dispositivo físico.<br><br>
+        Os processos gravam seus dados em arquivos de spool em disco (recurso compartilhável). Posteriormente, o daemon do SO lê esses arquivos e os envia de forma sequencial ao dispositivo de saída, eliminando o bloqueio direto do hardware pelos processos.<br><br>
+        <strong>Gabarito Oficial: (C)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 08 -->
+    <div class="question-card" id="q8-card">
+      <div class="question-header">
+        <span class="question-number">Questão 08</span>
+      </div>
+      <div class="question-text">Relacione as abordagens de tratamento de <em>deadlocks</em> listadas na Coluna 1 com as suas respetivas características operacionais apresentadas na Coluna 2.
+
+<strong>Coluna 1: Abordagens</strong>
+1. Algoritmo do Avestruz (<em>Ostrich Algorithm</em>)
+2. Prevenção de <em>Deadlocks</em> (<em>Prevention</em>)
+3. Evasão de <em>Deadlocks</em> (<em>Avoidance</em>)
+4. Detecção e Recuperação (<em>Detection & Recovery</em>)
+
+<strong>Coluna 2: Características</strong>
+( ) Avalia continuamente as requisições em tempo de execução, mantendo o sistema estritamente dentro de um estado seguro com base em declarações prévias do uso máximo de recursos.
+( ) Presume que os impasses são raros e que o custo computacional para preveni-los ou resolvê-los suplanta o impacto de um eventual travamento.
+( ) Impõe restrições estruturais diretas aos protocolos de solicitação de recursos para garantir que pelo menos uma das quatro condições de Coffman jamais se concretize.
+( ) Permite que o sistema entre em estado de impasse, executando periodicamente algoritmos de varredura e intervindo via aborto de processos ou preempção.
+
+A ordem correta de preenchimento dos parênteses, de cima para baixo, é:</div>
+      <div class="options-list">
+        <label class="option-item" for="q8-a">
+          <input type="radio" name="q8" id="q8-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) 3 – 1 – 2 – 4.</span>
+        </label>
+        <label class="option-item" for="q8-b">
+          <input type="radio" name="q8" id="q8-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) 2 – 4 – 1 – 3.</span>
+        </label>
+        <label class="option-item" for="q8-c">
+          <input type="radio" name="q8" id="q8-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) 3 – 2 – 1 – 4.</span>
+        </label>
+        <label class="option-item" for="q8-d">
+          <input type="radio" name="q8" id="q8-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) 1 – 3 – 4 – 2.</span>
+        </label>
+        <label class="option-item" for="q8-e">
+          <input type="radio" name="q8" id="q8-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) 4 – 1 – 2 – 3.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q8-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>(3) Evasão:</strong> Avalia dinamicamente e mantém o sistema em estado seguro baseado no consumo máximo.<br>
+        • <strong>(1) Algoritmo do Avestruz:</strong> Presume a raridade dos impasses para ignorar o problema e economizar overhead.<br>
+        • <strong>(2) Prevenção:</strong> Impõe restrições estruturais para negar ativamente uma das condições de Coffman.<br>
+        • <strong>(4) Detecção e Recuperação:</strong> Permite impasses e intervém periodicamente via aborto ou preempção.<br><br>
+        A sequência correta é <strong>3 – 1 – 2 – 4</strong>.<br><br>
+        <strong>Gabarito Oficial: (A)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 09 -->
+    <div class="question-card" id="q9-card">
+      <div class="question-header">
+        <span class="question-number">Questão 09</span>
+      </div>
+      <div class="question-text">A prevenção da condição de Espera Circular (<em>Circular Wait</em>) pode ser alcançada matematicamente definindo-se uma função de ordenação $F: R \rightarrow \mathbb{N}$, na qual $R$ é o conjunto de todos os tipos de recursos do sistema e $\mathbb{N}$ é o conjunto dos números naturais. Sobre essa estratégia de ordenação hierárquica, analise as assertivas abaixo.
+
+I - A regra de protocolo exige que, se a um processo foi alocado o recurso $r_i$, ele só poderá solicitar o recurso $r_j$ se $F(r_j) > F(r_i)$.
+II - Caso o processo necessite de uma nova instância de um recurso $r_k$ tal que $F(r_k) \le F(r_i)$, ele deve obrigatoriamente liberar o recurso $r_i$ e outros de ordem superior antes de efetuar a nova solicitação.
+III - Essa abordagem elimina a possibilidade de formação de ciclos de espera, garantindo que a cadeia de dependências entre processos no grafo de alocação seja estritamente monótona.
+
+Quais estão corretas?</div>
+      <div class="options-list">
+        <label class="option-item" for="q9-a">
+          <input type="radio" name="q9" id="q9-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Apenas I.</span>
+        </label>
+        <label class="option-item" for="q9-b">
+          <input type="radio" name="q9" id="q9-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Apenas II.</span>
+        </label>
+        <label class="option-item" for="q9-c">
+          <input type="radio" name="q9" id="q9-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Apenas I e III.</span>
+        </label>
+        <label class="option-item" for="q9-d">
+          <input type="radio" name="q9" id="q9-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Apenas II e III.</span>
+        </label>
+        <label class="option-item" for="q9-e">
+          <input type="radio" name="q9" id="q9-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) I, II e III.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q9-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>Assertiva I (Correta):</strong> Define a regra básica do protocolo de solicitação estritamente crescente.<br>
+        • <strong>Assertiva II (Correta):</strong> Especifica o mecanismo exigido para requisitar recursos de ordem inferior ou igual.<br>
+        • <strong>Assertiva III (Correta):</strong> O grafo de dependências torna-se estritamente acíclico devido à monotonicidade, impedindo a formação de ciclos fechados.<br><br>
+        <strong>Gabarito Oficial: (E)</strong>
+      </div>
+    </div>
+
+    <!-- Questão 10 -->
+    <div class="question-card" id="q10-card">
+      <div class="question-header">
+        <span class="question-number">Questão 10</span>
+      </div>
+      <div class="question-text">Sobre o tratamento de <em>deadlocks</em> e a arquitetura prática de Sistemas Operacionais modernos de propósito geral (como distribuições Linux e Microsoft Windows), analise as afirmações a seguir.
+
+I - A maioria dos sistemas operacionais modernos adota a Estratégia do Avestruz como política primária para lidar com <em>deadlocks</em> em espaço de usuário, priorizando o desempenho e a redução do <em>overhead</em> do núcleo.
+II - O núcleo do Linux implementa incondicionalmente o Algoritmo do Banqueiro para toda e qualquer alocação dinâmica de memória via <em>calloc</em> ou <em>malloc</em>, garantindo a imunidade total a impasses.
+III - A prevenção de <em>deadlocks</em> em sistemas de propósito geral é frequentemente repassada aos desenvolvedores de software, que devem utilizar primitivas adequadas de sincronização e ordenação de bloqueios.
+
+Quais estão corretas?</div>
+      <div class="options-list">
+        <label class="option-item" for="q10-a">
+          <input type="radio" name="q10" id="q10-a" value="A" onclick="updateProgress()">
+          <span class="option-label">(A) Apenas I.</span>
+        </label>
+        <label class="option-item" for="q10-b">
+          <input type="radio" name="q10" id="q10-b" value="B" onclick="updateProgress()">
+          <span class="option-label">(B) Apenas III.</span>
+        </label>
+        <label class="option-item" for="q10-c">
+          <input type="radio" name="q10" id="q10-c" value="C" onclick="updateProgress()">
+          <span class="option-label">(C) Apenas I e II.</span>
+        </label>
+        <label class="option-item" for="q10-d">
+          <input type="radio" name="q10" id="q10-d" value="D" onclick="updateProgress()">
+          <span class="option-label">(D) Apenas I e III.</span>
+        </label>
+        <label class="option-item" for="q10-e">
+          <input type="radio" name="q10" id="q10-e" value="E" onclick="updateProgress()">
+          <span class="option-label">(E) I, II e III.</span>
+        </label>
+      </div>
+      <div class="resolution-box" id="q10-res">
+        <div class="resolution-title">📌 Resolução Detalhada</div>
+        • <strong>Assertiva I (Correta):</strong> SOs de propósito geral adotam o Avestruz para espaço de usuário visando otimizar performance e reduzir custo computacional.<br>
+        • <strong>Assertiva II (Incorreta):</strong> O Linux NÃO utiliza o Algoritmo do Banqueiro no <em>malloc</em>. O Banqueiro exige saber previamente o limite máximo de recursos de cada processo e possui alto custo computacional.<br>
+        • <strong>Assertiva III (Correta):</strong> A prevenção de <em>deadlocks</em> em aplicações é repassada aos programadores através do uso correto de mutexes, semáforos e hierarquia de bloqueios.<br><br>
+        <strong>Gabarito Oficial: (D)</strong>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn" id="submit-btn" onclick="submitQuiz()">Finalizar Quiz e Ver Resoluções</button>
+      <button type="button" class="btn btn-secondary" id="reset-btn" onclick="resetQuiz()" style="display: none;">Refazer Simulado</button>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+  // Gabarito Oficial
+  const answerKey = {
+    q1: 'E',
+    q2: 'C',
+    q3: 'A',
+    q4: 'D',
+    q5: 'C',
+    q6: 'A',
+    q7: 'C',
+    q8: 'A',
+    q9: 'E',
+    q10: 'D'
+  };
+
+  function updateProgress() {
+    let answeredCount = 0;
+    for (let i = 1; i <= 10; i++) {
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      if (selected) answeredCount++;
+    }
+
+    const percentage = (answeredCount / 10) * 100;
+    document.getElementById('progress-fill').style.width = percentage + '%';
+    document.getElementById('progress-text').innerText = `${answeredCount} de 10 respondidas`;
+  }
+
+  function submitQuiz() {
+    let score = 0;
+    let unanswered = 0;
+
+    for (let i = 1; i <= 10; i++) {
+      const qKey = `q${i}`;
+      const correctOption = answerKey[qKey];
+      const selectedRadio = document.querySelector(`input[name="${qKey}"]:checked`);
+      const card = document.getElementById(`${qKey}-card`);
+      const resolutionBox = document.getElementById(`${qKey}-res`);
+
+      // Exibe a caixa de resolução
+      resolutionBox.style.display = 'block';
+
+      // Remove marcadores anteriores
+      const labels = card.querySelectorAll('.option-item');
+      labels.forEach(label => {
+        label.classList.remove('correct-answer', 'incorrect-user-choice');
+        const badge = label.querySelector('.badge-status');
+        if (badge) badge.remove();
+      });
+
+      // Destaca a resposta correta
+      const correctRadio = card.querySelector(`input[value="${correctOption}"]`);
+      if (correctRadio) {
+        const correctLabel = correctRadio.closest('.option-item');
+        correctLabel.classList.add('correct-answer');
+        
+        const badge = document.createElement('span');
+        badge.className = 'badge-status badge-correct';
+        badge.innerText = 'Gabarito';
+        correctLabel.appendChild(badge);
+      }
+
+      if (selectedRadio) {
+        const userChoice = selectedRadio.value;
+        if (userChoice === correctOption) {
+          score++;
+        } else {
+          const userLabel = selectedRadio.closest('.option-item');
+          userLabel.classList.add('incorrect-user-choice');
+          
+          const badge = document.createElement('span');
+          badge.className = 'badge-status badge-incorrect';
+          badge.innerText = 'Sua Resposta';
+          userLabel.appendChild(badge);
+        }
+      } else {
+        unanswered++;
+      }
+
+      // Desabilita radios
+      const allRadios = card.querySelectorAll('input[type="radio"]');
+      allRadios.forEach(radio => radio.disabled = true);
+    }
+
+    // Atualiza Painel de Resultados
+    const percentage = Math.round((score / 10) * 100);
+    document.getElementById('score-percentage').innerText = `${percentage}%`;
+    document.getElementById('score-fraction').innerText = `${score} / 10`;
+
+    let feedback = '';
+    if (score === 10) {
+      feedback = '🎉 Excelente! Você gabaritou o simulado da FAURGS!';
+    } else if (score >= 7) {
+      feedback = '👏 Muito bem! Ótimo desempenho nos conceitos de Deadlock.';
+    } else if (score >= 5) {
+      feedback = '👍 Bom resultado, mas vale revisar as resoluções abaixo para fixar os detalhes.';
+    } else {
+      feedback = '📚 Recomendamos estudar as resoluções abaixo e tentar novamente.';
+    }
+
+    if (unanswered > 0) {
+      feedback += ` (${unanswered} questão(ões) não respondida(s))`;
+    }
+
+    document.getElementById('feedback-message').innerText = feedback;
+    document.getElementById('results-summary').style.display = 'block';
+
+    // Ajusta botões
+    document.getElementById('submit-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-block';
+
+    // Rola até o painel de resultados
+    document.getElementById('results-summary').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetQuiz() {
+    // Reset do form
+    document.getElementById('quiz-form').reset();
+
+    for (let i = 1; i <= 10; i++) {
+      const qKey = `q${i}`;
+      const card = document.getElementById(`${qKey}-card`);
+      const resolutionBox = document.getElementById(`${qKey}-res`);
+
+      resolutionBox.style.display = 'none';
+
+      const labels = card.querySelectorAll('.option-item');
+      labels.forEach(label => {
+        label.classList.remove('correct-answer', 'incorrect-user-choice');
+        const badge = label.querySelector('.badge-status');
+        if (badge) badge.remove();
+      });
+
+      const allRadios = card.querySelectorAll('input[type="radio"]');
+      allRadios.forEach(radio => radio.disabled = false);
+    }
+
+    document.getElementById('results-summary').style.display = 'none';
+    document.getElementById('submit-btn').style.display = 'inline-block';
+    document.getElementById('reset-btn').style.display = 'none';
+
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Tático: Criptografia e Assinatura Digital (FAURGS / IFSC)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom highlight styles for optimal readability on light background */
+        mark {
+            background-color: #fef08a; /* Soft readable yellow */
+            color: #0f172a;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-alert {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+        .highlight-concept {
+            background-color: #f0fdf4;
+            border-left: 4px solid #22c55e;
+            color: #166534;
+        }
+        .highlight-formula {
+            background-color: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            color: #075985;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans leading-relaxed min-h-screen">
+
+    <!-- Top Fixed Header / Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 backdrop-blur-md bg-white/95">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="bg-slate-900 text-white font-bold text-xs px-2.5 py-1 rounded-md uppercase tracking-wider">FAURGS / IFSC</span>
+                <span class="text-xs md:text-sm font-semibold text-slate-600">Professor de Informática (EBTT)</span>
+            </div>
+            <a href="questoes.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+                <span>Ir para Questões</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 space-y-10">
+
+        <!-- Audio Player Block -->
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Áudio de Véspera / Leitura do Resumo</h2>
+                        <p class="text-xs text-slate-500">Ouça o resumo completo em áudio enquanto revisa os pontos cruciais.</p>
+                    </div>
+                </div>
+                <!-- File path badge note -->
+                <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Arquivo carregado: <code class="font-mono font-bold">audio4.mp3</code></span>
+                </div>
+            </div>
+
+            <!-- HTML Audio Player -->
+            <audio controls class="w-full rounded-lg accent-indigo-600">
+                <!-- SEU ARQUIVO MP3 DEVE ESTAR NA MESMA PASTA COM O NOME ABAIXO -->
+                <source src="audio4.mp3" type="audio/mpeg">
+                Seu navegador não suporta a tag de áudio HTML5.
+            </audio>
+        </section>
+
+        <!-- Main Document Header -->
+        <header class="border-b border-slate-200 pb-6">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight mb-2">
+                Resumo Tático de Véspera: Criptografia e Assinatura Digital
+            </h1>
+            <p class="text-slate-600 text-sm md:text-base">
+                Mapeamento tático focado em acerto de questões objetivas para a banca <strong class="text-slate-900">FAURGS</strong> (Concurso Instituto Federal Sul-rio-grandense - IFSC).
+            </p>
+        </header>
+
+        <!-- SECTION 1 -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-2 text-slate-900">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm">1</span>
+                <h2 class="text-xl font-bold">Mapeamento Direto: Simétrica vs. Assimétrica</h2>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-800 tracking-wide uppercase">Matriz Comparativa Rápida</h3>
+
+            <!-- Fully Responsive Table - No Horizontal Scroll (Uses Word Wrapping & Stacked Layout on Small Screens) -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+                <table class="w-full text-left text-xs md:text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-xs">
+                            <th class="p-3 w-1/4">Critério</th>
+                            <th class="p-3 w-3/8 border-l border-slate-200 bg-amber-50/50">Criptografia Simétrica</th>
+                            <th class="p-3 w-3/8 border-l border-slate-200 bg-indigo-50/50">Criptografia Assimétrica</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Arquitetura</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><mark>Chave Única</mark> (Secreta / Compartilhada)</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><mark>Par de Chaves</mark> (Pública e Privada)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Fórmulas Base</td>
+                            <td class="p-3 border-l border-slate-200 break-words font-mono text-xs">
+                                Cifragem: C = E(K, M)<br>
+                                Decifragem: M = D(K, C)
+                            </td>
+                            <td class="p-3 border-l border-slate-200 break-words font-mono text-xs">
+                                Cifragem Destinatário: C = E(K<sub>pub</sub>, M)<br>
+                                Decifragem Destinatário: M = D(K<sub>priv</sub>, C)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Desempenho</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><strong class="text-slate-900">Rápida</strong> (Gargalo: Distribuição de Chaves)</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><strong class="text-slate-900">Lenta</strong> (Custo computacional elevado)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Escala de Chaves</td>
+                            <td class="p-3 border-l border-slate-200 break-words font-mono text-xs md:text-sm font-semibold text-slate-900 bg-amber-50/30">
+                                [N × (N - 1)] / 2 <span class="text-slate-500 font-normal">chaves p/ N usuários</span>
+                            </td>
+                            <td class="p-3 border-l border-slate-200 break-words font-mono text-xs md:text-sm font-semibold text-slate-900 bg-indigo-50/30">
+                                2N <span class="text-slate-500 font-normal">chaves p/ N usuários</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Atributo Primário</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><mark>Confidencialidade</mark> (Não provê Não-Repúdio)</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><mark>Confidencialidade, Autenticidade, Não-Repúdio</mark></td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold bg-slate-50 text-slate-900">Aplicações</td>
+                            <td class="p-3 border-l border-slate-200 break-words"><em>Bulk Encryption</em>, cifragem de disco/arquivos</td>
+                            <td class="p-3 border-l border-slate-200 break-words">Troca de chaves, Assinatura e Certificação Digital</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-800 tracking-wide uppercase pt-2">Taxonomia de Algoritmos (Questões de Associação Direta)</h3>
+
+            <!-- Algorithm Diagram Box - Light Theme -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 md:p-6 font-mono text-xs md:text-sm text-slate-800 space-y-3 leading-relaxed">
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 pb-2 border-b border-slate-200">
+                    <span class="font-bold text-slate-900 w-32 shrink-0">Simétricos:</span>
+                    <div class="flex-1 space-y-1">
+                        <div>• <span class="font-semibold text-slate-900">Cifras de Bloco:</span> <mark>AES</mark>, <mark>DES</mark>, <mark>3DES</mark>, <mark>Blowfish</mark>, <mark>IDEA</mark></div>
+                        <div>• <span class="font-semibold text-slate-900">Cifras de Fluxo:</span> <mark>RC4</mark>, <mark>OTP (One-Time Pad)</mark></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 pb-2 border-b border-slate-200">
+                    <span class="font-bold text-slate-900 w-32 shrink-0">Assimétricos:</span>
+                    <div class="flex-1 space-y-1">
+                        <div>• <mark>RSA</mark> <span class="text-slate-500">(Fatoração de números primos)</span></div>
+                        <div>• <mark>DSA</mark> / <mark>ECDSA</mark> <span class="text-slate-500">(Foco exclusivo em Assinatura Digital)</span></div>
+                        <div>• <mark>ECC</mark> <span class="text-slate-500">(Curvas Elípticas - Alta segurança com menor tamanho de chave)</span></div>
+                        <div>• <mark>Diffie-Hellman</mark> <span class="text-slate-500">(Apenas para Troca de Chaves, não cifra dados diretamente)</span></div>
+                        <div>• <mark>ElGamal</mark> <span class="text-slate-500">(Logaritmo Discreto)</span></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-2">
+                    <span class="font-bold text-slate-900 w-32 shrink-0">Funções Hash:</span>
+                    <div class="flex-1">
+                        • <mark>SHA-256</mark>, <mark>SHA-1</mark>, <mark>SHA-3</mark>, <mark>MD5</mark> <span class="text-slate-500">(Unidirecionais e Resilientes a Colisões)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 md:p-5 space-y-2">
+                <h4 class="font-bold text-blue-950 text-sm md:text-base flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    Criptografia Híbrida & Envelopamento Digital (Digital Envelope)
+                </h4>
+                <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                    Na prática (ex: HTTPS, TLS, S/MIME, PGP), combina-se o melhor dos dois mundos: usa-se uma <mark>Chave Simétrica de Sessão (K<sub>sessao</sub>)</mark> para cifrar a mensagem longa (por ser veloz) e usa-se a <mark>Chave Pública do Destinatário</mark> apenas para cifrar a K<sub>sessao</sub>. O resultado enviado é o <strong>Envelope Digital</strong>.
+                </p>
+            </div>
+
+            <!-- FAURGS Critical Warning Alert Box -->
+            <div class="highlight-alert rounded-xl p-4 flex items-start gap-3">
+                <svg class="w-6 h-6 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <div class="text-sm">
+                    <strong class="font-extrabold uppercase tracking-wide block mb-0.5">Atenção FAURGS:</strong>
+                    <span><mark class="bg-red-200 text-red-950">HASH ≠ CIFRAGEM</mark>. Funções Hash são <strong>unidirecionais</strong> (não possuem chave e não são decifráveis).</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section class="space-y-6 pt-4 border-t border-slate-200">
+            <div class="flex items-center gap-2 text-slate-900">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm">2</span>
+                <h2 class="text-xl font-bold">Regra Ouro do Fluxo de Chaves (Decifrando a Lógica)</h2>
+            </div>
+
+            <!-- Objective 1 -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm">
+                <h3 class="text-base font-bold text-indigo-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    Objetivo 1: Garantir CONFIDENCIALIDADE (Sigilo)
+                </h3>
+                <ul class="space-y-2 text-sm text-slate-700 pl-4 list-disc">
+                    <li><strong>Emissor:</strong> Cifra com a <mark>Chave PÚBLICA do DESTINATÁRIO</mark>.</li>
+                    <li><strong>Receptor:</strong> Decifra com a <mark>Sua Própria Chave PRIVADA</mark>.</li>
+                </ul>
+                <div class="highlight-concept rounded-lg p-3 text-xs md:text-sm">
+                    <strong>💡 Lógica de Prova:</strong> Qualquer um pode mandar uma mensagem trancada (usando a chave pública disponível para todos), mas só o destinatário possui a chave privada correspondente para abrir o cadeado.
+                </div>
+            </div>
+
+            <!-- Objective 2 -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm">
+                <h3 class="text-base font-bold text-indigo-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    Objetivo 2: Garantir ASSINATURA DIGITAL (Autenticidade + Integridade + Não-Repúdio)
+                </h3>
+
+                <div class="grid md:grid-cols-2 gap-4 text-sm pt-2">
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-2">
+                        <strong class="text-slate-900 font-bold block border-b border-slate-200 pb-1">1. Processo do Emissor:</strong>
+                        <ol class="list-decimal pl-4 space-y-1.5 text-xs md:text-sm">
+                            <li>Calcula o Hash do documento: <code class="font-mono bg-slate-200 px-1 rounded">H(M)</code>.</li>
+                            <li>Cifra o Hash com a sua <mark>Própria Chave PRIVADA</mark>: <br><code class="font-mono bg-slate-200 px-1 rounded text-xs">S = E(K<sub>priv_emissor</sub>, H(M))</code>.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-2">
+                        <strong class="text-slate-900 font-bold block border-b border-slate-200 pb-1">2. Processo do Receptor:</strong>
+                        <ol class="list-decimal pl-4 space-y-1.5 text-xs md:text-sm">
+                            <li>Decifra a assinatura S com a <mark>Chave PÚBLICA do EMISSOR</mark>: <br><code class="font-mono bg-slate-200 px-1 rounded text-xs">H''(M) = D(K<sub>pub_emissor</sub>, S)</code>.</li>
+                            <li>Recalcula o Hash do documento recebido: <code class="font-mono bg-slate-200 px-1 rounded">H'(M)</code>.</li>
+                            <li><strong class="text-emerald-800">Validação:</strong> Se <code class="font-mono bg-emerald-100 px-1 rounded">H'(M) == H''(M)</code> ➔ <strong class="text-emerald-700">Assinatura VÁLIDA</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Diagram Box (Light Background) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 md:p-6 text-xs md:text-sm font-mono text-slate-800 space-y-3">
+                <div class="font-bold text-slate-900 uppercase border-b border-slate-200 pb-2">Esquema do Fluxo de Assinatura Digital:</div>
+                <div class="overflow-x-auto">
+                    <pre class="leading-relaxed">
+[DOCUMENTO] ───► ( Função Hash ) ───► [HASH H(M)]
+                                             │
+Chave PRIVADA do Emissor ────────────────────┼─► [ CIFRAGEM ] ──► ( Assinatura Digital S )
+                                             │
+Chave PÚBLICA do Emissor ────────────────────┴─► [ DECIFRAGEM ] ──► ( Resumo H''(M) )
+                    </pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section class="space-y-6 pt-4 border-t border-slate-200">
+            <div class="flex items-center gap-2 text-slate-900">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm">3</span>
+                <h2 class="text-xl font-bold">Decodificador de "Peguinhas" da FAURGS (Alertas de Ponto)</h2>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Trap 1 -->
+                <div class="bg-white border border-red-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded">FALSO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 1: "Assinatura Digital garante a privacidade do documento."</h3>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-700 pl-2 border-l-2 border-red-400">
+                        <strong>Motivo do Erro:</strong> Assinatura Digital <mark>NÃO esconde o conteúdo</mark> do documento. Ela garante apenas <strong>Autenticidade, Integridade e Não-repúdio</strong>. O documento viaja em texto claro, a menos que seja cifrado separadamente para confidencialidade.
+                    </p>
+                </div>
+
+                <!-- Trap 2 -->
+                <div class="bg-white border border-red-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded">FALSO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 2: "Para assinar digitalmente, o remetente usa a chave pública do destinatário."</h3>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-700 pl-2 border-l-2 border-red-400">
+                        <strong>Motivo do Erro:</strong> Usa-se a <mark>Chave PRIVADA do REMETENTE</mark>. A chave pública do destinatário é utilizada exclusivamente para a garantia de <strong>Confidencialidade</strong>.
+                    </p>
+                </div>
+
+                <!-- Trap 3 -->
+                <div class="bg-white border border-red-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded">FALSO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 3: "A criptografia simétrica garante o Não-Repúdio."</h3>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-700 pl-2 border-l-2 border-red-400">
+                        <strong>Motivo do Erro:</strong> Como a chave é <mark>compartilhada</mark> entre duas ou mais partes, qualquer uma delas pode ter gerado ou alterado a mensagem. Não há como provar a autoria exclusiva perante terceiros.
+                    </p>
+                </div>
+
+                <!-- Trap 4 -->
+                <div class="bg-white border border-red-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded">FALSO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 4: "AES e RSA pertencem à mesma classe de algoritmos."</h3>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-700 pl-2 border-l-2 border-red-400">
+                        <strong>Motivo do Erro:</strong> <mark>AES</mark> é Criptografia Simétrica (Cifra de Bloco). <mark>RSA</mark> é Criptografia Assimétrica (Par de chaves).
+                    </p>
+                </div>
+
+                <!-- Trap 5 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-slate-800 text-white font-extrabold text-xs px-2 py-0.5 rounded">ATENÇÃO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 5: Confundir Certificado Digital com Assinatura Digital</h3>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                            <strong>Assinatura Digital:</strong> Mecanismo matemático de autenticação e integridade do documento.
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                            <strong>Certificado Digital (X.509):</strong> Documento eletrônico emitido por uma AC (Autoridade Certificadora) que vincula uma pessoa/entidade à sua chave pública.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trap 6 (Added) -->
+                <div class="bg-white border border-red-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded">FALSO</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 6: "O protocolo Diffie-Hellman é utilizado para criptografar grandes volumes de dados."</h3>
+                    </div>
+                    <p class="text-xs md:text-sm text-slate-700 pl-2 border-l-2 border-red-400">
+                        <strong>Motivo do Erro:</strong> Diffie-Hellman serve <strong>exclusivamente para a troca/acordo seguro de chaves simétricas</strong> através de um meio inseguro. Ele não realiza cifragem direta de textos/documentos.
+                    </p>
+                </div>
+
+                <!-- Trap 7 (Added) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-slate-800 text-white font-extrabold text-xs px-2 py-0.5 rounded">INFRAESTRUTURA</span>
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base">🔴 Pegadinha 7: Confundir LCR e OCSP na Validação de Certificados (ICP-Brasil)</h3>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3 text-xs md:text-sm pt-1">
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                            <strong>LCR (Lista de Certificados Revogados):</strong> Arquivo baixado periodicamente contendo os certificados revogados (verificação estática/offline).
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                            <strong>OCSP (Online Certificate Status Protocol):</strong> Consulta em tempo real via HTTP ao servidor da AC para checar o status atual do certificado.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section class="space-y-6 pt-4 border-t border-slate-200">
+            <div class="flex items-center gap-2 text-slate-900">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm">4</span>
+                <h2 class="text-xl font-bold">Checklist Flashcard para Véspera de Prova</h2>
+            </div>
+
+            <!-- Flashcard Table - Designed to fit perfectly without horizontal scrolling -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+                <table class="w-full text-left text-xs md:text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-800 font-bold uppercase text-xs">
+                            <th class="p-3 w-1/2 border-r border-slate-200">Pergunta de Prova</th>
+                            <th class="p-3 w-1/2 bg-emerald-50/50">Resposta Rápida de Memorização</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-800">
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Quantas chaves tem a Criptografia Simétrica?</td>
+                            <td class="p-3"><mark>Uma única chave compartilhada</mark>.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Como calcular o número de chaves simétricas para N usuários?</td>
+                            <td class="p-3 font-mono font-bold text-slate-900">[N × (N - 1)] / 2</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Quem possui a Chave Privada?</td>
+                            <td class="p-3"><mark>Exclusivamente o seu titular</mark> (nunca é transmitida).</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">O que é assinado no processo de Assinatura Digital?</td>
+                            <td class="p-3">O <mark>Resumo Criptográfico (Hash)</mark> do documento, e não o arquivo inteiro.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Qual propriedade garante que o documento não foi alterado?</td>
+                            <td class="p-3"><mark>Integridade</mark> (através da comparação dos hashes H' e H'').</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">O que garante o Não-Repúdio?</td>
+                            <td class="p-3">O uso da <mark>Chave Privada do emissor</mark> na assinatura digital.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">MD5 e SHA-256 são algoritmos de cifragem?</td>
+                            <td class="p-3"><strong>NÃO.</strong> São <mark>funções de resumo unidirecionais (Hash)</mark>.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">O que é Envelopamento Digital?</td>
+                            <td class="p-3">Cifrar o conteúdo com <mark>chave simétrica de sessão</mark> e a chave simétrica com a <mark>chave pública do destinatário</mark>.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Como verificar revogação de certificado em tempo real?</td>
+                            <td class="p-3">Através do protocolo <mark>OCSP</mark> (Online Certificate Status Protocol).</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold border-r border-slate-200 bg-slate-50">Qual a ordem das lacunas em questões conceituais de Assinatura?</td>
+                            <td class="p-3 font-mono text-xs bg-amber-50 rounded font-semibold text-amber-950">
+                                Autenticidade ➔ Hash/Resumo ➔ Chave Privada/Assimétrica
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer Button / Call to Action -->
+        <footer class="pt-8 pb-12 border-t border-slate-200 text-center space-y-4">
+            <p class="text-sm text-slate-500">Pronto para testar seus conhecimentos em questões da banca?</p>
+            <a href="questoes4.html" class="inline-flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-base px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                <span>Ir para o Banco de Questões</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </a>
+            <div class="text-xs text-slate-400 pt-2">
+                Página redireciona para <code class="font-mono text-slate-600">questoes.html</code>
+            </div>
+        </footer>
+
+    </main>
+
+</body>
+</html>
