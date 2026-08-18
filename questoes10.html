@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado FAURGS - Pilares da Orientação a Objetos</title>
+    <style>
+        :root {
+            --bg-page: #f8f7f4;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1efe9;
+            --text-primary: #2b2d2f;
+            --text-secondary: #5a5e63;
+            --text-muted: #7c8187;
+            --accent-color: #2e5b88;
+            --accent-hover: #1f4063;
+            --border-color: #e2ded5;
+            --border-hover: #c5beaf;
+            
+            --success-color: #2e7d32;
+            --success-bg: #edf7ed;
+            --success-border: #a5d6a7;
+            
+            --error-color: #c62828;
+            --error-bg: #fdf2f2;
+            --error-border: #ef9a9a;
+            
+            --warning-bg: #fff8e1;
+            --warning-border: #ffe082;
+            --warning-text: #856404;
+
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-serif: "Georgia", "Cambria", "Times New Roman", serif;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            padding: 24px 16px 60px 16px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            background-color: var(--bg-subtle);
+            border-radius: 20px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Card de Resultado */
+        .result-card {
+            display: none;
+            background-color: var(--bg-card);
+            border: 2px solid var(--accent-color);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+
+        .result-card.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .result-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin: 12px 0;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .btn-restart {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-restart:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Estilo da Questão */
+        .question-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--bg-subtle);
+        }
+
+        .question-number {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-badge {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .question-badge.correct {
+            background-color: var(--success-bg);
+            color: var(--success-color);
+            border: 1px solid var(--success-border);
+        }
+
+        .question-badge.incorrect {
+            background-color: var(--error-bg);
+            color: var(--error-color);
+            border: 1px solid var(--error-border);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-item:hover:not(.disabled) {
+            border-color: var(--border-hover);
+            background-color: #fbfaf7;
+        }
+
+        .option-item input[type="radio"] {
+            margin-top: 4px;
+            margin-right: 14px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        /* Estados de Feedback pós-submissão */
+        .option-item.selected {
+            border-color: var(--accent-color);
+            background-color: #f4f7fa;
+        }
+
+        .option-item.correct-answer {
+            border-color: var(--success-border) !important;
+            background-color: var(--success-bg) !important;
+            color: var(--success-color) !important;
+            font-weight: 600;
+        }
+
+        .option-item.user-wrong {
+            border-color: var(--error-border) !important;
+            background-color: var(--error-bg) !important;
+            color: var(--error-color) !important;
+        }
+
+        .option-item.disabled {
+            cursor: default;
+        }
+
+        /* Seção de Resolução */
+        .resolution-box {
+            display: none;
+            margin-top: 24px;
+            padding: 20px 24px;
+            background-color: #faf9f6;
+            border-left: 4px solid var(--accent-color);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            line-height: 1.65;
+        }
+
+        .resolution-box.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .resolution-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .resolution-content {
+            white-space: pre-line;
+            color: var(--text-secondary);
+        }
+
+        /* Botão Principal */
+        .actions-container {
+            margin-top: 32px;
+            text-align: center;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 16px 40px;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-submit:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Alert warning */
+        .warning-msg {
+            display: none;
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        code {
+            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+            background-color: var(--bg-subtle);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #b83280;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px 8px 40px 8px;
+            }
+            header, .question-card, .result-card {
+                padding: 20px 16px;
+            }
+            .header-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1 class="header-title">Simulado FAURGS</h1>
+            <p class="header-subtitle">Pilares da Orientação a Objetos: Abstração, Encapsulamento, Herança, Polimorfismo, Classes Abstratas e Interfaces.</p>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="progress-text">
+                <span id="answered-count">0 de 10 respondidas</span>
+                <span id="status-text">Em andamento</span>
+            </div>
+        </header>
+
+        <!-- Seção de Resultado (Oculta até finalizar) -->
+        <div id="result-card" class="result-card">
+            <h2>Simulado Concluído!</h2>
+            <div class="result-score" id="result-score">0 / 10</div>
+            <p class="result-text" id="result-feedback"></p>
+            <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px;">
+                Role a página para baixo para analisar a resolução comentada de cada questão.
+            </p>
+            <button class="btn-restart" onclick="restartQuiz()">Refazer Simulado</button>
+        </div>
+
+        <!-- Formulário das Questões -->
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+
+            <div class="actions-container">
+                <button type="button" class="btn-submit" id="submit-btn" onclick="finishQuiz()">Finalizar Quiz</button>
+                <div id="warning-msg" class="warning-msg">Por favor, responda a todas as questões antes de finalizar.</div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "Considere as seguintes afirmações sobre conceitos fundamentais de análise e programação orientada a objetos:\n\nI - Classe é um conceito orientado a objetos que encapsula dados e abstrações procedurais necessárias para descrever o conteúdo e o comportamento de entidades do mundo real ou do domínio do sistema.\nII - Superclasse é a especialização de um conjunto de subclasses a ela relacionadas, herdando destas os seus atributos específicos e métodos especializados.\nIII - As classes e seus respectivos objetos interagem entre si por meio do envio de mensagens. Uma mensagem estimula a ocorrência de algum comportamento no objeto receptor, o qual é executado por meio da invocação de um método.\n\nQuais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas II.",
+                    "(C) Apenas I e III.",
+                    "(D) Apenas II e III.",
+                    "(E) I, II e III."
+                ],
+                correct: 2, // C (índice 2)
+                resolution: "A análise detalhada das assertivas baseia-se nos conceitos formais do paradigma de orientação a objetos adaptados pela FAURGS em seus exames técnicos.\n\n• Afirmação I (Correta): A classe atua como um molde abstrato encarregado de encapsular dados e abstrações procedurais para representar entidades reais ou do sistema.\n• Afirmação II (Incorreta): O conceito de superclasse representa uma generalização do conjunto de subclasses vinculadas, e não uma especialização. A especialização é uma propriedade inerente às subclasses, que herdam e estendem o comportamento da superclasse.\n• Afirmação III (Correta): A comunicação entre os componentes do sistema ocorre por meio da troca de mensagens, as quais acionam os métodos do objeto receptor para desencadear um comportamento.\n\nPortanto, apenas as assertivas I e III atendem ao enunciado (Alternativa C)."
+            },
+            {
+                id: 2,
+                question: "Em relação ao papel e ao comportamento dos métodos construtores no paradigma de orientação a objetos, assinale as afirmações abaixo com V (verdadeiro) ou F (falso):\n\n( ) Uma linguagem de programação orientada a objetos pode permitir que uma classe tenha zero, um ou vários métodos construtores distintos.\n( ) Um método construtor é o responsável direto por alocar o espaço físico em memória para os atributos do objeto.\n( ) Um método construtor padrão atribui valores default para todos os atributos do objeto; esses valores são obrigatoriamente definidos pela linguagem de programação, não admitindo personalizações.\n( ) Uma classe herdeira não precisa definir um método construtor porque herda, automaticamente, os métodos construtores declarados na sua classe base.\n( ) Um método construtor não padrão permite que cada objeto de uma classe seja instanciado com valores distintos e adequados ao contexto específico daquele objeto.\n\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+                options: [
+                    "(A) V – F – F – F – V.",
+                    "(B) V – V – F – V – V.",
+                    "(C) F – V – F – V – F.",
+                    "(D) V – F – V – F – V.",
+                    "(E) F – F – V – V – F."
+                ],
+                correct: 0, // A (índice 0)
+                resolution: "O comportamento dos métodos construtores é avaliado item a item conforme a sintaxe e a semântica da programação orientada a objetos:\n\n1. (V) Verdadeiro: As linguagens orientadas a objetos permitem declarar múltiplos construtores em uma mesma classe por meio do mecanismo de sobrecarga, ou até mesmo nenhum explicitamente, hipótese na qual o compilador provê um construtor default.\n2. (F) Falso: A alocação do espaço de memória no heap é realizada pelo mecanismo de gerenciamento do ambiente de execução quando o operador de instanciação é acionado. O construtor é responsável estritamente por executar a inicialização do estado interno do objeto alocado.\n3. (F) Falso: O construtor padrão não impõe valores imutáveis fixados pela linguagem de programação; os valores de inicialização podem ser redefinidos de acordo com a lógica da classe.\n4. (F) Falso: Os métodos construtores não são herdados pelas subclasses. Caso a subclasse não especifique um construtor, o compilador injetará um construtor default que invoca o construtor da classe base, mas isso não configura herança do construtor em si.\n5. (V) Verdadeiro: Construtores com parâmetros recebem dados no momento da criação da instância, viabilizando a inicialização de objetos com estados específicos e contextualizados.\n\nA sequência obtida é V – F – F – F – V (Alternativa A)."
+            },
+            {
+                id: 3,
+                question: "No contexto da engenharia de software e do projeto de classes orientadas a objetos, considere as assertivas a seguir sobre o pilar do Encapsulamento:\n\nI - O encapsulamento promove a independência entre módulos do sistema ao ocultar a implementação interna e expor apenas uma interface pública de acesso.\nII - Declarar os atributos de uma classe com visibilidade pública (<code>public</code>) favorece o encapsulamento, pois facilita o acesso direto aos dados por outras classes sem sobrecarga de métodos.\nIII - A função principal dos métodos acessores (<code>getters</code>) e modificadores (<code>setters</code>) é permitir o controle de acesso e a validação de regras de negócio sobre atributos privados de uma classe.\nIV - Um atributo declarado como privado (<code>private</code>) não pode ser acessado ou modificado diretamente fora do escopo da própria classe, o que previne estados inconsistentes no objeto.\n\nQuais estão corretas?",
+                options: [
+                    "(A) Apenas I e II.",
+                    "(B) Apenas II e IV.",
+                    "(C) Apenas I, III e IV.",
+                    "(D) Apenas II, III e IV.",
+                    "(E) I, II, III e IV."
+                ],
+                correct: 2, // C (índice 2)
+                resolution: "A avaliação dos itens sobre encapsulamento fundamenta-se nas práticas de projeto de software orientado a objetos:\n\n• Item I (Correto): O encapsulamento isola a complexidade interna de um módulo, expondo unicamente a interface externa de operação para desacoplar as partes do programa.\n• Item II (Incorreto): A declaração de atributos como públicos viola abertamente o encapsulamento, pois expõe o estado interno da classe a modificações arbitrárias sem qualquer controle de validação.\n• Item III (Correto): Os métodos acessores (getters) e modificadores (setters) atuam como barreiras de proteção, permitindo a inclusão de regramentos e validações antes de alterar ou expor os atributos privados.\n• Item IV (Correto): A visibilidade privada impede que o estado do objeto seja violado por chamadas externas à classe, garantindo a integridade dos dados.\n\nDessa forma, os itens I, III e IV estão corretos (Alternativa C)."
+            },
+            {
+                id: 4,
+                question: "Assinale a afirmativa correta sobre o mecanismo de Herança na linguagem Java e no paradigma orientado a objetos:",
+                options: [
+                    "(A) Subclasses possuem acesso direto aos campos declarados com modificador privado (<code>private</code>) em sua superclasse.",
+                    "(B) Toda classe em Java que não estenda explicitamente outra classe é uma subclasse direta da classe <code>java.lang.Object</code>.",
+                    "(C) As propriedades e comportamentos mais especializados da hierarquia devem ser posicionados nas superclasses para maximizar a reutilização.",
+                    "(D) Subclasses herdam a estrutura de dados e o estado interno da superclasse tanto na herança de classe quanto na implementação de interface.",
+                    "(E) A herança múltipla de classes concretas é suportada nativamente em Java para permitir a combinação de comportamentos de variadas fontes."
+                ],
+                correct: 1, // B (índice 1)
+                resolution: "No ecossistema Java e na teoria de herança:\n\n• As subclasses não possuem acesso direto a atributos declarados como private na superclasse, exigindo o uso de acessores protegidos ou públicos.\n• Por definição da especificação Java, qualquer classe declarada sem a cláusula de extensão explícita torna-se, automaticamente, subclasse direta de java.lang.Object (Alternativa B).\n• As propriedades mais genéricas — e não as mais especializadas — devem permanecer na superclasse.\n• A implementação de uma interface não transmite estado ou atributos de instância.\n• A linguagem Java rejeita o uso de herança múltipla entre classes concretas.\n\nAssim, conclui-se que a Alternativa B é a única correta."
+            },
+            {
+                id: 5,
+                question: "Considere as afirmações abaixo sobre o princípio do Polimorfismo e os mecanismos de vinculação em linguagens de programação orientadas a objetos:\n\nI - A vinculação tardia (<em>late binding</em> ou vinculação dinâmica) ocorre quando o compilador escolhe e define o método a ser executado no momento da compilação do código.\nII - O polimorfismo indica o princípio pelo qual o tipo real do objeto instanciado em tempo de execução determina qual implementação do método será efetivamente chamada.\nIII - A vinculação antecipada (<em>early binding</em> ou vinculação estática) ocorre quando a escolha do método a ser invocado é postergada para o momento em que o programa está sendo executado.\n\nQuais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas II.",
+                    "(C) Apenas III.",
+                    "(D) Apenas I e II.",
+                    "(E) Apenas II e III."
+                ],
+                correct: 1, // B (índice 1)
+                resolution: "A diferenciação entre os tipos de vinculação em linguagens orientadas a objetos determina o correto entendimento do polimorfismo:\n\n• Afirmação I (Incorreta): A vinculação tardia (late binding ou vinculação dinâmica) ocorre durante a execução do programa (runtime), quando o ambiente interpreta o tipo do objeto real.\n• Afirmação II (Correta): O princípio do polimorfismo garante que o comportamento executado seja determinado pela classe do objeto real alocado em memória no momento da chamada.\n• Afirmação III (Incorreta): A vinculação antecipada (early binding ou vinculação estática) é resolvida antecipadamente durante a compilação do código.\n\nApenas a afirmação II está correta (Alternativa B)."
+            },
+            {
+                id: 6,
+                question: "Em relação aos conceitos de Sobrecarga (<em>Overloading</em>), Sobrescrita (<em>Overriding</em>) e Herança em orientação a objetos, assinale com V (verdadeiro) ou F (falso) as afirmações abaixo:\n\n( ) O relacionamento \"É-UM\" (<em>IS-A</em>) expressa a relação de herança e pode ser representado em Java por meio das palavras-chave <code>extends</code> ou <code>implements</code>.\n( ) A sobrecarga ocorre quando dois ou mais métodos na mesma classe possuem o mesmo nome, mas obrigatoriamente assinaturas diferentes (listas de parâmetros distintas em tipo, quantidade ou ordem).\n( ) A sobrescrita ocorre quando uma subclasse reinterpreta a implementação de um método herdado da superclasse, mantendo a mesma assinatura (nome e lista de parâmetros).\n( ) Ao realizar a sobrescrita de um método, o tipo de retorno pode ser alterado arbitrariamente para qualquer tipo primitivo ou classe, sem nenhuma restrição de compatibilidade.\n\nA ordem correta de preenchimento dos parênteses, de cima para baixo, é:",
+                options: [
+                    "(A) V – V – V – F.",
+                    "(B) V – F – V – V.",
+                    "(C) F – V – F – V.",
+                    "(D) V – V – F – F.",
+                    "(E) F – F – V – V."
+                ],
+                correct: 0, // A (índice 0)
+                resolution: "A análise das assertivas relativas a sobrecarga, sobrescrita e relações de herança revela:\n\n1. (V) Verdadeira: A relação \"É-UM\" denota a especialização de tipos, que em Java é implementada mediante a extensão de classes (extends) ou implementação de contratos (implements).\n2. (V) Verdadeira: A sobrecarga caracteriza-se pela coexistência de métodos com o mesmo nome na mesma classe, diferenciando-se obrigatoriamente pela lista de parâmetros.\n3. (V) Verdadeira: A sobrescrita representa a redefinição, em uma subclasse, do comportamento de um método herdado da superclasse, mantendo-se a assinatura original.\n4. (F) Falsa: A sobrescrita exige compatibilidade entre os tipos de retorno. Não é permitido alterar arbitrariamente o retorno para qualquer tipo não relacionado; aceita-se apenas o mesmo tipo ou um tipo covariante.\n\nA sequência correta é V – V – V – F (Alternativa A)."
+            },
+            {
+                id: 7,
+                question: "A diferenciação entre Classe Abstrata e Interface constitui uma decisão fundamental na modelagem de arquiteturas orientadas a objetos. A respeito dessa distinção, assinale a alternativa correta:",
+                options: [
+                    "(A) Uma interface pode conter campos de instância não estáticos e construtores declarados para inicialização de estado, exatamente como uma classe abstrata.",
+                    "(B) Uma classe concreta pode herdar diretamente (via <code>extends</code>) de múltiplas classes abstratas, porém só pode implementar (via <code>implements</code>) uma única interface.",
+                    "(C) Uma classe abstrata não pode conter métodos concretos (com implementação), limitando-se exclusivamente a conter assinaturas abstratas de métodos.",
+                    "(D) Interfaces estabelecem contratos de comportamento sem manter estado de instância público, enquanto classes abstratas permitem o compartilhamento de código implementado e atributos de estado entre classes da mesma hierarquia.",
+                    "(E) Tanto classes abstratas quanto interfaces podem ser instanciadas diretamente por meio do operador <code>new</code>."
+                ],
+                correct: 3, // D (índice 3)
+                resolution: "A distinção estrutural entre classes abstratas e interfaces decorre de suas finalidades no projeto de software:\n\n• Interfaces não admitem a criação de construtores nem a manutenção de variáveis de instância mutáveis.\n• A linguagem Java veda a herança múltipla de classes, permitindo que uma classe concreta estenda apenas uma classe base, embora possa implementar variadas interfaces.\n• Classes abstratas possuem a capacidade de implementar métodos concretos ao lado de suas assinaturas abstratas.\n\nConsequentemente, a alternativa que reflete a teoria com exatidão é a Alternativa D, que conceitua as interfaces como contratos puros de comportamento e as classes abstratas como mecanismos para o compartilhamento de estado e código."
+            },
+            {
+                id: 8,
+                question: "Considere as afirmações abaixo a respeito do uso de Classes Abstratas e Interfaces na linguagem Java:\n\nI - Uma classe abstrata pode conter métodos completos, contendo assinatura e corpo do método.\nII - Uma interface Java pode estender (<code>extends</code>) uma ou mais interfaces, permitindo a herança múltipla entre contratos de interface.\nIII - É possível declarar uma variável de referência tendo como tipo uma Interface e atribuir a ela uma instância de qualquer classe concreta que implemente essa interface.\n\nQuais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas I e II.",
+                    "(C) Apenas I e III.",
+                    "(D) Apenas II e III.",
+                    "(E) I, II e III."
+                ],
+                correct: 4, // E (índice 4)
+                resolution: "O exame das três afirmações revela a flexibilidade dos contratos em Java:\n\n• Afirmação I (Correta): Uma classe abstrata pode conter métodos completos com corpos implementados, permitindo o reúso de lógica comum entre as derivadas.\n• Afirmação II (Correta): Ao contrário das classes concretas, as interfaces em Java suportam herança múltipla entre si, utilizando a palavra-chave extends para derivar de múltiplas interfaces pai simultaneamente.\n• Afirmação III (Correta): Uma variável cujo tipo declarativo é uma Interface pode armazenar referências de qualquer classe concreta que implemente essa interface, viabilizando o polimorfismo.\n\nComo todas as três assertivas são verdadeiras, a resposta correta é a Alternativa E."
+            },
+            {
+                id: 9,
+                question: "No âmbito da modelagem orientada a objetos, considere as seguintes afirmações sobre as regras de estrutura e instanciação de Classes Abstratas:\n\nI - Uma classe abstrata não pode ser instanciada diretamente por meio do operador <code>new</code>.\nII - Se uma subclasse concreta herda de uma classe abstrata, ela é obrigada a fornecer implementação para todos os métodos abstratos herdados que ainda não foram implementados.\nIII - É obrigatório que toda classe declarada com o modificador <code>abstract</code> possua pelo menos um método abstrato em sua definição.\n\nQuais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas I e II.",
+                    "(C) Apenas I e III.",
+                    "(D) Apenas II e III.",
+                    "(E) I, II e III."
+                ],
+                correct: 1, // B (índice 1)
+                resolution: "A análise sobre a instanciação e a estrutura de classes abstratas aponta:\n\n• Item I (Correto): A tentativa de instanciar diretamente uma classe abstrata por meio do operador new gera um erro de compilação, pois a classe é conceitualmente incompleta.\n• Item II (Correto): Ao herdar de uma classe abstrata, a subclasse concreta assume o compromisso de sobrescrever e implementar todos os métodos abstratos pendentes, sob pena de ter de ser declarada como abstrata também.\n• Item III (Incorreto): Não há obrigatoriedade de que uma classe abstrata contenha métodos abstratos em seu corpo; a palavra-chave abstract pode ser empregada unicamente para impedir a instanciação direta da classe.\n\nPortanto, estando corretas apenas as afirmações I e II, ratifica-se a Alternativa B."
+            },
+            {
+                id: 10,
+                question: "Em programação orientada a objetos, duas ou mais classes derivadas de uma mesma superclasse podem invocar métodos que possuem a mesma identificação (assinatura), mas apresentam comportamentos distintos e especializados para cada classe derivada, utilizando para tanto uma referência do tipo da superclasse.\n\nO texto acima conceitua diretamente o pilar da orientação a objetos denominado:",
+                options: [
+                    "(A) Abstração.",
+                    "(B) Acoplamento.",
+                    "(C) Encapsulamento.",
+                    "(D) Herança Múltipla.",
+                    "(E) Polimorfismo."
+                ],
+                correct: 4, // E (índice 4)
+                resolution: "O enunciado descreve o mecanismo pelo qual objetos de classes distintas respondem à invocação do mesmo método por meio de uma referência genérica da superclasse, apresentando comportamentos especializados e adaptados.\n\nEsse conceito define diretamente o pilar do Polimorfismo, o qual garante que a escolha da implementação correta do método seja resolvida em tempo de execução com base no tipo real da instância tratada.\n\nAssim, o gabarito definitivo é a Alternativa E."
+            }
+        ];
+
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+
+                let optionsHTML = '';
+                item.options.forEach((opt, optIdx) => {
+                    optionsHTML += `
+                        <label class="option-item" id="opt-label-${index}-${optIdx}">
+                            <input type="radio" name="question-${index}" value="${optIdx}" 
+                                ${userAnswers[index] === optIdx ? 'checked' : ''} 
+                                onchange="selectOption(${index}, ${optIdx})">
+                            <span class="option-text">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Questão ${index + 1} de ${quizData.length}</span>
+                        <span class="question-badge" id="badge-${index}">Pendente</span>
+                    </div>
+                    <div class="question-text">${item.question}</div>
+                    <div class="options-list">${optionsHTML}</div>
+                    <div class="resolution-box" id="resolution-${index}">
+                        <div class="resolution-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Resolução Comentada:
+                        </div>
+                        <div class="resolution-content">${item.resolution}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(qIndex, optIndex) {
+            if (isSubmitted) return;
+            userAnswers[qIndex] = optIndex;
+            
+            // Atualizar classe do item selecionado
+            quizData[qIndex].options.forEach((_, idx) => {
+                const label = document.getElementById(`opt-label-${qIndex}-${idx}`);
+                if (idx === optIndex) {
+                    label.classList.add('selected');
+                } else {
+                    label.classList.remove('selected');
+                }
+            });
+
+            updateProgress();
+            document.getElementById('warning-msg').style.display = 'none';
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percentage = (answeredCount / quizData.length) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('answered-count').textContent = `${answeredCount} de ${quizData.length} respondidas`;
+        }
+
+        function finishQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < quizData.length) {
+                document.getElementById('warning-msg').style.display = 'block';
+                return;
+            }
+
+            isSubmitted = true;
+            let score = 0;
+
+            quizData.forEach((item, index) => {
+                const userChoice = userAnswers[index];
+                const isCorrect = userChoice === item.correct;
+                if (isCorrect) score++;
+
+                // Atualizar Badge da questão
+                const badge = document.getElementById(`badge-${index}`);
+                if (isCorrect) {
+                    badge.textContent = 'Correta';
+                    badge.className = 'question-badge correct';
+                } else {
+                    badge.textContent = 'Incorreta';
+                    badge.className = 'question-badge incorrect';
+                }
+
+                // Desabilitar inputs e aplicar classes de gabarito
+                item.options.forEach((_, optIdx) => {
+                    const label = document.getElementById(`opt-label-${index}-${optIdx}`);
+                    const input = label.querySelector('input');
+                    input.disabled = true;
+                    label.classList.add('disabled');
+
+                    if (optIdx === item.correct) {
+                        label.classList.add('correct-answer');
+                    } else if (optIdx === userChoice && !isCorrect) {
+                        label.classList.add('user-wrong');
+                    }
+                });
+
+                // Exibir caixa de resolução
+                const resBox = document.getElementById(`resolution-${index}`);
+                resBox.classList.add('active');
+            });
+
+            // Atualizar Painel de Resultado Superior
+            const resultCard = document.getElementById('result-card');
+            const resultScore = document.getElementById('result-score');
+            const resultFeedback = document.getElementById('result-feedback');
+
+            resultScore.textContent = `${score} / ${quizData.length} acertos (${(score / quizData.length) * 100}%)`;
+            
+            if (score === 10) {
+                resultFeedback.textContent = "Excelente! Desempenho perfeito no simulado FAURGS.";
+            } else if (score >= 7) {
+                resultFeedback.textContent = "Ótimo resultado! Você demonstrou forte domínio dos pilares da Orientação a Objetos.";
+            } else if (score >= 5) {
+                resultFeedback.textContent = "Bom trabalho! Revise os pontos destacados nas resoluções para consolidar o aprendizado.";
+            } else {
+                resultFeedback.textContent = "Recomendamos revisar a teoria e acompanhar atentamente as resoluções abaixo.";
+            }
+
+            resultCard.classList.add('active');
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('status-text').textContent = 'Concluído';
+
+            // Scroll suave para o topo do resultado
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+
+            document.getElementById('result-card').classList.remove('active');
+            document.getElementById('submit-btn').style.display = 'inline-block';
+            document.getElementById('status-text').textContent = 'Em andamento';
+            document.getElementById('warning-msg').style.display = 'none';
+
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Inicializar aplicação
+        renderQuiz();
+    </script>
+</body>
+</html>

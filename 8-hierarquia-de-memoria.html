@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="bg-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Véspera: Hierarquia de Memória e Cache (IFSC / FAURGS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1e293b; /* Dark slate for optimal readability */
+            background-color: #ffffff;
+        }
+        /* Highlight custom styling */
+        mark {
+            background-color: #fef08a; /* Soft amber/yellow */
+            color: #854d0e;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        mark.important {
+            background-color: #fde68a;
+            color: #78350f;
+            border-left: 3px solid #d97706;
+        }
+        /* Custom scrollbar for subtle viewing */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Header with Audio Player -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded border border-blue-200">
+                        IFSC / FAURGS
+                    </span>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+                        Hierarquia de Memória e Cache
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Audio Player Component -->
+            <div class="w-full md:w-auto bg-slate-50 border border-slate-200 rounded-xl p-2 sm:px-4 flex items-center gap-3">
+                <div class="flex items-center gap-2 text-slate-700 font-medium text-xs sm:text-sm">
+                    <i class="fa-solid fa-headphones text-blue-600 text-base"></i>
+                    <span class="hidden sm:inline">Áudio da Aula:</span>
+                </div>
+                
+                <!-- Audio Source Control (Replace 'audio8.mp3' with your audio file) -->
+                <audio id="audioLesson" controls class="h-8 w-full md:w-64 accent-blue-600 focus:outline-none">
+                    <!-- Insira o caminho/nome do seu arquivo MP3 no atributo src abaixo -->
+                    <source src="audio8.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+
+                <!-- Speed Toggle Buttons -->
+                <div class="hidden lg:flex items-center space-x-1 border-l border-slate-300 pl-2">
+                    <button onclick="setSpeed(1.0)" class="text-xs font-semibold px-1.5 py-0.5 rounded hover:bg-slate-200 text-slate-600">1x</button>
+                    <button onclick="setSpeed(1.25)" class="text-xs font-semibold px-1.5 py-0.5 rounded hover:bg-slate-200 text-slate-600">1.25x</button>
+                    <button onclick="setSpeed(1.5)" class="text-xs font-semibold px-1.5 py-0.5 rounded hover:bg-slate-200 text-slate-600">1.5x</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 py-8 sm:px-6 flex-grow space-y-10">
+
+        <!-- Title & Subtitle Banner -->
+        <section class="border-b border-slate-200 pb-6">
+            <div class="flex items-center gap-2 text-sm text-blue-700 font-semibold mb-2">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Material Didático &amp; Reta Final</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                Resumo de Véspera: Hierarquia de Memória e Cache
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                Foco total na prova objetiva para o concurso de Professor de Informática do <strong>IFSC (Banca FAURGS)</strong>. Pontos essenciais grifados e sintetizados.
+            </p>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-blue-600 pl-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    1. Pirâmide de Memória e Comparativo Tecnológico
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        Gargalo de von Neumann
+                    </h3>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        A taxa de transferência da RAM é <mark>muito inferior ao ritmo do processador</mark>. A hierarquia de memória resolve esse hiato combinando alto desempenho no topo e baixo custo com alta capacidade na base.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-blue-600"></i>
+                        SRAM vs. DRAM (Tecnologia)
+                    </h3>
+                    <ul class="text-sm text-slate-700 space-y-1">
+                        <li>
+                            <strong>SRAM:</strong> 6 transistores. <mark class="important">NÃO precisa de refresh</mark>. Rápida e dispendiosa. Usada nas <mark>Memórias Cache</mark>.
+                        </li>
+                        <li>
+                            <strong>DRAM:</strong> 1 transistor + 1 capacitor. <mark class="important">EXIGE ciclos de refresh</mark> periódicos. Usada na <mark>Memória Principal (RAM)</mark>.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-eye text-emerald-600"></i>
+                        Visibilidade da Arquitetura (ISA)
+                    </h3>
+                    <ul class="text-sm text-slate-700 space-y-1">
+                        <li>
+                            <strong>Registradores:</strong> <mark class="important">Visíveis na ISA</mark> (Assembly / Compilador acessa diretamente por instruções).
+                        </li>
+                        <li>
+                            <strong>Caches (L1, L2, L3):</strong> <mark class="important">100% Transparentes ao software</mark>. O gerenciamento é feito integralmente pelo Hardware.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Non-Scrolling Table Container -->
+            <div class="space-y-2">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-table-cells text-slate-700"></i>
+                    Tabela Sintética de Comparação de Níveis
+                </h3>
+                
+                <!-- Guaranteed No Horizontal Scroll Table with wrapped cell contents -->
+                <div class="w-full border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                    <table class="w-full text-left border-collapse table-fixed">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900 border-b border-slate-200 text-xs sm:text-sm font-bold">
+                                <th class="p-2 sm:p-3 w-[22%] break-words">Nível</th>
+                                <th class="p-2 sm:p-3 w-[25%] break-words">Tecnologia</th>
+                                <th class="p-2 sm:p-3 w-[18%] break-words">Latência</th>
+                                <th class="p-2 sm:p-3 w-[15%] break-words">Volátil?</th>
+                                <th class="p-2 sm:p-3 w-[20%] break-words">Localização</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-700">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Registradores</td>
+                                <td class="p-2 sm:p-3 break-words">Circuitos Lógicos</td>
+                                <td class="p-2 sm:p-3 break-words">&lt; 1 ns (&lt; 1 ciclo)</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-red-700 font-semibold">Sim</span></td>
+                                <td class="p-2 sm:p-3 break-words"><mark>Interno à ULA/UC</mark> no núcleo</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Cache L1</td>
+                                <td class="p-2 sm:p-3 break-words">SRAM (L1-I / L1-D)</td>
+                                <td class="p-2 sm:p-3 break-words">1 a 3 ns (1-4 ciclos)</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-red-700 font-semibold">Sim</span></td>
+                                <td class="p-2 sm:p-3 break-words"><mark>Interno ao núcleo</mark> (privada)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Cache L2</td>
+                                <td class="p-2 sm:p-3 break-words">SRAM</td>
+                                <td class="p-2 sm:p-3 break-words">3 a 10 ns (10-20 ciclos)</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-red-700 font-semibold">Sim</span></td>
+                                <td class="p-2 sm:p-3 break-words"><mark>Próximo/interno</mark> (privada)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Cache L3</td>
+                                <td class="p-2 sm:p-3 break-words">SRAM</td>
+                                <td class="p-2 sm:p-3 break-words">10 a 20 ns (30-60 ciclos)</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-red-700 font-semibold">Sim</span></td>
+                                <td class="p-2 sm:p-3 break-words"><mark class="important">On-chip (compartilhada)</mark></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Memória Principal</td>
+                                <td class="p-2 sm:p-3 break-words">DRAM (Exige Refresh)</td>
+                                <td class="p-2 sm:p-3 break-words">50 a 100 ns</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-red-700 font-semibold">Sim</span></td>
+                                <td class="p-2 sm:p-3 break-words">Placa-mãe (barramento)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Armazenamento Secundário</td>
+                                <td class="p-2 sm:p-3 break-words">Flash NAND (SSD) / Magnético (HD)</td>
+                                <td class="p-2 sm:p-3 break-words">50 µs (SSD) / 5-10 ms (HD)</td>
+                                <td class="p-2 sm:p-3 break-words"><span class="text-emerald-700 font-bold">NÃO-VOLÁTIL</span></td>
+                                <td class="p-2 sm:p-3 break-words">Barramento E/S (SATA, PCIe)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-emerald-600 pl-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    2. Princípio da Localidade de Referência
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Localidade Temporal -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-lg">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <h3>Localidade Temporal</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Um dado ou instrução acessado recentemente possui <mark>alta probabilidade de ser acessado novamente</mark> em um futuro próximo.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs space-y-1">
+                        <p><strong>Aplicações Práticas:</strong> Laços de repetição (<em>loops</em>), contadores e chamadas de sub-rotinas.</p>
+                        <p><strong>Mecanismo de HW:</strong> Manutenção do dado na cache e algoritmos de substituição (ex: <mark>LRU</mark>).</p>
+                    </div>
+                </div>
+
+                <!-- Localidade Espacial -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-lg">
+                        <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                        <h3>Localidade Espacial</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        O acesso a uma posição de memória indica <mark>alta probabilidade de acesso a posições vizinhas/adjacentes</mark> em breve.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs space-y-1">
+                        <p><strong>Aplicações Práticas:</strong> Execução sequencial de código e varredura de <em>arrays</em> ou vetores.</p>
+                        <p><strong>Mecanismo de HW:</strong> Transferência de informações em <mark>blocos/linhas de cache contíguas</mark>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-amber-500 pl-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    3. Mapeamento, Políticas de Escrita e Coerência
+                </h2>
+            </div>
+
+            <!-- Anatomia da Linha de Cache -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-amber-600"></i>
+                    Anatomia de uma Linha (Quadra) de Cache
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="bg-white p-2.5 rounded border border-slate-200">
+                        <strong class="text-slate-900 block mb-0.5">Valid Bit (1 bit):</strong>
+                        <span>Indica se o bloco contido na linha possui dados válidos (<code class="font-mono bg-slate-100 px-1">1</code>) ou lixo/inicial (<code class="font-mono bg-slate-100 px-1">0</code>).</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded border border-slate-200">
+                        <strong class="text-slate-900 block mb-0.5">Dirty Bit (1 bit):</strong>
+                        <span>Usado no <mark>Write-Back</mark>. Sinaliza se o bloco foi alterado na cache e difere da RAM (<code class="font-mono bg-slate-100 px-1">1 = Sujo</code>).</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded border border-slate-200">
+                        <strong class="text-slate-900 block mb-0.5">Tag (Etiqueta):</strong>
+                        <span>Guarda os bits mais significativos do endereço para confirmar se o bloco buscado está presente (<mark>Hit Check</mark>).</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded border border-slate-200">
+                        <strong class="text-slate-900 block mb-0.5">Data Block:</strong>
+                        <span>Cópia contígua dos dados trazidos da memória principal (ex: 32, 64 ou 128 Bytes).</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mapping methods -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-sitemap text-amber-600"></i>
+                    Métodos de Mapeamento (RAM &rarr; Cache)
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-1">1. Mapeamento Direto</h4>
+                        <p class="text-slate-700 mb-2">Cada bloco da RAM possui uma <mark>única linha fixa</mark> na cache (<em>Linha = Bloco mod L</em>).</p>
+                        <p class="text-xs text-slate-500">Barato, mas gera muito conflito (<em>thrashing</em>).</p>
+                        <div class="mt-2 text-xs bg-white p-1.5 rounded border border-slate-200 font-mono text-center">
+                            [ Tag | Linha | Deslocamento ]
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-1">2. Totalmente Associativo</h4>
+                        <p class="text-slate-700 mb-2">Qualquer bloco da RAM pode ser alocado em <mark>qualquer linha livre</mark> da cache.</p>
+                        <p class="text-xs text-slate-500">Elimina conflitos, mas exige hardware muito caro (comparadores em paralelo).</p>
+                        <div class="mt-2 text-xs bg-white p-1.5 rounded border border-slate-200 font-mono text-center">
+                            [ Tag | Deslocamento ]
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-1">3. Associativo por Conjunto (K-way)</h4>
+                        <p class="text-slate-700 mb-2">Dividida em conjuntos de <em>K</em> linhas. O bloco vai para um <mark>conjunto fixo</mark>, podendo ocupar qualquer linha nele.</p>
+                        <p class="text-xs text-slate-600 font-semibold">&bull; Padrão da Indústria!</p>
+                        <div class="mt-2 text-xs bg-white p-1.5 rounded border border-slate-200 font-mono text-center">
+                            [ Tag | Conjunto | Deslocamento ]
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulas Box -->
+            <div class="bg-amber-50/60 border border-amber-200 p-5 rounded-xl space-y-3">
+                <h3 class="font-bold text-amber-900 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator"></i>
+                    Fórmulas Rápidas para Decomposição de Endereços (<span class="font-mono">n</span> bits no Barramento)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-mono text-slate-800">
+                    <div class="bg-white p-3 rounded-lg border border-amber-200">
+                        <strong>Bits Deslocamento (b):</strong><br>
+                        <span class="text-blue-700">b = log<sub>2</sub>(Tamanho do Bloco em Bytes)</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-amber-200">
+                        <strong>Bits Linha/Conjunto (i):</strong><br>
+                        <span class="text-blue-700">i = log<sub>2</sub>(Nº de Linhas ou Conjuntos)</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-amber-200">
+                        <strong>Bits de Tag (t):</strong><br>
+                        <span class="text-blue-700">t = n - (i + b)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AMAT & 3 Cs de Misses -->
+            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-4">
+                <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-stopwatch text-blue-600"></i>
+                    Métricas de Desempenho (AMAT) e Taxonomia das Falhas (3 Cs)
+                </h3>
+                
+                <div class="bg-blue-50/50 p-3.5 rounded-lg border border-blue-100 text-xs sm:text-sm font-mono text-slate-900">
+                    <strong>AMAT (Average Memory Access Time):</strong><br>
+                    <span class="text-blue-800 font-bold">AMAT = Tempo_Hit + (Taxa_Miss &times; Penalidade_Miss)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 text-sm block mb-1">1. Miss Mandatório (Compulsory/Cold)</strong>
+                        <p class="text-slate-700">Ocorre no <mark>primeiro acesso ao bloco</mark>. Inevitável. Pode ser mitigado com <em>prefetching</em> (pré-busca de HW).</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 text-sm block mb-1">2. Miss de Capacidade (Capacity)</strong>
+                        <p class="text-slate-700">Ocorre quando a cache <mark>não consegue conter todos os blocos</mark> necessários para executar o programa.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-900 text-sm block mb-1">3. Miss de Conflito (Conflict)</strong>
+                        <p class="text-slate-700">Ocorre no mapeamento Direto ou Associativo por Conjunto quando <mark>múltiplos blocos disputam a mesma linha/conjunto</mark>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Write Policies -->
+                <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-blue-600"></i>
+                        Políticas de Escrita (Write Policies)
+                    </h3>
+                    <ul class="text-sm space-y-3 text-slate-700">
+                        <li class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong class="text-slate-900">Write-Through (Escrita Simultânea):</strong><br>
+                            Atualiza a <mark>cache e a RAM ao mesmo tempo</mark>. Usa Write Buffer para reduzir esperas. Garante coerência simples.
+                        </li>
+                        <li class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong class="text-slate-900">Write-Back (Escrita Posterior):</strong><br>
+                            Escreve <mark>somente na cache</mark> e seta o <mark class="important">Dirty Bit</mark>. Gravação na RAM ocorre apenas na substituição da linha.
+                        </li>
+                        <li class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs">
+                            <strong>Alocação em Falha de Escrita (Write Miss):</strong><br>
+                            &bull; <strong>Write-Allocate:</strong> Carrega o bloco para a cache antes de escrever (par habitual do <em>Write-Back</em>).<br>
+                            &bull; <strong>No-Write-Allocate:</strong> Escreve direto na RAM sem trazer o bloco para a cache (par habitual do <em>Write-Through</em>).
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- MESI & Replacement -->
+                <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-network-wired text-purple-600"></i>
+                        Algoritmos e Coerência MESI
+                    </h3>
+                    <div class="text-sm space-y-2 text-slate-700">
+                        <p><strong>Substituição:</strong> <mark>LRU</mark> (menos recentemente usado), <mark>FIFO</mark> (mais antigo), <mark>LFU</mark> (menos acessado).</p>
+                        <p><strong>Protocolo MESI (Multicore / SMP):</strong></p>
+                        <ul class="grid grid-cols-2 gap-2 text-xs font-mono mt-1">
+                            <div class="bg-slate-100 p-2 rounded"><strong>M (Modified):</strong> Alterada na cache; inconsistente com a RAM.</div>
+                            <div class="bg-slate-100 p-2 rounded"><strong>E (Exclusive):</strong> Só nesta cache; idêntica à RAM.</div>
+                            <div class="bg-slate-100 p-2 rounded"><strong>S (Shared):</strong> Em várias caches; idêntica à RAM.</div>
+                            <div class="bg-slate-100 p-2 rounded"><strong>I (Invalid):</strong> Desatualizada; exige nova leitura.</div>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section class="space-y-6">
+            <div class="flex items-center space-x-3 border-l-4 border-red-500 pl-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    4. Checklist de Véspera: "Pegadinhas" Recorrentes da FAURGS
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                <!-- Trick 1 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #1</span>
+                        <i class="fa-solid fa-bullseye text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Topologia Multicore de Caches</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Afirmar que todas as camadas de cache são compartilhadas entre os núcleos.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> <mark class="important">Caches L1 e L2 são PRIVADAS</mark> de cada núcleo. A <mark class="important">Cache L3 é COMPARTILHADA</mark>. L1 divide-se em L1-I (Instruções) e L1-D (Dados).
+                    </p>
+                </div>
+
+                <!-- Trick 2 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #2</span>
+                        <i class="fa-solid fa-chart-pie text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Distribuição Estatística dos Acessos</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Declarar que a memória RAM responde à maioria das requisições.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> <mark>L1 responde por ~80%</mark>, <mark>L2 por ~18-19%</mark>, e a <strong>RAM atende apenas ~1-2%</strong> das buscas no sistema.
+                    </p>
+                </div>
+
+                <!-- Trick 3 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #3</span>
+                        <i class="fa-solid fa-expand text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Tamanho do Bloco e Desempenho</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Afirmar que aumentar o bloco de cache melhora o desempenho indefinidamente.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> Blocos excessivamente grandes reduzem a quantidade de linhas disponíveis e <mark class="important">aumentam a penalidade por falha (Miss Penalty)</mark>.
+                    </p>
+                </div>
+
+                <!-- Trick 4 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #4</span>
+                        <i class="fa-solid fa-hard-drive text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Armazenamento Secundário (SSD vs. HD)</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Classificar SSDs como voláteis ou alegar custo por bit menor que o HD.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> <mark class="important">Ambos são NÃO-VOLÁTEIS</mark>. O SSD possui menor latência, mas o HD permanece com <mark>menor custo por bit</mark> para massa de dados.
+                    </p>
+                </div>
+
+                <!-- Trick 5 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #5</span>
+                        <i class="fa-solid fa-code text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Transparência da Cache vs Registradores</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Dizer que a memória cache pode ser diretamente endereçada por instruções Assembly.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> A <mark class="important">Cache é 100% transparente</mark> ao programador/ISA. Apenas os <mark>Registradores</mark> são diretamente nomeados/endereçados em Assembly.
+                    </p>
+                </div>
+
+                <!-- Trick 6 -->
+                <div class="bg-white border-2 border-red-100 p-4 rounded-xl shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Pegadinha #6</span>
+                        <i class="fa-solid fa-layer-group text-red-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Eliminação Total de Misses de Conflito</h3>
+                    <p class="text-xs text-red-700 bg-red-50/50 p-2 rounded border border-red-100">
+                        <strong>Erro de Prova:</strong> Declarar que o Mapeamento Direto elimina falhas de conflito.
+                    </p>
+                    <p class="text-xs text-slate-800">
+                        <strong>Regra do Gabarito:</strong> Apenas o <mark class="important">Mapeamento Totalmente Associativo</mark> elimina completamente os misses de conflito (restando apenas os de capacidade e mandatórios).
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Questions Call to Action -->
+        <section class="pt-6 border-t border-slate-200 text-center space-y-4">
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-6 md:p-8 max-w-2xl mx-auto space-y-4">
+                <div class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto text-xl shadow-md">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pronto para Testar Seus Conhecimentos?</h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    Após revisar este resumo, resolva a lista de questões focado nos modelos de cobrança da banca FAURGS.
+                </p>
+                <div>
+                    <a href="questoes8.html" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition-all transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-base">
+                        <span>Ir para Questões de Fixação</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4 space-y-2">
+            <p>&copy; 2026 Guia de Estudos IFSC / FAURGS &mdash; Hierarquia de Memória e Cache</p>
+            <p class="text-slate-400">Página otimizada para leitura leve, estudo rápido e rápida fixação sem fadiga visual.</p>
+        </div>
+    </footer>
+
+    <!-- Audio Speed Script -->
+    <script>
+        function setSpeed(speed) {
+            const audio = document.getElementById('audioLesson');
+            if (audio) {
+                audio.playbackRate = speed;
+            }
+        }
+    </script>
+</body>
+</html>

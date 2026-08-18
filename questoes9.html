@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz FAURGS - Permissões e Sistemas de Arquivos Linux</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-label:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+        }
+        .code-block {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background-color: #0f172a;
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased text-slate-800 leading-relaxed">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-500 text-white p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-terminal text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Simulado Linux FAURGS</h1>
+                    <p class="text-xs text-slate-500">Sistemas de Arquivos & Permissões POSIX (chmod/umask/FHS)</p>
+                </div>
+            </div>
+            
+            <div id="progress-container" class="w-full sm:w-auto flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 text-sm">
+                <span class="text-slate-600 font-medium text-xs sm:text-sm">Progresso:</span>
+                <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-brand-500 h-2.5 rounded-full transition-all duration-300 w-0"></div>
+                </div>
+                <span id="progress-text" class="text-xs sm:text-sm font-semibold text-slate-700">0/10</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
+
+        <!-- Banner de Orientação -->
+        <div id="intro-banner" class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-5 flex items-start gap-3.5 shadow-sm">
+            <i class="fa-solid fa-circle-info text-amber-600 text-xl mt-0.5 shrink-0"></i>
+            <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                <strong class="font-semibold text-amber-950 block mb-1">Instruções do Simulado:</strong>
+                Responda às 10 questões abaixo no estilo da banca <strong>FAURGS</strong>. Ao clicar em <strong>"Finalizar e Ver Gabarito"</strong>, você receberá sua nota detalhada e as resoluções comentadas para cada questão diretamente na página.
+            </div>
+        </div>
+
+        <!-- Banner de Alerta (substitui alert) -->
+        <div id="alert-banner" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3 text-sm">
+                <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg"></i>
+                <span id="alert-message">Por favor, responda a todas as questões antes de finalizar.</span>
+            </div>
+            <button onclick="hideAlert()" class="text-red-600 hover:text-red-800 text-sm font-bold px-2 py-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Container de Resultado (Oculto inicialmente) -->
+        <section id="results-summary" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-6">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-50 text-brand-600 text-2xl mb-2">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Resultado da Prova</h2>
+                <p class="text-sm text-slate-500 mt-1">Confira seu desempenho total e revise o gabarito detalhado abaixo</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <span class="block text-xs uppercase font-bold text-slate-400">Pontuação</span>
+                    <span id="score-text" class="text-2xl font-extrabold text-slate-800">0/10</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <span class="block text-xs uppercase font-bold text-slate-400">Aproveitamento</span>
+                    <span id="percentage-text" class="text-2xl font-extrabold text-brand-600">0%</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                    <span class="block text-xs uppercase font-bold text-slate-400">Status</span>
+                    <span id="status-badge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">-</span>
+                </div>
+            </div>
+
+            <!-- Filtro de Questões -->
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-slate-100">
+                <span class="text-xs font-medium text-slate-500 mr-2">Filtrar exibição:</span>
+                <button onclick="filterQuestions('all')" id="btn-filter-all" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white shadow-sm">
+                    Todas (10)
+                </button>
+                <button onclick="filterQuestions('correct')" id="btn-filter-correct" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Acertos
+                </button>
+                <button onclick="filterQuestions('incorrect')" id="btn-filter-incorrect" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Erros
+                </button>
+            </div>
+        </section>
+
+        <!-- Formulário do Quiz com as Questões -->
+        <form id="quiz-form" onsubmit="event.preventDefault(); submitQuiz();" class="space-y-6">
+            <div id="questions-container" class="space-y-6">
+                <!-- As questões serão injetadas via JavaScript aqui -->
+            </div>
+
+            <!-- Botões de Ação do Rodapé -->
+            <div id="actions-container" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-xs text-slate-500 text-center sm:text-left">
+                    Verifique se marcou todas as respostas antes de enviar.
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button type="button" onclick="resetQuiz()" class="w-1/2 sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors">
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> Reiniciar
+                    </button>
+                    <button type="submit" id="btn-submit" class="w-1/2 sm:w-auto px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all">
+                        Finalizar e Ver Gabarito <i class="fa-solid fa-check-circle ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4 space-y-1">
+            <p>Questões adaptadas de provas anteriores da banca FAURGS para Concursos Públicos de TI.</p>
+            <p>Sistemas de Arquivos e Permissões Linux - Formato Interativo.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dados completos e fiéis das 10 questões do documento original
+        const questionsData = [
+            {
+                id: 1,
+                source: "FAURGS – TJ-RS – Técnico em Eletrônica – Adaptada",
+                topic: "Notação Octal do Comando chmod",
+                text: "As permissões de acesso a determinado arquivo de um sistema de arquivos do Linux devem ser ajustadas de maneira que todos os níveis de acesso (dono/owner, grupo/group e outros/others) possam ler seu conteúdo. Entretanto, apenas o seu dono (owner) e o grupo ao qual o arquivo pertence (group) podem executá-lo. Além disso, apenas seu dono (owner) pode alterar o conteúdo desse arquivo.<br><br>Para realizar esse ajuste das permissões, usando o formato numérico do comando <code>chmod</code>, deve-se utilizar a seguinte codificação:",
+                options: [
+                    "(A) 4 5 7",
+                    "(B) 4 6 7",
+                    "(C) 7 5 1",
+                    "(D) 7 5 4",
+                    "(E) 7 6 4"
+                ],
+                correct: 3, // D (index 3)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (D)</p>
+                    <p class="mb-3">A resolução de questões sobre o formato numérico octal do comando <code>chmod</code> exige a decomposição do modelo POSIX de permissões em suas três classes de sujeitos: o usuário proprietário (<em>owner/user</em>), o grupo proprietário (<em>group</em>) e os demais usuários (<em>others</em>).</p>
+                    
+                    <div class="overflow-x-auto mb-3">
+                        <table class="w-full text-xs text-left border-collapse border border-slate-200">
+                            <thead class="bg-slate-100">
+                                <tr>
+                                    <th class="border border-slate-200 p-2 font-semibold">Permissão</th>
+                                    <th class="border border-slate-200 p-2 font-semibold text-center">Símbolo</th>
+                                    <th class="border border-slate-200 p-2 font-semibold text-center">Valor Octal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-200 p-2">Leitura (<em>Read</em>)</td><td class="border border-slate-200 p-2 text-center"><code>r</code></td><td class="border border-slate-200 p-2 text-center font-bold">4</td></tr>
+                                <tr><td class="border border-slate-200 p-2">Escrita (<em>Write</em>)</td><td class="border border-slate-200 p-2 text-center"><code>w</code></td><td class="border border-slate-200 p-2 text-center font-bold">2</td></tr>
+                                <tr><td class="border border-slate-200 p-2">Execução (<em>Execute</em>)</td><td class="border border-slate-200 p-2 text-center"><code>x</code></td><td class="border border-slate-200 p-2 text-center font-bold">1</td></tr>
+                                <tr><td class="border border-slate-200 p-2">Sem permissão</td><td class="border border-slate-200 p-2 text-center"><code>-</code></td><td class="border border-slate-200 p-2 text-center font-bold">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="mb-2">Analisando a especificação do enunciado:</p>
+                    <ul class="list-disc pl-5 space-y-1 mb-3 text-xs sm:text-sm">
+                        <li><strong>Proprietário (owner):</strong> Deve ler, alterar (escrever) e executar. O somatório é 4 + 2 + 1 = <strong>7</strong> (<code>rwx</code>).</li>
+                        <li><strong>Grupo (group):</strong> Deve ler e executar, porém sem alteração (escrita). O somatório é 4 + 0 + 1 = <strong>5</strong> (<code>r-x</code>).</li>
+                        <li><strong>Outros (others):</strong> Devem apenas ler seu conteúdo. O somatório é 4 + 0 + 0 = <strong>4</strong> (<code>r--</code>).</li>
+                    </ul>
+                    <p>Unindo as três classes na ordem estrita de aplicação (<code>u g o</code>), obtém-se o valor <strong>7 5 4</strong>, o que valida a alternativa D.</p>
+                `
+            },
+            {
+                id: 2,
+                source: "FAURGS – UFCSPA – Analista de TI – Adaptada",
+                topic: "Hierarquia do Sistema de Arquivos (FHS)",
+                text: "Considere as afirmações abaixo sobre a estrutura do sistema de arquivos e a hierarquia de diretórios padrão (<em>Filesystem Hierarchy Standard</em> – FHS) em ambientes GNU/Linux.<br><br>I - O diretório <code>/etc</code> armazena arquivos de configuração do sistema e de serviços instalados, contendo prioritariamente arquivos de texto estáticos e sem arquivos binários executáveis do usuário.<br>II - O diretório <code>/var</code> é destinado a dados de tamanho variável gerados durante o funcionamento do sistema, tais como arquivos de <em>logs</em>, filas de impressão e caixas de correio eletrônico.<br>III - O diretório <code>/dev</code> contém os arquivos executáveis essenciais do sistema operacional utilizáveis pelo administrador para a manutenção e recuperação do sistema.<br><br>Quais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas III.",
+                    "(C) Apenas I e II.",
+                    "(D) Apenas II e III.",
+                    "(E) I, II e III."
+                ],
+                correct: 2, // C (index 2)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (C)</p>
+                    <p class="mb-2">A estrutura do sistema de arquivos Linux é padronizada pela norma <em>Filesystem Hierarchy Standard</em> (FHS):</p>
+                    <ul class="list-disc pl-5 space-y-1.5 mb-3 text-xs sm:text-sm">
+                        <li><strong>Assertiva I (Correta):</strong> O diretório <code>/etc</code> armazena exclusivamente arquivos de configuração do sistema e de serviços. Por definição do FHS, é um diretório estático e não deve conter binários executáveis.</li>
+                        <li><strong>Assertiva II (Correta):</strong> O diretório <code>/var</code> (<em>variable</em>) é projetado para abrigar arquivos de dados variáveis cuja escrita ocorre dinamicamente durante a execução do sistema, abrangendo arquivos de <em>log</em> em <code>/var/log</code>, impressões pendentes em <code>/var/spool</code> e e-mails em <code>/var/mail</code>.</li>
+                        <li><strong>Assertiva III (Incorreta):</strong> O diretório <code>/dev</code> (<em>devices</em>) abriga nós de dispositivos e arquivos especiais de abstração de hardware (como <code>/dev/sda</code> para discos ou <code>/dev/null</code>), e não executáveis do administrador. Os utilitários essenciais do sistema e comandos de administração ficam localizados em diretórios como <code>/sbin</code>, <code>/bin</code>, <code>/usr/sbin</code> e <code>/usr/bin</code>.</li>
+                    </ul>
+                    <p>Portanto, apenas as assertivas I e II estão corretas.</p>
+                `
+            },
+            {
+                id: 3,
+                source: "FAURGS – UFRGS – TI – Adaptada",
+                topic: "Semântica da Permissão de Execução (x) em Diretórios",
+                text: "Em sistemas operacionais GNU/Linux, as permissões de leitura (<code>r</code>), escrita (<code>w</code>) e execução (<code>x</code>) possuem comportamentos distintos quando atribuídas a arquivos regulares ou a diretórios. Assinale a alternativa que descreve corretamente o impacto da ausência da permissão de execução (<code>x</code>) em um diretório para um usuário comum.",
+                options: [
+                    "(A) A permissão de execução (x) em um diretório autoriza a listagem dos nomes dos arquivos nele contidos, mesmo que a permissão de leitura (r) esteja revogada.",
+                    "(B) A ausência da permissão de execução (x) impede que o usuário navegue até o diretório via comando cd e acesse seus arquivos internos, mesmo que conheça o caminho absoluto do arquivo e possua permissão de leitura no arquivo.",
+                    "(C) A permissão de execução (x) em um diretório autoriza o usuário a renomear ou excluir arquivos contidos nele, independentemente de possuir a permissão de escrita (w).",
+                    "(D) A presença da permissão de leitura (r), desacompanhada da permissão de execução (x), possibilita ao usuário realizar a leitura do conteúdo interno dos arquivos contidos no diretório.",
+                    "(E) A permissão de execução (x) em diretórios é redundante em relação à permissão de leitura (r), mantida apenas por razões de compatibilidade histórica com o UNIX System V."
+                ],
+                correct: 1, // B (index 1)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (B)</p>
+                    <p class="mb-2">Em ambientes GNU/Linux, a semântica das permissões <code>rwx</code> altera-se substancialmente dependendo do objeto ao qual é aplicada (arquivo regular versus diretório):</p>
+                    <ul class="list-disc pl-5 space-y-1.5 mb-3 text-xs sm:text-sm">
+                        <li>Para um <strong>arquivo regular</strong>, a permissão de leitura (<code>r</code>) permite visualizar o conteúdo, a escrita (<code>w</code>) permite alterar os dados internos e a execução (<code>x</code>) permite carregar o arquivo na memória como um programa ou script.</li>
+                        <li>Para um <strong>diretório</strong>, a permissão de leitura (<code>r</code>) permite listar os nomes dos elementos contidos nele (ex: ao rodar <code>ls</code>), enquanto a permissão de escrita (<code>w</code>) autoriza a adição, remoção ou alteração de nomes de arquivos dentro dele.</li>
+                        <li>A permissão de <strong>execução (<code>x</code>) em um diretório</strong> atua como a permissão de travessia (<em>traverse bit</em>). Sem a permissão <code>x</code>, o <em>kernel</em> impede que o processo entre no diretório (via <code>cd</code>) ou acesse a estrutura interna do <em>i-node</em> dos arquivos alojados em seu interior. Assim, mesmo que o usuário saiba o caminho absoluto e possua permissão <code>r</code> no arquivo final, a resolução do caminho (<em>path lookup</em>) falhará.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 4,
+                source: "FAURGS – TJ-RS – Adaptada",
+                topic: "Notação Simbólica do Comando chmod",
+                text: "Um administrador de sistemas precisa alterar as permissões de um script armazenado em <code>/scripts/backup.sh</code>. Ao executar o comando de listagem detalhada <code>ls -l backup.sh</code>, o sistema retornou a seguinte linha:<br><br><code class="block p-2 rounded text-xs code-block">-rw-r--r-- 1 admin suporte 4096 Jan 12 09:00 backup.sh</code><br>Para atender às políticas internas de segurança da informação da instituição, o administrador deve realizar as seguintes alterações:<br>1. Conceder permissão de execução ao dono (<code>u</code>);<br>2. Conceder permissão de escrita ao grupo (<code>g</code>);<br>3. Revogar a permissão de leitura dos demais usuários (<code>o</code>).<br><br>Qual comando <code>chmod</code> em formato simbólico realiza todas as alterações descritas de forma concomitante em um único comando?",
+                options: [
+                    "(A) chmod u+x,g+w,o-r backup.sh",
+                    "(B) chmod u=rwx,g=rw,o=r backup.sh",
+                    "(C) chmod +x,g+w,o-r backup.sh",
+                    "(D) chmod u+x g+w o-r backup.sh",
+                    "(E) chmod a+rwx,o-r backup.sh"
+                ],
+                correct: 0, // A (index 0)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (A)</p>
+                    <p class="mb-2">O comando <code>chmod</code> aceita a notação simbólica para alterar permissões utilizando a seguinte estrutura:</p>
+                    <p class="text-center bg-slate-100 p-2 rounded text-xs sm:text-sm font-semibold mb-3">Classe de Usuário + Operador + Tipo de Permissão</p>
+                    <p class="mb-2">As classes são <code>u</code> (<em>user/dono</em>), <code>g</code> (<em>group</em>), <code>o</code> (<em>others</em>) e <code>a</code> (<em>all/todos</em>). Os operadores são <code>+</code> (adicionar), <code>-</code> (remover) e <code>=</code> (definir de forma absoluta).</p>
+                    <p class="mb-2">As operações solicitadas exigem:</p>
+                    <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm mb-3">
+                        <li>Conceder execução ao dono: <code>u+x</code></li>
+                        <li>Conceder escrita ao grupo: <code>g+w</code></li>
+                        <li>Remover leitura de outros: <code>o-r</code></li>
+                    </ol>
+                    <p>Na sintaxe do comando <code>chmod</code>, combina-se múltiplos parâmetros separando-os por vírgulas sem o uso de espaços intercalados: <code>chmod u+x,g+w,o-r backup.sh</code>.</p>
+                `
+            },
+            {
+                id: 5,
+                source: "FAURGS – UFRGS – Assistente de TI – Adaptada",
+                topic: "Permissões Especiais (SetGID em Diretórios)",
+                text: "No sistema operacional GNU/Linux, além das permissões padrão, existem bits de permissão especial que alteram a forma de execução ou o comportamento de acesso a diretórios e arquivos. Analise a seguinte saída do comando <code>ls -ld</code> referente ao diretório <code>/projetos</code>:<br><br><code class="block p-2 rounded text-xs code-block">drwxrwsr-x 2 root engenharia 4096 Jan 15 11:20 /projetos</code><br>Em relação ao caractere <code>s</code> na posição correspondente à permissão de execução do grupo, assinale a alternativa correta.",
+                options: [
+                    "(A) Trata-se do Sticky Bit, que impede que usuários pertencentes ao grupo engenharia apaguem arquivos pertencentes a outros usuários.",
+                    "(B) Trata-se do bit SetUID (SUID), que faz com que qualquer arquivo criado dentro do diretório pertença automaticamente ao usuário root.",
+                    "(C) Trata-se do bit SetGID (SGID), que garante que novos arquivos e subdiretórios criados dentro de /projetos herdem o grupo proprietário engenharia, independentemente do grupo primário do usuário criador.",
+                    "(D) O caractere s indica que o diretório está corrompido e necessita da execução imediata do utilitário fsck.",
+                    "(E) Trata-se de uma marcação de compartilhamento de rede ativa via protocolo NFS ou SAMBA."
+                ],
+                correct: 2, // C (index 2)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (C)</p>
+                    <p class="mb-2">Além das permissões tradicionais, o Linux disponibiliza bits especiais de execução: <em>SetUID</em> (SUID), <em>SetGID</em> (SGID) e <em>Sticky Bit</em>.</p>
+                    <p class="mb-2">A representação <code>drwxrwsr-x</code> revela o caractere <code>s</code> na posição correspondente à execução do grupo. O valor octal relativo a essa permissão especial é <strong>2</strong>, ativando o bit <strong>SGID</strong>.</p>
+                    <p>Quando o bit SGID é aplicado a um diretório, altera-se o padrão de herança de grupo do sistema de arquivos: qualquer novo arquivo ou subdiretório criado por qualquer usuário dentro de <code>/projetos</code> herdará automaticamente o grupo proprietário do diretório pai (<code>engenharia</code>), independentemente do grupo primário do usuário que efetuou a criação. Esse mecanismo é fundamental para gerenciar repositórios de projetos compartilhados.</p>
+                `
+            },
+            {
+                id: 6,
+                source: "FAURGS – TJ-RS – Adaptada",
+                topic: "Cálculo de Permissões Resultantes via umask",
+                text: "A máscara de criação de arquivos (<code>umask</code>) no Linux é utilizada para filtrar permissões padrão no momento em que novos arquivos ou diretórios são criados no sistema de arquivos. Sabendo que as permissões máximas base sem restrição aplicadas pelo sistema são <code>777</code> (em octal) para diretórios e <code>666</code> (em octal) para arquivos regulares, assinale a alternativa que apresenta as permissões octais resultantes para um novo diretório e para um novo arquivo regular criados por um usuário cuja <code>umask</code> esteja configurada como <code>027</code>.",
+                options: [
+                    "(A) Diretório: 750 | Arquivo regular: 640",
+                    "(B) Diretório: 777 | Arquivo regular: 666",
+                    "(C) Diretório: 755 | Arquivo regular: 644",
+                    "(D) Diretório: 700 | Arquivo regular: 600",
+                    "(E) Diretório: 720 | Arquivo regular: 620"
+                ],
+                correct: 0, // A (index 0)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (A)</p>
+                    <p class="mb-2">A máscara de usuário (<code>umask</code>) define quais permissões devem ser desativadas automaticamente no momento em que um arquivo ou diretório é criado.</p>
+                    <p class="mb-2 font-semibold text-slate-900">1. Cálculo para Diretórios:</p>
+                    <ul class="list-disc pl-5 mb-3 text-xs sm:text-sm space-y-0.5">
+                        <li>Permissão base máxima para diretórios: <code>777</code> (<code>rwxrwxrwx</code>)</li>
+                        <li>Valor da umask: <code>027</code></li>
+                        <li>Aplicação da máscara: 777 - 027 = <strong>750</strong> (<code>rwxr-x---</code>)</li>
+                    </ul>
+                    <p class="mb-2 font-semibold text-slate-900">2. Cálculo para Arquivos Regulares:</p>
+                    <ul class="list-disc pl-5 mb-3 text-xs sm:text-sm space-y-0.5">
+                        <li>Permissão base máxima para arquivos regulares: <code>666</code> (<code>rw-rw-rw-</code>) — por questão de segurança, o Linux não concede a permissão de execução (<code>x</code>) automaticamente.</li>
+                        <li>Aplicação da máscara bit a bit sobre <code>666</code>:
+                            <ul class="list-circle pl-5 mt-1 space-y-0.5">
+                                <li>User: 6 - 0 = 6 (<code>rw-</code>)</li>
+                                <li>Group: 6 - 2 = 4 (<code>r--</code>)</li>
+                                <li>Others: 6 - 6 = 0 (<code>---</code>)</li>
+                            </ul>
+                        </li>
+                        <li>Permissão resultante para arquivos: <strong>640</strong> (<code>rw-r-----</code>)</li>
+                    </ul>
+                    <p>Dessa forma, o diretório resultante assume permissão <strong>750</strong> e o arquivo regular assume permissão <strong>640</strong>.</p>
+                `
+            },
+            {
+                id: 7,
+                source: "FAURGS – Saúde RS – Adaptada",
+                topic: "Diretórios do FHS (/boot, /proc, /usr, /opt)",
+                text: "A hierarquia de diretórios em sistemas Linux segue especificações estruturais padronizadas pela <em>Filesystem Hierarchy Standard</em> (FHS). Assinale a alternativa que relaciona corretamente um diretório do FHS à sua respectiva função.",
+                options: [
+                    "(A) /proc – Diretório físico em disco reservado para a instalação de programas e softwares comerciais do usuário.",
+                    "(B) /boot – Contém os arquivos essenciais para a inicialização do sistema, incluindo o kernel Linux e os arquivos do gerenciador de partida (bootloader).",
+                    "(C) /usr – Reservado exclusivamente aos diretórios pessoais (home directories) dos usuários comuns cadastrados no sistema.",
+                    "(D) /opt – Armazena arquivos temporários do sistema que são limpos automaticamente a cada reinicialização do sistema operacional.",
+                    "(E) /tmp – Armazena os arquivos de dispositivos de hardware e partições de disco montadas no sistema."
+                ],
+                correct: 1, // B (index 1)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (B)</p>
+                    <p class="mb-2">Análise das funções definidas pela <em>Filesystem Hierarchy Standard</em> (FHS):</p>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                        <li><strong>/boot (Correto):</strong> Guarda o <em>kernel</em> Linux (<code>vmlinuz</code>), a imagem <code>initramfs</code> e a configuração do <em>bootloader</em> GRUB, essenciais para a inicialização do sistema.</li>
+                        <li><strong>/proc (Incorreto):</strong> Não fica gravado fisicamente em disco; é um sistema de arquivos pseudo-virtual (<code>procfs</code>) mantido em memória pelo <em>kernel</em> com dados de execução.</li>
+                        <li><strong>/usr (Incorreto):</strong> Contém programas de usuários, bibliotecas e documentação compartilhada (<code>/usr/bin</code>, <code>/usr/lib</code>), ao passo que as pastas pessoais dos usuários ficam no diretório <code>/home</code>.</li>
+                        <li><strong>/opt (Incorreto):</strong> Destina-se a pacotes de <em>softwares</em> proprietários ou instalados adicionalmente de forma monolítica. Arquivos temporários residem em <code>/tmp</code> ou <code>/var/tmp</code>.</li>
+                        <li><strong>/tmp (Incorreto):</strong> Destina-se ao armazenamento de arquivos temporários, e não a dispositivos de hardware, que são gerenciados dentro de <code>/dev</code>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 8,
+                source: "FAURGS – TJ-RS – Administrador de Banco de Dados – Adaptada",
+                topic: "Relação entre Permissões do Diretório Pai e Exclusão",
+                text: "Em um servidor GNU/Linux, o arquivo <code>/dados/relatorio.csv</code> pertence ao usuário <code>bruno</code> e possui as permissões octais <code>0400</code> (<code>-r--------</code>). O diretório <code>/dados</code> pertence à usuária <code>alice</code>, e suas permissões são <code>0777</code> (<code>drwxrwxrwx</code>). Sem a presença de <em>Sticky Bit</em> ou Listas de Controle de Acesso (ACLs) adicionais, o usuário <code>carlos</code> (que não é proprietário do arquivo nem do diretório e não pertence aos grupos correspondentes) executa o seguinte comando em seu terminal:<br><br><code class="block p-2 rounded text-xs code-block">rm /dados/relatorio.csv</code><br>Considerando a arquitetura padrão de permissões do sistema de arquivos POSIX/Linux, assinale a alternativa que descreve o resultado dessa execução.",
+                options: [
+                    "(A) O arquivo não será excluído e o sistema exibirá erro de permissão negada, pois carlos não possui permissão de escrita no arquivo relatorio.csv.",
+                    "(B) O arquivo será excluído com sucesso (podendo haver solicitação de confirmação no terminal), pois a permissão para apagar ou criar arquivos em um diretório depende exclusivamente da permissão de escrita (w) e execução (x) no diretório pai.",
+                    "(C) O sistema retornará erro, pois apenas o usuário root tem capacidade de remover arquivos protegidos com permissão exclusiva de leitura.",
+                    "(D) O arquivo será renomeado e movido automaticamente para o diretório de quarentena temporária /tmp.",
+                    "(E) A exclusão só será efetivada após o encerramento da sessão ativa do usuário bruno."
+                ],
+                correct: 1, // B (index 1)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (B)</p>
+                    <p class="mb-2">A permissão para remover, renomear ou criar um arquivo <strong>não pertence ao arquivo em si, mas ao diretório pai que o abriga</strong>. O diretório é uma tabela de mapeamento entre nomes de arquivos e seus *i-nodes*.</p>
+                    <p class="mb-2">Para excluir o arquivo <code>/dados/relatorio.csv</code>, o processo acionado pelo comando <code>rm</code> precisa modificar o conteúdo da tabela do diretório <code>/dados</code>. Como o diretório <code>/dados</code> possui permissão <code>0777</code> (<code>drwxrwxrwx</code>), o usuário <code>carlos</code> possui total permissão de escrita (<code>w</code>) e travessia (<code>x</code>) nele.</p>
+                    <p>Consequentemente, <code>carlos</code> conseguirá apagar a entrada do arquivo do diretório, efetivando a exclusão do arquivo, mesmo que o arquivo esteja protegido com permissão <code>0400</code>. O utilitário <code>rm</code> apenas emitirá um aviso em modo interativo pedindo confirmação por conta da proteção de escrita do arquivo, mas a operação é executada com sucesso pelo <em>kernel</em>.</p>
+                `
+            },
+            {
+                id: 9,
+                source: "FAURGS – UFCSPA – Analista de TI – Adaptada",
+                topic: "Modificadores e Notação Numérica de Permissões",
+                text: "Considere as afirmações abaixo referentes aos comandos de permissões de arquivos e diretórios no Linux.<br><br>I - O comando <code>chmod -R 755 /var/www</code> aplica de forma recursiva as permissões no diretório <code>/var/www</code> e em todo o seu conteúdo, definindo leitura, escrita e execução para o dono, e apenas leitura e execução para grupo e outros.<br>II - Na notação octal do comando <code>chmod</code>, o valor numérico <code>4</code> representa a permissão de escrita (<code>w</code>), o valor <code>2</code> representa a permissão de leitura (<code>r</code>) e o valor <code>1</code> representa a permissão de execução (<code>x</code>).<br>III - A execução do comando <code>chmod g+s /compartilhado</code> ativa o bit <em>SetGID</em> no diretório <code>/compartilhado</code>.<br><br>Quais estão corretas?",
+                options: [
+                    "(A) Apenas I.",
+                    "(B) Apenas II.",
+                    "(C) Apenas I e III.",
+                    "(D) Apenas II e III.",
+                    "(E) I, II e III."
+                ],
+                correct: 2, // C (index 2)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (C)</p>
+                    <p class="mb-2">Exame detalhado de cada afirmativa:</p>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                        <li><strong>Afirmativa I (Correta):</strong> A opção <code>-R</code> aplica a alteração de forma recursiva a todos os subdiretórios e arquivos sob a árvore <code>/var/www</code>. O valor octal <code>755</code> representa: Dono = 7 (<code>rwx</code>), Grupo = 5 (<code>r-x</code>) e Outros = 5 (<code>r-x</code>).</li>
+                        <li><strong>Afirmativa II (Incorreta):</strong> A afirmação inverteu os pesos numéricos octais das permissões. No Linux, a convenção atribui o peso <strong>4</strong> à leitura (<code>r</code>), o peso <strong>2</strong> à escrita (<code>w</code>) e o peso <strong>1</strong> à execução (<code>x</code>).</li>
+                        <li><strong>Afirmativa III (Correta):</strong> A instrução <code>chmod g+s</code> atribui o bit de execução especial referente ao grupo (<em>SetGID</em>) no diretório <code>/compartilhado</code>.</li>
+                    </ul>
+                    <p class="mt-2">Portanto, apenas as afirmativas I e III estão corretas.</p>
+                `
+            },
+            {
+                id: 10,
+                source: "FAURGS – TJ-RS – Técnico em Eletrônica – Adaptada",
+                topic: "Mapeamento de Requisitos para Notação Octal",
+                text: "Um analista de infraestrutura precisa configurar as permissões em um arquivo contendo dados de auditoria localizado em um servidor Linux. A política de segurança da informação estabelece as seguintes regras:<br>• O proprietário (<em>owner</em>) deve ter acesso total: leitura, escrita e execução;<br>• Os membros do grupo proprietário (<em>group</em>) devem ser capazes de ler e modificar o arquivo (escrita), mas não executá-lo;<br>• Qualquer outro usuário do sistema (<em>others</em>) não deve ter nenhum tipo de acesso ao arquivo.<br><br>Assinale a opção que apresenta o comando <code>chmod</code> com a codificação octal correta para aplicar rigorosamente essas regras.",
+                options: [
+                    "(A) chmod 760 arquivo.dat",
+                    "(B) chmod 750 arquivo.dat",
+                    "(C) chmod 640 arquivo.dat",
+                    "(D) chmod 764 arquivo.dat",
+                    "(E) chmod 770 arquivo.dat"
+                ],
+                correct: 0, // A (index 0)
+                explanation: `
+                    <p class="font-bold text-slate-900 mb-2">Gabarito: (A)</p>
+                    <p class="mb-2">A tradução dos requisitos de segurança para o comando <code>chmod</code> octal ocorre através da soma das permissões exigidas para cada uma das três classes de acesso:</p>
+                    <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm mb-3">
+                        <li><strong>Proprietário (owner):</strong> Acesso total — leitura, escrita e execução.<br>
+                            <span class="font-mono bg-slate-100 px-1 rounded">4(r) + 2(w) + 1(x) = 7</span>
+                        </li>
+                        <li><strong>Grupo (group):</strong> Leitura e escrita, sem execução.<br>
+                            <span class="font-mono bg-slate-100 px-1 rounded">4(r) + 2(w) + 0(x) = 6</span>
+                        </li>
+                        <li><strong>Outros (others):</strong> Nenhum tipo de acesso.<br>
+                            <span class="font-mono bg-slate-100 px-1 rounded">0(r) + 0(w) + 0(x) = 0</span>
+                        </li>
+                    </ol>
+                    <p>Agrupando os três dígitos calculados na ordem padrão (<code>u g o</code>), obtém-se o valor octal <strong>760</strong>. Assim, o comando correto é <code>chmod 760 arquivo.dat</code>.</p>
+                `
+            }
+        ];
+
+        // Estado do quiz
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let isSubmitted = false;
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questionsData.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.id = `question-card-${qIndex}`;
+                card.className = "bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm transition-all duration-200";
+
+                // Header da questão
+                let cardHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Questão ${q.id}</span>
+                            <span class="text-xs text-slate-500 font-medium">${q.topic}</span>
+                        </div>
+                        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200 font-mono">${q.source}</span>
+                    </div>
+
+                    <div class="text-slate-800 text-sm sm:text-base leading-relaxed mb-5">
+                        ${q.text}
+                    </div>
+
+                    <div class="space-y-2.5 mb-2">
+                `;
+
+                // Renderizar opções
+                q.options.forEach((opt, optIndex) => {
+                    const isChecked = userAnswers[qIndex] === optIndex;
+                    let optionClass = "option-label flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer text-sm text-slate-700";
+                    let badge = "";
+
+                    if (isSubmitted) {
+                        if (optIndex === q.correct) {
+                            optionClass = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-emerald-950 font-medium";
+                            badge = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded"><i class="fa-solid fa-check"></i> Correta</span>`;
+                        } else if (isChecked && optIndex !== q.correct) {
+                            optionClass = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-red-400 bg-red-50/60 text-red-950";
+                            badge = `<span class="ml-auto text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded"><i class="fa-solid fa-xmark"></i> Sua Resposta</span>`;
+                        } else {
+                            optionClass = "flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-400 opacity-70 cursor-not-allowed";
+                        }
+                    } else if (isChecked) {
+                        optionClass = "option-label flex items-start gap-3 p-3.5 rounded-xl border-2 border-brand-500 bg-brand-50/50 text-brand-950 font-medium shadow-sm";
+                    }
+
+                    cardHTML += `
+                        <label class="${optionClass}">
+                            <input type="radio" name="q_${qIndex}" value="${optIndex}" ${isChecked ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onchange="selectAnswer(${qIndex}, ${optIndex})" class="mt-1 text-brand-600 focus:ring-brand-500 accent-brand-600">
+                            <span class="flex-grow">${opt}</span>
+                            ${badge}
+                        </label>
+                    `;
+                });
+
+                cardHTML += `</div>`;
+
+                // Se submetido, exibe a Resolução Comentada
+                if (isSubmitted) {
+                    const isCorrect = userAnswers[qIndex] === q.correct;
+                    cardHTML += `
+                        <div class="mt-6 pt-5 border-t border-slate-200">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-5 text-slate-700 text-xs sm:text-sm">
+                                <div class="flex items-center gap-2 font-semibold text-slate-900 mb-3 text-sm">
+                                    <i class="fa-solid fa-lightbulb text-amber-500 text-base"></i>
+                                    <span>Resolução Detalhada</span>
+                                </div>
+                                <div class="space-y-2 leading-relaxed">
+                                    ${q.explanation}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = cardHTML;
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(qIndex, optIndex) {
+            if (isSubmitted) return;
+            userAnswers[qIndex] = optIndex;
+            renderQuestions();
+            hideAlert();
+        }
+
+        function updateProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const percentage = (answeredCount / questionsData.length) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `${answeredCount}/${questionsData.length}`;
+        }
+
+        function showAlert(msg) {
+            const banner = document.getElementById('alert-banner');
+            document.getElementById('alert-message').innerText = msg;
+            banner.classList.remove('hidden');
+            banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-banner').classList.add('hidden');
+        }
+
+        function submitQuiz() {
+            const unanswered = userAnswers.findIndex(a => a === null);
+            if (unanswered !== -1 && !isSubmitted) {
+                showAlert(`Você ainda possui questões não respondidas. Responda à Questão ${unanswered + 1} para continuar.`);
+                const unCard = document.getElementById(`question-card-${unanswered}`);
+                if (unCard) unCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            isSubmitted = true;
+            hideAlert();
+            renderQuestions();
+
+            // Calcular Nota
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === questionsData[idx].correct) {
+                    score++;
+                }
+            });
+
+            const percent = Math.round((score / questionsData.length) * 100);
+
+            document.getElementById('score-text').innerText = `${score}/10`;
+            document.getElementById('percentage-text').innerText = `${percent}%`;
+
+            const badge = document.getElementById('status-badge');
+            if (percent >= 80) {
+                badge.className = "inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                badge.innerText = "Excelente! Aprovado";
+            } else if (percent >= 60) {
+                badge.className = "inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                badge.innerText = "Bom Desempenho";
+            } else {
+                badge.className = "inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800";
+                badge.innerText = "Revisão Necessária";
+            }
+
+            // Exibir resumo e ocultar instrução inicial
+            document.getElementById('results-summary').classList.remove('hidden');
+            document.getElementById('intro-banner').classList.add('hidden');
+            
+            // Alterar botão de envio
+            document.getElementById('btn-submit').classList.add('hidden');
+
+            // Scroll suave para o topo dos resultados
+            document.getElementById('results-summary').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterQuestions(type) {
+            // Estilizar botões ativos
+            const btnAll = document.getElementById('btn-filter-all');
+            const btnCorrect = document.getElementById('btn-filter-correct');
+            const btnIncorrect = document.getElementById('btn-filter-incorrect');
+
+            btnAll.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200";
+            btnCorrect.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200";
+            btnIncorrect.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200";
+
+            if (type === 'all') btnAll.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white shadow-sm";
+            if (type === 'correct') btnCorrect.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm";
+            if (type === 'incorrect') btnIncorrect.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white shadow-sm";
+
+            questionsData.forEach((q, idx) => {
+                const card = document.getElementById(`question-card-${idx}`);
+                const isCorrect = userAnswers[idx] === q.correct;
+
+                if (type === 'all') {
+                    card.classList.remove('hidden');
+                } else if (type === 'correct') {
+                    if (isCorrect) card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                } else if (type === 'incorrect') {
+                    if (!isCorrect) card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                }
+            });
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questionsData.length).fill(null);
+            isSubmitted = false;
+            
+            document.getElementById('results-summary').classList.add('hidden');
+            document.getElementById('intro-banner').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+            hideAlert();
+
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Inicializar aplicação
+        window.onload = function() {
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>

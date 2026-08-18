@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Completo POO - IFSC / FAURGS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a; /* Slate 900 - Alta legibilidade */
+        }
+        /* Grifos estilizados com fundo leve e borda sutil para destaque rápido */
+        mark {
+            background-color: #fef08a; /* Yellow 200 */
+            color: #0f172a;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+            border-bottom: 2px solid #eab308;
+        }
+        mark.alert {
+            background-color: #fef2f2; /* Red 50 */
+            color: #991b1b;
+            border-bottom: 2px solid #f87171;
+            font-weight: 700;
+        }
+        mark.success {
+            background-color: #f0fdf4; /* Green 50 */
+            color: #166534;
+            border-bottom: 2px solid #4ade80;
+            font-weight: 700;
+        }
+        mark.info {
+            background-color: #eff6ff; /* Blue 50 */
+            color: #1e40af;
+            border-bottom: 2px solid #60a5fa;
+            font-weight: 600;
+        }
+        /* Forçar tabelas a caberem sem scroll horizontal */
+        table {
+            width: 100% !important;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        td, th {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen text-slate-900 antialiased py-6 px-4 sm:px-8 max-w-5xl mx-auto">
+
+    <!-- CABEÇALHO DA PÁGINA -->
+    <header class="border-b-2 border-slate-200 pb-6 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-slate-300">
+                Concurso IFSC / Banca FAURGS
+            </span>
+            <span class="text-xs font-semibold text-slate-600">
+                Cargo: Professor EBTT - Informática
+            </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-2">
+            Resumo Integrado de Véspera: Orientação a Objetos
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Guia técnico e teórico completo: Pilares da POO, Visibilidade, Regras Rigorosas de Sobrescrita e Sobrecarga, Estruturas Abstratas, Composição vs. Herança e Antipegadinha da FAURGS.
+        </p>
+    </header>
+
+    <!-- REPRODUTOR DE ÁUDIO MP3 -->
+    <section class="bg-slate-50 border border-slate-300 rounded-xl p-4 sm:p-5 mb-10 shadow-sm">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-slate-200 rounded-lg text-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="font-bold text-slate-900 text-base">Audioaula / Resumo Narração em MP3</h2>
+                <p class="text-xs text-slate-600">Ouça o áudio da aula enquanto lê o material de estudo.</p>
+            </div>
+        </div>
+
+        <!-- Elemento Player de Áudio -->
+        <audio id="mainAudioPlayer" controls class="w-full mb-3 rounded-lg border border-slate-300 bg-white">
+            <source id="audioSource" src="audio10.mp3" type="audio/mpeg">
+            Seu navegador não suporta o elemento de áudio.
+        </audio>
+
+        <!-- Campo para alterar o nome do arquivo MP3 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-200 text-xs">
+            <label for="audioFileNameInput" class="font-semibold text-slate-700 whitespace-nowrap">
+                Nome do arquivo de áudio:
+            </label>
+            <input type="text" id="audioFileNameInput" value="audio10.mp3" 
+                class="flex-1 bg-white border border-slate-300 rounded px-3 py-1 text-slate-800 font-mono text-xs focus:ring-2 focus:ring-slate-400 focus:outline-none"
+                placeholder="exemplo: meu_audio.mp3">
+            <button onclick="updateAudioSource(event)" 
+                class="bg-slate-800 hover:bg-slate-900 text-white font-medium px-3 py-1 rounded transition duration-150 shadow-sm">
+                Carregar Áudio
+            </button>
+        </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL DO RESUMO -->
+    <main class="space-y-10">
+
+        <!-- 1. DEFINIÇÃO PROFUNDA DOS 4 PILARES DA POO -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 01</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Fundamentos dos 4 Pilares da POO</h2>
+            </div>
+
+            <div class="space-y-6 text-sm sm:text-base leading-relaxed">
+                <!-- Abstração -->
+                <div class="p-4 rounded-lg bg-slate-50 border-l-4 border-slate-800">
+                    <h3 class="text-slate-900 font-bold text-lg mb-2 flex items-center gap-2">
+                        <span>1. Abstração</span>
+                    </h3>
+                    <p class="mb-2">
+                        Isolamento das características essenciais do domínio do problema, ignorando detalhes irrelevantes de implementação.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700">
+                        <li><mark>Classe:</mark> Descrição sintática e modelo generalizado (moldura/blueprint). Define quais atributos de estado e métodos de comportamento os objetos terão. Não ocupa espaço na memória Heap do sistema.</li>
+                        <li><mark>Objeto:</mark> Instância concreta e individual criada a partir de uma classe. Ocupa espaço físico real na memória Heap e possui identidade própria, estado interno e comportamento.</li>
+                        <li><mark>Atributos:</mark> Representam o estado do objeto. <mark>Métodos:</mark> Representam os comportamentos ou operações disponíveis.</li>
+                    </ul>
+                </div>
+
+                <!-- Encapsulamento -->
+                <div class="p-4 rounded-lg bg-slate-50 border-l-4 border-slate-800">
+                    <h3 class="text-slate-900 font-bold text-lg mb-2 flex items-center gap-2">
+                        <span>2. Encapsulamento e Ocultamento de Informação</span>
+                    </h3>
+                    <p class="mb-2">
+                        Mecanismo de proteção do estado interno de um objeto. O acesso direto aos atributos é restringido (<mark class="alert">Information Hiding</mark>), disponibilizando apenas uma interface pública de métodos operacionais.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700">
+                        <li><mark class="success">Objetivos do Encapsulamento:</mark> Garantir a integridade das invariantes da classe, evitar corrupção de dados e <mark>reduzir drasticamente o acoplamento</mark> entre módulos.</li>
+                        <li><mark class="info">Coesão vs. Acoplamento:</mark> O objetivo ideal em POO é obter <strong class="text-slate-900">Alta Coesão</strong> (a classe faz uma única coisa bem definida) e <strong class="text-slate-900">Baixo Acoplamento</strong> (pouca dependência direta entre classes).</li>
+                    </ul>
+                </div>
+
+                <!-- Herança e Composição -->
+                <div class="p-4 rounded-lg bg-slate-50 border-l-4 border-slate-800">
+                    <h3 class="text-slate-900 font-bold text-lg mb-2 flex items-center gap-2">
+                        <span>3. Herança e o Princípio da Composição</span>
+                    </h3>
+                    <p class="mb-2">
+                        Mecanismo que permite que uma classe (Subclasse/Filha) herde atributos e métodos de outra classe (Superclasse/Pai).
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 mb-3">
+                        <li><mark class="success">Relação É-UM (IS-A):</mark> Regra mandatória da herança. Exemplo: <code class="bg-slate-200 px-1 rounded font-mono text-slate-900">Cachorro É-UM Animal</code>.</li>
+                        <li><mark>Generalização vs. Especialização:</mark> A Superclasse é uma <mark>Generalização</mark>; a Subclasse é uma <mark>Especialização</mark>.</li>
+                        <li><mark class="alert">Instrução super:</mark> Usada na subclasse para invocar construtores (<code class="bg-slate-200 px-1 rounded font-mono text-slate-900">super(...)</code>) ou métodos sobrescritos (<code class="bg-slate-200 px-1 rounded font-mono text-slate-900">super.metodo()</code>) da classe mãe.</li>
+                    </ul>
+
+                    <!-- Subtabela Herança vs Composição -->
+                    <div class="border border-slate-300 rounded-lg overflow-hidden mt-3">
+                        <table class="text-xs text-left">
+                            <thead>
+                                <tr class="bg-slate-200 text-slate-900 font-bold">
+                                    <th class="p-2 border-r border-slate-300 w-1/2">Herança (Relação "É-UM")</th>
+                                    <th class="p-2 w-1/2">Composição / Agregação (Relação "TEM-UM")</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td class="p-2 border-r border-slate-300">Acoplamento forte entre superclasse e subclasse. Reduz o encapsulamento.</td>
+                                    <td class="p-2">Acoplamento fraco. Mantém o encapsulamento intacto. <mark class="success">Princípio: Favoreça Composição sobre Herança!</mark></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border-r border-slate-300">Definida estaticamente em tempo de compilação.</td>
+                                    <td class="p-2">Pode ser alterada dinamicamente em tempo de execução (troca de objetos componentes).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Polimorfismo -->
+                <div class="p-4 rounded-lg bg-slate-50 border-l-4 border-slate-800">
+                    <h3 class="text-slate-900 font-bold text-lg mb-2 flex items-center gap-2">
+                        <span>4. Polimorfismo (Inclusão, Ad-Hoc e Paramétrico)</span>
+                    </h3>
+                    <p class="mb-2">
+                        Capacidade de referências a objetos de classes distintas responderem à mesma chamada de método com comportamentos específicos.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700">
+                        <li><mark class="success">Polimorfismo de Inclusão (Subtipagem / Sobrescrita):</mark> O método executado é determinado pelo <strong class="text-slate-900">tipo real da instância na memória Heap</strong> em tempo de execução (<mark>Vinculação Tardia / Late Binding / Dynamic Binding</mark>).</li>
+                        <li><mark class="info">Polimorfismo Ad-Hoc (Sobrecarga / Overloading):</mark> Múltiplos métodos com o mesmo nome na mesma classe com parâmetros distintos. Resolvido pelo compilador (<mark>Vinculação Antecipada / Early Binding</mark>).</li>
+                        <li><mark>Polimorfismo Paramétrico (Generics):</mark> Uso de tipos genéricos (ex: <code class="bg-slate-200 px-1 rounded font-mono text-slate-900">List&lt;T&gt;</code>) para tratar estruturas de forma transparente sem *typecasts* inseguros.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TABELA DE MODIFICADORES DE ACESSO -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 02</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Modificadores de Acesso (Visibilidade em Java)</h2>
+            </div>
+            
+            <p class="text-sm text-slate-600 mb-4">
+                Questões da FAURGS testam frequentemente o alcance de cada modificador de visibilidade em Java:
+            </p>
+
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="text-xs sm:text-sm text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-900 border-b border-slate-300 font-bold">
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/4">Modificador</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/5 text-center">Própria Classe</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/5 text-center">Mesmo Pacote</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/5 text-center">Subclasses (Outro Pacote)</th>
+                            <th class="p-2 sm:p-3 text-center w-1/5">Qualquer Lugar (Global)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-mono font-bold text-red-700 border-r border-slate-300">private</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400 border-r border-slate-300">NÃO</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400 border-r border-slate-300">NÃO</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400">NÃO</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-mono font-semibold text-slate-700 border-r border-slate-300">default <span class="text-xs font-normal block text-slate-500">(package-private)</span></td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400 border-r border-slate-300">NÃO</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400">NÃO</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-mono font-bold text-amber-700 border-r border-slate-300">protected</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center text-slate-400">NÃO</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-mono font-bold text-blue-700 border-r border-slate-300">public</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 border-r border-slate-300 bg-emerald-50/50">SIM</td>
+                            <td class="p-2 sm:p-3 text-center font-bold text-emerald-700 bg-emerald-50/50">SIM</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. DINÂMICA DE MÉTODOS: SOBRESCRITA VS SOBRECARGA -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 03</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dinâmica de Métodos: Sobrescrita vs. Sobrecarga e Assinatura</h2>
+            </div>
+
+            <!-- REGRA DE OURO DA ASSINATURA -->
+            <div class="bg-amber-50/80 border border-amber-300 rounded-lg p-4 mb-6 text-slate-900">
+                <h3 class="font-bold text-base text-amber-900 mb-1 flex items-center gap-2">
+                    <span>⚠️ A Regra de Ouro da Assinatura do Método (Ponto Crítico FAURGS)</span>
+                </h3>
+                <p class="text-sm leading-relaxed mb-2">
+                    A assinatura de um método é composta <mark>EXCLUSIVAMENTE</mark> por:
+                </p>
+                <div class="text-center font-mono font-bold text-sm bg-white p-2 rounded border border-amber-300 text-slate-900 mb-2">
+                    Assinatura = Nome do Método + Lista Ordenada de Tipos dos Parâmetros
+                </div>
+                <p class="text-xs text-amber-800 border-t border-amber-200 pt-2">
+                    <strong class="font-bold">Atenção Extrema:</strong> Tipo de retorno, modificadores de acesso (<code class="font-bold">public</code>, <code class="font-bold">private</code>), modificadores de estado (<code class="font-bold">static</code>, <code class="font-bold">final</code>) e cláusula de exceção (<code class="font-bold">throws</code>) <mark class="alert">NÃO FAZEM PARTE DA ASSINATURA!</mark>
+                </p>
+            </div>
+
+            <!-- REGRAS RIGOROSAS DE SOBRESCRITA (@Override) -->
+            <div class="mb-6 p-4 bg-slate-50 border border-slate-300 rounded-lg">
+                <h3 class="font-bold text-base text-slate-900 mb-2">Regras Rígidas para Sobrescrita Válida em Java:</h3>
+                <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-800">
+                    <li><strong>Assinatura Idêntica:</strong> Nome e lista de parâmetros idênticos.</li>
+                    <li><strong>Retorno Covariante:</strong> O tipo de retorno na subclasse deve ser o mesmo tipo ou um <mark class="success">Subtipo (classe filha)</mark> do retorno da superclasse.</li>
+                    <li><strong>Visibilidade Não Restritiva:</strong> O modificador de acesso da subclasse <mark class="alert">NÃO pode ser mais restrito</mark> que o do pai. Pode ampliar (ex: de <code class="font-bold">protected</code> para <code class="font-bold">public</code>), mas nunca diminuir (ex: de <code class="font-bold">public</code> para <code class="font-bold">private</code> = ERRO).</li>
+                    <li><strong>Regra de Exceções Checadas (Checked Exceptions):</strong> O método sobrescrito <mark class="alert">NÃO pode declarar exceções checadas novas ou mais genéricas</mark> que as do pai. Pode declarar menos exceções ou exceções mais específicas.</li>
+                    <li><strong>Métodos Especiais Proibidos:</strong> Métodos marcados como <code class="font-bold text-red-700">final</code>, <code class="font-bold text-red-700">private</code> ou <code class="font-bold text-red-700">static</code> <mark class="alert">NÃO PODEM SER SOBRESCRITOS</mark>. (Métodos estáticos com mesmo nome em subclasses causam *Method Hiding*, não polimorfismo).</li>
+                </ol>
+            </div>
+
+            <!-- TABELA COMPARATIVA SOBRESCRITA VS SOBRECARGA -->
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Tabela Comparativa Exaustiva para Resolução de Questões</h3>
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="text-xs sm:text-sm text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-900 border-b border-slate-300 font-bold">
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/4">Critério</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-3/8">Sobrescrita (Overriding / Reescrita)</th>
+                            <th class="p-2 sm:p-3 w-3/8">Sobrecarga (Overloading)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Onde ocorre (Escopo)</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Entre classes distintas ligadas por <mark>Herança</mark> (Pai e Filho).</td>
+                            <td class="p-2 sm:p-3">Dentro da <mark>mesma classe</mark> (ou herdado em subclasses).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Assinatura do Método</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-semibold text-emerald-800">Deve ser IDÊNTICA.</td>
+                            <td class="p-2 sm:p-3 font-semibold text-indigo-900">Deve ser DIFERENTE (alterando quantidade, tipos ou ordem dos parâmetros).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Tipo de Retorno</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Deve ser idêntico ou covariante (subtipo).</td>
+                            <td class="p-2 sm:p-3">Pode alterar livremente, <mark class="alert">DESDE QUE a lista de parâmetros também mude</mark>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Mecanismo de Binding</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300"><mark>Vinculação Tardia / Dinâmica</mark> (Tempo de Execução - <em>Runtime</em>).</td>
+                            <td class="p-2 sm:p-3"><mark>Vinculação Antecipada / Estática</mark> (Tempo de Compilação - <em>Compile time</em>).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Invocação do Pai</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Pode invocar a versão do pai via <code class="bg-slate-100 font-bold px-1 rounded text-slate-900">super.metodo()</code>.</td>
+                            <td class="p-2 sm:p-3">Chamada direta conforme a lista de argumentos fornecida.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. ESTRUTURAS ABSTRATAS: CLASSE ABSTRATA VS INTERFACE -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 04</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Estruturas Abstratas: Classe Abstrata vs. Interface</h2>
+            </div>
+
+            <p class="text-sm text-slate-600 mb-4">
+                Comparativo detalhado para acertar questões de múltipla escolha e Verdadeiro/Falso sobre abstração em linguagens como Java:
+            </p>
+
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="text-xs sm:text-sm text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-900 border-b border-slate-300 font-bold">
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/4">Propriedade</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-3/8">Classe Abstrata (`abstract class`)</th>
+                            <th class="p-2 sm:p-3 w-3/8">Interface (`interface`)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Instanciação Direta (`new`)</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-red-700 font-bold"><mark class="alert">PROIBIDA</mark> (Gera erro de compilação).</td>
+                            <td class="p-2 sm:p-3 text-red-700 font-bold"><mark class="alert">PROIBIDA</mark> (Gera erro de compilação).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Métodos Permitidos</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Pode conter métodos <mark>concretos</mark> (com corpo) e métodos <mark>abstratos</mark> (sem corpo).</td>
+                            <td class="p-2 sm:p-3">Métodos abstratos públicos por padrão. (No Java 8+: aceita métodos <code class="font-bold">default</code> e <code class="font-bold">static</code> com corpo).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Método Construtor</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-bold text-emerald-800">
+                                <mark class="success">POSSUI CONSTRUTOR</mark><br>
+                                <span class="text-xs font-normal text-slate-600">(Acionado via <code class="font-bold">super()</code> pelas subclasses para inicializar atributos da base)</span>
+                            </td>
+                            <td class="p-2 sm:p-3 font-bold text-red-700">
+                                <mark class="alert">NÃO POSSUI CONSTRUTOR</mark> sob qualquer hipótese!
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Atributos de Estado</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Qualquer tipo de atributo (privado, protegido, público, mutável).</td>
+                            <td class="p-2 sm:p-3">Apenas constantes públicas: implicitamente <code class="bg-slate-100 font-bold px-1 text-slate-900 rounded">public static final</code>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-800 border-r border-slate-300 bg-slate-50">Mecanismo de Herança</td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300">Herança Simples de Classe (<code class="font-bold text-slate-900">extends</code>). A classe só herda de 1 classe abstrata.</td>
+                            <td class="p-2 sm:p-3">Múltipla Implementação de Interfaces (<code class="font-bold text-slate-900">implements Int1, Int2</code>).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. DECÁLOGO DE MEMORIZAÇÃO DE CONCEITOS SECOS -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 05</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Decálogo Expandido de Memorização (Afirmações V/F da FAURGS)</h2>
+            </div>
+
+            <p class="text-sm text-slate-600 mb-4">
+                Termos secos e definições literais para validar rapidamente afirmativas na prova:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">1. Classe</span>
+                    Modelo conceitual generalizado (blueprint) que define a estrutura de dados e os métodos de um tipo.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">2. Objeto</span>
+                    Entidade concreta instanciada na memória Heap contendo estado de atributos e comportamentos.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">3. Método Construtor</span>
+                    Bloco especial para inicialização de estado. <mark class="alert">NÃO aloca memória</mark> e <mark class="alert">NÃO é herdado</mark> por subclasses.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">4. Operador `new`</span>
+                    Instrução unicamente responsável por <mark>alocar o espaço de memória física</mark> na Heap para o novo objeto.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">5. Vinculação Tardia (Late Binding)</span>
+                    Mecanismo do polimorfismo de sobrescrita onde o método real executado é escolhido em tempo de <mark>execução (runtime)</mark>.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">6. Vinculação Antecipada (Early Binding)</span>
+                    Escolha de método resolvida pelo <mark>compilador</mark> (sobrecarga, métodos <code class="font-bold">static</code>, <code class="font-bold">private</code> ou <code class="font-bold">final</code>).
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">7. Sobrescrita Obrigatória</span>
+                    Exigida <mark>exclusivamente para métodos abstratos</mark> ao criar a primeira subclasse concreta da hierarquia.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">8. Relação É-UM (IS-A)</span>
+                    Relacionamento estrito de herança ou implementação de interface.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">9. Erro de Invariância de Retorno</span>
+                    Tentar criar sobrecarga mantendo os mesmos parâmetros e alterando apenas o tipo de retorno gera <mark class="alert">Erro de Compilação</mark>.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">10. Retorno Covariante</span>
+                    Permitido na sobrescrita: a subclasse pode retornar um tipo mais específico (filho) do tipo retornado pelo pai.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">11. Information Hiding</span>
+                    Conceito chave do encapsulamento para esconder detalhes internos de dados e proteger o invariante da classe.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-900 block mb-1">12. Coesão vs Acoplamento</span>
+                    O objetivo do bom projeto OO é maximizar a <mark class="success">Coesão</mark> e minimizar o <mark class="success">Acoplamento</mark>.
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TABELA ANTIPEGADINHA FAURGS -->
+        <section class="border border-slate-200 rounded-xl p-5 sm:p-6 bg-white shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">MÓDULO 06</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tabela Antipegadinha FAURGS (Questões Historicamente Mapeadas)</h2>
+            </div>
+            
+            <p class="text-sm text-slate-600 mb-4">
+                Afirmativas típicas extraídas de provas da banca FAURGS para cargos de Professor EBTT de Informática e Analista de TI:
+            </p>
+
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="text-xs sm:text-sm text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-900 border-b border-slate-300 font-bold">
+                            <th class="p-2 sm:p-3 border-r border-slate-300 w-1/2">Afirmativa Típica Mapeada na FAURGS</th>
+                            <th class="p-2 sm:p-3 border-r border-slate-300 text-center w-1/6">Gabarito</th>
+                            <th class="p-2 sm:p-3 w-1/3">Justificativa Técnica de Prova</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Uma superclasse é uma especialização de uma subclasse."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Conceito invertido! Superclasse é a <mark>Generalização</mark>; Subclasse é a <mark>Especialização</mark>.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "O construtor é o responsável por alocar o espaço de memória para os atributos do objeto."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Quem aloca memória física é o operador <code class="font-bold text-slate-900">new</code>. O construtor apenas <mark>inicializa</mark> os atributos.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Uma subclasse herda automaticamente os métodos construtores de sua classe pai."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Métodos construtores <mark class="alert">JAMAIS são herdados</mark> por subclasses. Podem apenas ser invocados via <code class="font-bold">super()</code>.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "A vinculação tardia ocorre quando o compilador seleciona qual método será executado."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Escolha em tempo de compilação é <mark>Vinculação Antecipada</mark> (Sobrecarga). Vinculação Tardia ocorre em tempo de execução (<mark>runtime</mark>).
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Todos os métodos presentes em uma classe abstrata devem ser obrigatoriamente sobrescritos na subclasse."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Apenas métodos declarados explicitamente como <mark>abstratos</mark> exigi sobrescrita obrigatória. Métodos concretos da superclasse são opcionais.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "O tipo real da instância alocada na Heap determina qual método sobrescrito será acionado."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-300">VERDADEIRO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                No polimorfismo de sobrescrita, a referência pode ser do pai, mas a execução depende da <mark class="success">instância concreta do objeto</mark>.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Interfaces em Java podem conter métodos construtores para inicialização de suas constantes."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Interfaces <mark class="alert">não possuem construtores</mark> sob nenhuma circunstância.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Uma classe pode estender simultaneamente duas classes abstratas em Java."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                Java suporta apenas <mark>herança simples de classe</mark> (<code class="font-bold">extends</code>). Múltipla herança é permitida apenas em interfaces.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 border-r border-slate-300 font-medium italic text-slate-800">
+                                "Na sobrescrita, a subclasse pode definir um nível de visibilidade mais restrito que o da superclasse."
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-300 text-center font-bold">
+                                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded border border-red-300">FALSO</span>
+                            </td>
+                            <td class="p-2 sm:p-3 text-slate-700">
+                                A visibilidade na subclasse <mark class="alert">nunca pode ser reduzida</mark> (pode apenas ser ampliada ou mantida).
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ DA PÁGINA E BOTÃO DE QUESTÕES -->
+    <footer class="mt-12 pt-8 border-t-2 border-slate-200 flex flex-col items-center justify-center text-center gap-4 pb-12">
+        <p class="text-sm text-slate-700 font-semibold">
+            Pronto para testar seus conhecimentos e fixar o conteúdo para a prova do IFSC?
+        </p>
+
+        <!-- BOTÃO DE NAVEGAÇÃO PARA QUESTÕES.HTML -->
+        <a href="questoes10.html" 
+           class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-xl shadow-md transition duration-200 transform hover:-translate-y-0.5 active:translate-y-0">
+            <span>Ir para o Banco de Questões FAURGS</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+        </a>
+
+        <p class="text-xs text-slate-500 mt-2">
+            Material de Estudo de Véspera - Concurso EBTT IFSC / Banca FAURGS (Orientação a Objetos).
+        </p>
+    </footer>
+
+    <!-- LÓGICA DO REPRODUTOR DE ÁUDIO -->
+    <script>
+        function updateAudioSource(evt) {
+            var input = document.getElementById('audioFileNameInput');
+            var player = document.getElementById('mainAudioPlayer');
+            var source = document.getElementById('audioSource');
+            
+            if (input && input.value.trim() !== '') {
+                var fileName = input.value.trim();
+                source.src = fileName;
+                player.load();
+                
+                var btn = evt.target;
+                var oldText = btn.innerText;
+                btn.innerText = "Áudio Carregado!";
+                btn.classList.replace('bg-slate-800', 'bg-emerald-700');
+                
+                setTimeout(function() {
+                    btn.innerText = oldText;
+                    btn.classList.replace('bg-emerald-700', 'bg-slate-800');
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>

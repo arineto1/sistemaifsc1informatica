@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz: Hierarquia de Memória e Cache - Padrão FAURGS</title>
+  
+  <!-- KaTeX para renderização de fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    :root {
+      --bg-color: #f7f6f2;          /* Fundo quente claro, sem brilho agressivo */
+      --card-bg: #ffffff;           /* Fundo dos cards */
+      --text-main: #2b2d42;         /* Escuro suave antirreflexo */
+      --text-muted: #5c677d;        /* Texto secundário */
+      --border-color: #e2e8f0;      /* Bordas sutis */
+      --primary-color: #2563eb;     /* Azul de acentuação */
+      --primary-light: #eff6ff;    /* Destaque de seleção */
+      --success-color: #15803d;     /* Verde de acerto */
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --error-color: #b91c1c;       /* Vermelho de erro */
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --neutral-correct: #dcfce7;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.7;
+      padding: 24px 16px 60px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #1e293b;
+      margin-bottom: 8px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .quiz-progress-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 10px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .progress-fill-container {
+      flex-grow: 1;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 4px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      color: #1e293b;
+      margin-bottom: 20px;
+      text-align: justify;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-item {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+      background-color: #fff;
+    }
+
+    .option-item:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+    }
+
+    .option-item.selected {
+      border-color: var(--primary-color);
+      background-color: var(--primary-light);
+    }
+
+    .option-item input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .option-text {
+      font-size: 0.98rem;
+      color: #334155;
+      flex: 1;
+    }
+
+    /* Estilos pós-resultado */
+    .option-item.correct {
+      border-color: var(--success-border) !important;
+      background-color: var(--success-bg) !important;
+      color: var(--success-color) !important;
+      font-weight: 600;
+    }
+
+    .option-item.incorrect {
+      border-color: var(--error-border) !important;
+      background-color: var(--error-bg) !important;
+      color: var(--error-color) !important;
+    }
+
+    .option-item.user-selected-wrong {
+      text-decoration: line-through;
+    }
+
+    .badge-status {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      text-transform: uppercase;
+    }
+
+    .badge-correct {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-incorrect {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Bloco de Resolução Técnica */
+    .resolution-block {
+      display: none;
+      margin-top: 24px;
+      padding: 20px 24px;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary-color);
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    .resolution-block h4 {
+      font-size: 1rem;
+      color: #0f172a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .resolution-content {
+      line-height: 1.75;
+      text-align: justify;
+    }
+
+    .resolution-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+
+    .resolution-content th, .resolution-content td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .resolution-content th {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* Painel Final de Resultados */
+    .result-panel {
+      display: none;
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    .result-score {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      margin: 12px 0;
+    }
+
+    .result-feedback {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .actions-container {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: #64748b;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .alert-banner {
+      display: none;
+      background-color: #fffbebf5;
+      border: 1px solid #fef3c7;
+      color: #b45309;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 8px;
+      }
+      header, .question-card, .result-panel {
+        padding: 20px 16px;
+      }
+      .actions-container {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Simulado: Hierarquia de Memória e Memória Cache</h1>
+    <p>Questões completas extraídas do padrão da banca <strong>FAURGS</strong>. Selecione as alternativas e clique em finalizar ao término para visualizar sua nota e as resoluções comentadas detalhadas.</p>
+  </header>
+
+  <!-- Barra de Progresso Fixo -->
+  <div class="quiz-progress-bar">
+    <span>Progresso:</span>
+    <div class="progress-fill-container">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="progressText">0 / 10 respondidas</span>
+  </div>
+
+  <div id="alertBanner" class="alert-banner">
+    Por favor, responda a todas as questões antes de finalizar o simulado!
+  </div>
+
+  <!-- Formulário do Simulado -->
+  <form id="quizForm">
+    <div id="questionsContainer"></div>
+
+    <div class="actions-container">
+      <button type="button" class="btn" id="btnSubmit" onclick="finishQuiz()">Finalizar Quiz e Ver Resultado</button>
+      <button type="button" class="btn btn-secondary" id="btnReset" style="display: none;" onclick="resetQuiz()">Refazer Quiz</button>
+    </div>
+  </form>
+
+  <!-- Painel de Resultado Final -->
+  <div id="resultPanel" class="result-panel">
+    <h2>Desempenho Final</h2>
+    <div class="result-score" id="resultScore">0 / 10</div>
+    <p class="result-feedback" id="resultFeedback"></p>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      As resoluções detalhadas de cada questão foram liberadas abaixo na mesma página.
+    </p>
+  </div>
+</div>
+
+<script>
+  // Dados integrais do Caderno de Questões e Gabarito/Resoluções da FAURGS
+  const quizData = [
+    {
+      id: 1,
+      text: `A hierarquia de memória é concebida para mitigar o gargalo de desempenho entre o processador e as unidades de armazenamento, organizando os componentes de forma a otimizar a relação entre velocidade, capacidade e custo por bit. Em relação à pirâmide de memória e às características de seus níveis — dos registradores aos discos de armazenamento —, considere as seguintes afirmações:\n\nI - À medida que se descende na pirâmide da hierarquia de memória, partindo dos registradores em direção aos discos rígidos e SSDs, observa-se o aumento da capacidade de armazenamento, a redução do custo por bit e o aumento no tempo de latência de acesso.\nII - Os registradores, localizados internamente no núcleo do processador, representam o nível de menor tempo de acesso e maior custo relativo por bit, enquanto a memória secundária apresenta maior tempo de acesso e menor custo por bit.\nIII - A memória cache L1 possui maior capacidade de armazenamento e maior latência de acesso do que a memória cache L3, permitindo armazenar todo o conteúdo da memória principal.\n\nQuais estão corretas?`,
+      options: [
+        { id: 'A', text: '(A) Apenas I.' },
+        { id: 'B', text: '(B) Apenas II.' },
+        { id: 'C', text: '(C) Apenas I e II.' },
+        { id: 'D', text: '(D) Apenas II e III.' },
+        { id: 'E', text: '(E) I, II e III.' }
+      ],
+      correct: 'C',
+      resolution: `<strong>Gabarito: C</strong><br><br>
+      O projeto arquitetural do subsistema de memória baseia-se em compromissos de engenharia física e econômica. A hierarquia é configurada para criar a ilusão de uma memória tão rápida quanto a tecnologia semicondutora mais célere disponível e simultaneamente tão vasta e barata quanto o meio de armazenamento secundário de menor custo.<br><br>
+      <table>
+        <thead>
+          <tr>
+            <th>Nível da Hierarquia</th>
+            <th>Tecnologia Predominante</th>
+            <th>Latência Típica</th>
+            <th>Capacidade Típica</th>
+            <th>Custo Relativo por Bit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Registradores</td><td>Lógica Interna do Processador</td><td>&lt; 1 ns</td><td>&lt; 2 KB</td><td>Extremamente Alto</td></tr>
+          <tr><td>Cache L1</td><td>SRAM (On-chip)</td><td>1 - 2 ns</td><td>32 - 128 KB</td><td>Muito Alto</td></tr>
+          <tr><td>Cache L2</td><td>SRAM (On-chip)</td><td>3 - 10 ns</td><td>512 KB - 2 MB</td><td>Alto</td></tr>
+          <tr><td>Cache L3</td><td>SRAM (On-chip/Shared)</td><td>10 - 20 ns</td><td>4 - 64 MB</td><td>Moderado-Alto</td></tr>
+          <tr><td>Memória Principal</td><td>DRAM (Off-chip)</td><td>50 - 100 ns</td><td>8 - 128 GB</td><td>Baixo</td></tr>
+          <tr><td>Armazenamento Secundário</td><td>Flash NVMe/SATA / Magnético</td><td>50 µs - 10 ms</td><td>256 GB - 16 TB</td><td>Extremamente Baixo</td></tr>
+        </tbody>
+      </table><br>
+      A assertiva I está correta, pois retrata o vetor de gradiente da pirâmide: descendo os níveis, aumentam a capacidade e a latência, e reduz-se o custo por bit. A assertiva II está correta, ao pontuar a posição e relação de custo/desempenho dos registradores frente ao armazenamento secundário. A assertiva III está incorreta, pois a memória cache L1 é fisicamente menor em capacidade e mais rápida (menor latência) que a cache L3, além de ser inviável dimensioná-la para conter toda a memória principal.`
+    },
+    {
+      id: 2,
+      text: `A arquitetura do subsistema de memória baseia-se na exploração do princípio da localidade de referência para otimizar as taxas de transferência entre a CPU e a memória principal. Sobre os conceitos e manifestações da localidade temporal e espacial, assinale a alternativa correta.`,
+      options: [
+        { id: 'A', text: '(A) A localidade temporal estabelece que, quando uma posição de memória é acessada, os endereços contíguos de memória possuem elevada probabilidade de serem acessados em um curto intervalo.' },
+        { id: 'B', text: '(B) A localidade espacial é aproveitada pelas memórias cache quando estas transferem blocos inteiros de memória (cache lines) contendo dados contíguos ao invés de palavras isoladas a cada falha de acerto (miss).' },
+        { id: 'C', text: '(C) A execução sequencial de instruções do código-fonte em blocos de repetição (loops) exemplifica primariamente o princípio da localidade espacial.' },
+        { id: 'D', text: '(D) O princípio da localidade de referência é um fenômeno gerado exclusivamente pelos circuitos de hardware, sem relação com a estrutura lógica dos algoritmos criados em software.' },
+        { id: 'E', text: '(E) A movimentação de dados entre os registradores e a unidade lógica e aritmética (ULA) dispensa a aplicação de princípios de localidade por requerer acesso ao disco magnético.' }
+      ],
+      correct: 'B',
+      resolution: `<strong>Gabarito: B</strong><br><br>
+      O princípio da localidade de referência reflete o comportamento intrínseco de programas computacionais, os quais não acessam o espaço de endereçamento de forma aleatória ou uniformemente distribuída.<br><br>
+      A localidade temporal indica que se um dado ou instrução foi referenciado em determinado instante $t$, existe alta probabilidade de que a mesma posição seja novamente acessada num instante próximo $t + \\Delta t$. Esse comportamento é exemplificado pela execução de laços de repetição (loops) e variáveis contadoras.<br><br>
+      A localidade espacial dita que a referência a um endereço de memória $E$ implica elevada probabilidade de acesso aos endereços vizinhos $E + 1, E + 2, \\dots$ em instantes subsequentes. A memória cache explora essa característica buscando blocos contínuos de memória principal (cache lines) nas operações de transferência. Assim, quando ocorre uma falha na cache, a transferência do bloco inteiro garante o aproveitamento de acessos futuros no mesmo segmento espacial.<br><br>
+      Portanto, a alternativa B é a única correta, haja vista que as alternativas A e C invertem os conceitos de localidade temporal e espacial, a alternativa D erra ao atribuir o princípio ao hardware em vez do software, e a alternativa E traz premissas falsas sobre os registradores.`
+    },
+    {
+      id: 3,
+      text: `A inclusão de memórias intermediárias de alta velocidade busca reduzir os tempos de espera do processador durante os ciclos de busca e execução. Considere as assertivas abaixo referentes ao impacto da memória cache no desempenho do sistema computacional:\n\nI - A hierarquia de memória baseia-se no princípio da localidade de referência, segundo o qual os programas tendem a acessar uma fração reduzida de seu espaço de endereçamento em dado intervalo de tempo.\nII - Só será obtida aceleração no acesso à memória se a memória cache estiver presente internamente no processador.\nIII - Só será obtida aceleração no acesso à memória se a memória cache utilizada for mais rápida do que a memória principal.\n\nQuais estão corretas?`,
+      options: [
+        { id: 'A', text: '(A) Apenas I.' },
+        { id: 'B', text: '(B) Apenas II.' },
+        { id: 'C', text: '(C) Apenas I e III.' },
+        { id: 'D', text: '(D) Apenas II e III.' },
+        { id: 'E', text: '(E) I, II e III.' }
+      ],
+      correct: 'C',
+      resolution: `<strong>Gabarito: C</strong><br><br>
+      A avaliação conceitual abordada nesta questão reflete padrões fixados pela banca FAURGS:<br><br>
+      A assertiva I reproduz a definição do princípio da localidade de referência, que constitui a base teórica para o projeto de memórias em multiníveis.<br><br>
+      A assertiva II está incorreta porque a obtenção de aceleração no acesso à memória depende da relação de desempenho entre as tecnologias, e não obrigatoriamente da integração física da cache no die do processador. Historicamente, sistemas utilizavam caches externas situadas no barramento do sistema (como a cache L2 em placas-mãe de arquiteturas anteriores) que garantiam ganhos substanciais em relação ao tempo de acesso da memória DRAM principal.<br><br>
+      A assertiva III é verdadeira: a presença de um subsistema intermediário só proporciona redução na latência média se esse subsistema possuir velocidade de acesso estritamente superior à do nível subsequente. Se o tempo de acesso da cache fosse igual ou superior ao da memória principal, a verificação intermediária adicionaria penalidade de tempo sem qualquer contrapartida de aceleração.`
+    },
+    {
+      id: 4,
+      text: `Considere os dispositivos de armazenamento que compõem a arquitetura de um computador. Assinale a alternativa que apresenta a ordenação rigorosamente DECRESCENTE de velocidade de acesso (da memória de menor latência para a de maior latência).`,
+      options: [
+        { id: 'A', text: '(A) Registradores — Cache L1 — Cache L2 — Memória Principal (DRAM) — Disco de Estado Sólido (SSD) — Disco Rígido (HDD)' },
+        { id: 'B', text: '(B) Cache L1 — Registradores — Cache L2 — Memória Principal (DRAM) — Disco Rígido (HDD) — Disco de Estado Sólido (SSD)' },
+        { id: 'C', text: '(C) Registradores — Memória Principal (DRAM) — Cache L1 — Cache L2 — Disco de Estado Sólido (SSD) — Disco Rígido (HDD)' },
+        { id: 'D', text: '(D) Cache L1 — Cache L2 — Cache L3 — Registradores — Memória Principal (DRAM) — Disco Rígido (HDD)' },
+        { id: 'E', text: '(E) Memória Principal (DRAM) — Registradores — Cache L1 — Cache L2 — Disco de Estado Sólido (SSD) — Disco Rígido (HDD)' }
+      ],
+      correct: 'A',
+      resolution: `<strong>Gabarito: A</strong><br><br>
+      A velocidade de acesso aos componentes do subsistema de memória é determinada diretamente pela proximidade física em relação à Unidade Central de Processamento e pela tecnologia de fabricação semicondutora utilizada.<br><br>
+      1. <strong>Registradores:</strong> Construídos com os mesmos transistores do núcleo da CPU, apresentando latências inferiores a $1\\text{ ns}$.<br>
+      2. <strong>Cache L1:</strong> Dividida tipicamente em L1i (instruções) e L1d (dados), operando na mesma frequência do núcleo ($1 - 2\\text{ ns}$).<br>
+      3. <strong>Cache L2:</strong> Apresenta tempos de acesso ligeiramente maiores por possuir maior capacidade e menor densidade de interconexões ($3 - 10\\text{ ns}$).<br>
+      4. <strong>Memória Principal (DRAM):</strong> Localizada fora do encapsulamento do processador (ou em barramentos distintos), exigindo ciclos de barramento e atualização de capacitores ($50 - 100\\text{ ns}$).<br>
+      5. <strong>Disco de Estado Sólido (SSD):</strong> Memória Flash não volátil com latências na escala de microssegundos ($50 - 100\\ \\mu\\text{s}$).<br>
+      6. <strong>Disco Rígido Magnético (HDD):</strong> Dispositivo eletromecânico que depende da movimentação de braços leitores e rotação de pratos, com latências na escala de milissegundos ($5 - 15\\text{ ms}$).<br><br>
+      A sequência apresentada na opção A estabelece corretamente a ordem decrescente de velocidade (e crescente de latência).`
+    },
+    {
+      id: 5,
+      text: `Um determinado sistema de computação possui um processador com memória cache L3 de $12\\text{ MB}$, com $12$ vias associativas e line size (tamanho do bloco) de $4\\text{ KB}$. Nesse sistema, qual o quantitativo total de linhas de cache (blocos) que podem estar presentes simultaneamente na memória cache?\n(Considere $1\\text{ K} = 2^{10}$, $1\\text{ M} = 2^{20}$ e $1\\text{ G} = 2^{30}$)`,
+      options: [
+        { id: 'A', text: '(A) 12' },
+        { id: 'B', text: '(B) 3 K' },
+        { id: 'C', text: '(C) 12 K' },
+        { id: 'D', text: '(D) 1024 K' },
+        { id: 'E', text: '(E) 4096 K' }
+      ],
+      correct: 'B',
+      resolution: `<strong>Gabarito: B</strong><br><br>
+      A determinação do quantitativo de linhas em uma memória cache depende diretamente da capacidade total do dispositivo e do tamanho definido para cada bloco ou linha de cache (line size).<br><br>
+      Para os dados fornecidos:<br>
+      • Capacidade Total da Cache ($C$) = $12\\text{ MB} = 12 \\times 2^{20}\\text{ bytes}$<br>
+      • Tamanho do Bloco/Linha ($L$) = $4\\text{ KB} = 4 \\times 2^{10}\\text{ bytes}$<br>
+      • Associatividade = $12\\text{ vias}$ (12-way set-associative)<br><br>
+      O total de linhas de cache ($N_{\\text{linhas}}$) contidas na estrutura é dado pelo quociente simples entre a capacidade total e o tamanho de cada linha:<br><br>
+      $$N_{\\text{linhas}} = \\frac{C}{L} = \\frac{12 \\times 2^{20}\\text{ bytes}}{4 \\times 2^{10}\\text{ bytes}}$$
+      <br>
+      Simplificando a fração numérica e a potência de base 2:<br><br>
+      $$N_{\\text{linhas}} = \\left(\\frac{12}{4}\\right) \\times 2^{20 - 10} = 3 \\times 2^{10} = 3 \\times 1024 = 3072\\text{ linhas}$$
+      <br>
+      Dado que o prefixo binário $1\\text{ K}$ equivale a $2^{10} = 1024$, o total de linhas é igual a <strong>$3\\text{ K}$</strong>.<br><br>
+      O dado relativo às $12\\text{ vias}$ indica a organização interna dos conjuntos: a cache possui $3072 / 12 = 256$ conjuntos. Todavia, o quantitativo absoluto de linhas mantidas na cache permanece $3\\text{ K}$.`
+    },
+    {
+      id: 6,
+      text: `As estratégias de mapeamento de memória cache definem como os blocos da memória principal são alocados nas linhas da cache. Em relação às técnicas de mapeamento direto, totalmente associativo e associativo por conjuntos, considere as seguintes assertivas:\n\nI - No mapeamento direto, cada bloco da memória principal é mapeado para exatamente uma linha fixa da cache, o que pode gerar conflitos recorrentes de substituição mesmo havendo outras linhas livres.\nII - No mapeamento totalmente associativo, um bloco da memória principal pode ocupar qualquer linha vaga da memória cache, eliminando conflitos de posição à custa de circuitos mais complexos de busca paralela de tags.\nIII - No mapeamento associativo por conjunto, a memória cache é dividida em conjuntos de linhas, permitindo que um bloco seja alocado em qualquer linha pertencente ao conjunto para o qual foi mapeado.\n\nQuais estão corretas?`,
+      options: [
+        { id: 'A', text: '(A) Apenas I.' },
+        { id: 'B', text: '(B) Apenas II.' },
+        { id: 'C', text: '(C) Apenas I e II.' },
+        { id: 'D', text: '(D) Apenas II e III.' },
+        { id: 'E', text: '(E) I, II e III.' }
+      ],
+      correct: 'E',
+      resolution: `<strong>Gabarito: E</strong><br><br>
+      As três assertivas analisam as formas clássicas de organização do mapeamento de memória cache:<br><br>
+      A assertiva I descreve o Mapeamento Direto. O endereço do bloco na memória principal determina rigidamente a linha correspondente através da operação módulo:<br>
+      $$\\text{Linha Cache} = (\\text{Endereço do Bloco}) \\pmod{\\text{Número de Linhas da Cache}}$$<br>
+      Essa abordagem simplifica o hardware, mas gera conflitos de alocação (conflict misses) se dois ou mais blocos mapeados para a mesma linha forem acessados alternadamente, ainda que o restante da cache esteja vazio.<br><br>
+      A assertiva II aborda o Mapeamento Totalmente Associativo. Nele, qualquer bloco pode ser posicionado em qualquer linha livre. A eliminação do mapeamento rígido erradica os conflitos de posição, mas exige comparadores de tag em paralelo para cada linha, elevando a complexidade e o consumo energético.<br><br>
+      A assertiva III conceitua o Mapeamento Associativo por Conjunto. A cache é particionada em $S$ conjuntos, contendo $K$ linhas cada. O bloco é atribuído a um conjunto fixo, mas pode ocupar qualquer uma das $K$ linhas daquele conjunto específico, balanceando o custo do hardware e a taxa de acertos.`
+    },
+    {
+      id: 7,
+      text: `Durante o ciclo de escrita do processador, a manutenção da consistência de dados entre a memória cache e a memória principal é controlada pelas políticas de escrita (write policies). Assinale a alternativa correta no que tange ao funcionamento dessas políticas.`,
+      options: [
+        { id: 'A', text: '(A) A política write-through realiza atualizações exclusivamente na memória cache, gravando os dados na memória principal apenas no momento de substituição do bloco.' },
+        { id: 'B', text: '(B) A política write-back força uma operação de gravação síncrona na memória principal a cada instrução de escrita processada pelo núcleo.' },
+        { id: 'C', text: '(C) O bit de modificação (dirty bit) é empregado na política write-back para sinalizar se o bloco armazenado na cache sofreu alterações e precisa ser copiado para a memória principal antes de sua desalocação.' },
+        { id: 'D', text: '(D) A política write-through reduz o tráfego no barramento do sistema quando comparada à política write-back em aplicações com escritas intensivas e repetitivas nos mesmos endereços.' },
+        { id: 'E', text: '(E) A adoção da política write-back elimina totalmente a ocorrência de falhas de leitura (read misses) na memória cache.' }
+      ],
+      correct: 'C',
+      resolution: `<strong>Gabarito: C</strong><br><br>
+      As operações de alteração de dados iniciadas pela CPU exigem sincronização para manter a coerência da memória.<br><br>
+      Na política Write-Through (Escrita Direta), todas as operações de gravação são executadas simultaneamente na memória cache e na memória principal. Embora garanta a consistência contínua, essa abordagem sobrecarrega o barramento do sistema com tráfego constante de escrita.<br><br>
+      Na política Write-Back (Escrita com Adiamento), a modificação é gravada prioritariamente na linha da memória cache. A atualização na memória principal é postergada até o instante em que essa linha precisa ser substituída para dar lugar a um novo bloco. Para controlar se uma linha da cache sofreu alterações enquanto esteve alocada, utiliza-se um bit de controle denominado <strong>dirty bit</strong> (bit de modificação). Se a linha a ser descartada apresentar $\\text{dirty bit} = 1$, ela é copiada para a memória principal; caso apresente $\\text{dirty bit} = 0$, é sobrescrita sem necessidade de gravação na memória RAM.<br><br>
+      As alternativas A e B invertem as definições das políticas. A alternativa D é incorreta, pois o write-back reduz o tráfego em reescritas contínuas. A alternativa E é incorreta, visto que políticas de escrita não alteram os processos de falhas em leituras não mapeadas (read misses).`
+    },
+    {
+      id: 8,
+      text: `O Tempo Médio de Acesso à Memória (AMAT - Average Memory Access Time) avalia o ganho do subsistema de memória. Considere um sistema cujo tempo de acesso à memória cache é de $2\\text{ ns}$, o tempo de acesso à memória principal é de $50\\text{ ns}$ e a taxa de acertos (hit rate) na cache é de $95\\%$. O tempo médio de acesso à memória nesse sistema é igual a:`,
+      options: [
+        { id: 'A', text: '(A) 4,5 ns.' },
+        { id: 'B', text: '(B) 2,5 ns.' },
+        { id: 'C', text: '(C) 9,5 ns.' },
+        { id: 'D', text: '(D) 27,0 ns.' },
+        { id: 'E', text: '(E) 47,5 ns.' }
+      ],
+      correct: 'A',
+      resolution: `<strong>Gabarito: A</strong><br><br>
+      O Tempo Médio de Acesso à Memória (AMAT) mensura a latência efetiva experimentada pelo processador em uma arquitetura de subsistema de memória. A equação geral para um sistema com um nível de cache é dada por:<br><br>
+      $$AMAT = T_{\\text{hit}} + (M \\times P_{\\text{miss}})$$<br>
+      Onde:<br>
+      • $T_{\\text{hit}}$: Tempo de acesso quando ocorre acerto na cache ($2\\text{ ns}$).<br>
+      • $H$: Taxa de acertos (hit rate) = $95\\% = 0,95$.<br>
+      • $M$: Taxa de falhas (miss rate) = $1 - H = 1 - 0,95 = 0,05$ ($5\\%$).<br>
+      • $P_{\\text{miss}}$: Penalidade de falha, dada pelo tempo de acesso à memória principal ($50\\text{ ns}$).<br><br>
+      Substituindo os valores na equação:<br><br>
+      $$AMAT = 2\\text{ ns} + (0,05 \\times 50\\text{ ns})$$<br>
+      $$AMAT = 2\\text{ ns} + 2,5\\text{ ns} = 4,5\\text{ ns}$$<br><br>
+      O tempo médio de acesso do sistema é de <strong>$4,5\\text{ ns}$</strong>, evidenciando o impacto do tempo de acesso do nível mais rápido no desempenho global.`
+    },
+    {
+      id: 9,
+      text: `Diferentes tecnologias de fabricação de memórias semicondutoras e magnéticas/eletrônicas moldam os patamares de velocidade e densidade na pirâmide de memória. A respeito da RAM Estática (SRAM), RAM Dinâmica (DRAM) e dos dispositivos não voláteis, considere as afirmações a seguir:\n\nI - A memória RAM Estática (SRAM) utiliza transistores na forma de cerne biestável (flip-flops), dispensando ciclos de renovação de carga (refresh), apresentando elevado custo por bit e tempos de acesso extremamente reduzidos.\nII - A memória RAM Dinâmica (DRAM) armazena dados sob a forma de cargas elétricas em capacitores, exigindo circuitos periódicos de refresh, o que garante alta densidade de integração e menor custo por bit em relação à SRAM.\nIII - Os dispositivos de armazenamento secundário (HDDs e SSDs) posicionam-se na base da hierarquia, oferecendo alta capacidade e retenção não volátil, porém com latências superiores às memórias voláteis principal e cache.\n\nQuais estão corretas?`,
+      options: [
+        { id: 'A', text: '(A) Apenas I.' },
+        { id: 'B', text: '(B) Apenas III.' },
+        { id: 'C', text: '(C) Apenas I e II.' },
+        { id: 'D', text: '(D) Apenas II e III.' },
+        { id: 'E', text: '(E) I, II e III.' }
+      ],
+      correct: 'E',
+      resolution: `<strong>Gabarito: E</strong><br><br>
+      A construção dos diferentes níveis da pirâmide de memória apoia-se em fundamentações tecnológicas distintas da física dos semicondutores e dispositivos magnéticos/eletrônicos:<br><br>
+      A assertiva I descreve a memória SRAM (RAM Estática). O elemento de armazenamento é uma célula biestável formada por múltiplos transistores (geralmente 6 por bit). Por manter o estado lógico continuamente enquanto houver suprimento de energia, a SRAM não precisa de ciclo de recarga (refresh). Apresenta menor tempo de comutação, tornando-a ideal para as memórias cache, embora ocupe maior área útil no silício e possua elevado custo financeiro por bit.<br><br>
+      A assertiva II descreve a memória DRAM (RAM Dinâmica). O bit é armazenado sob a forma de carga em um capacitor microscópico associado a um transistor de acesso. Devido à fuga natural de corrente, exige ciclos regulares de leitura e reescrita (refresh) para conservar os dados. Essa estrutura compacta concede à DRAM elevada densidade de integração por milímetro quadrado e baixo custo por megabyte, justificando seu emprego na memória principal do computador.<br><br>
+      A assertiva III descreve os dispositivos de armazenamento secundário não volátil. HDDs e SSDs mantêm a persistência dos dados na ausência de energia e oferecem as maiores capacidades de armazenamento a custos por bit substancialmente reduzidos, operando como base de retenção para os sistemas.`
+    },
+    {
+      id: 10,
+      text: `A estrutura com que os dados são armazenados na memória RAM impacta a eficiência dos algoritmos devido ao princípio da localidade. Considere uma matriz bidimensional alocada na memória principal segundo o padrão de ordenação por linhas (row-major order). Assinale a alternativa que descreve corretamente o comportamento do sistema de memória cache no processamento dessa matriz.`,
+      options: [
+        { id: 'A', text: '(A) A leitura sequencial dos elementos ao longo das linhas da matriz otimiza o uso da localidade espacial, pois traz blocos contíguos de dados para a linha de cache.' },
+        { id: 'B', text: '(B) O percurso da matriz coluna por coluna prioriza a localidade espacial, pois acessa posições consecutivas de memória física.' },
+        { id: 'C', text: '(C) A localidade temporal é a principal responsável por acelerar a varredura linear de vetores unidimensionais sem reuso de elementos.' },
+        { id: 'D', text: '(D) A substituição de registros da CPU por chamadas ao armazenamento secundário preserva a localidade espacial sem interferir na latência.' },
+        { id: 'E', text: '(E) A busca sequencial de instruções pelo Program Counter ilustra o princípio da localidade temporal, enquanto estruturas de controle de repetição tratam de localidade espacial.' }
+      ],
+      correct: 'A',
+      resolution: `<strong>Gabarito: A</strong><br><br>
+      A eficiência do subsistema de memória cache depende do alinhamento entre o padrão de acesso do algoritmo e o layout físico de armazenamento dos dados na RAM.<br><br>
+      Linguagens como C, C++ e linguagens compiladas convencionais alocam matrizes bidimensionais em ordem de linha (row-major order). Em um arranjo de dimensão $M \\times N$, os elementos da linha $0$ ($A[0][0], A[0][1], \\dots, A[0][N-1]$) são posicionados de forma sequencial e contígua nos endereços de memória, seguidos imediatamente pelos elementos da linha $1$ ($A[1][0], A[1][1], \\dots$).<br><br>
+      Quando um programa percorre a matriz em laços encadeados alinhados às linhas, o primeiro acesso a $A[0][0]$ causa uma falha de acerto (cache miss). O controlador da cache busca o bloco contendo $A[0][0]$ e os elementos subsequentes da mesma linha na RAM. As leituras posteriores para $A[0][1], A[0][2], \\dots$ resultam em acertos imediatos (cache hits), aproveitando o <strong>princípio da localidade espacial</strong>.<br><br>
+      Se a varredura ocorresse por coluna, cada acesso subsequente saltaria $N \\times \\text{tamanho do elemento}$ bytes no espaço de memória, falhando em reaproveitar o bloco trazido para a cache e degradando o desempenho. A busca de instruções pelo Program Counter ilustra localidade espacial (instruções adjacentes no código), ao passo que a repetição de um loop exemplifica a localidade temporal. Portanto, a alternativa A é a única correta.`
+    }
+  ];
+
+  // Armazenamento das respostas do usuário
+  const userAnswers = {};
+  let quizSubmitted = false;
+
+  // Inicialização do Quiz
+  function renderQuiz() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+
+    quizData.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `qCard_${q.id}`;
+
+      let optionsHTML = '';
+      q.options.forEach(opt => {
+        optionsHTML += `
+          <li class="option-item" id="opt_${q.id}_${opt.id}" onclick="selectOption(${q.id}, '${opt.id}')">
+            <input type="radio" name="question_${q.id}" value="${opt.id}" id="radio_${q.id}_${opt.id}">
+            <span class="option-text">${opt.text}</span>
+          </li>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="question-header">
+          <span class="question-number">Questão ${String(q.id).padStart(2, '0')}</span>
+          <span id="badge_${q.id}"></span>
+        </div>
+        <div class="question-text">${q.text}</div>
+        <ul class="options-list">
+          ${optionsHTML}
+        </ul>
+        <div class="resolution-block" id="res_${q.id}">
+          <h4>💡 Resolução Técnica Detalhada:</h4>
+          <div class="resolution-content">${q.resolution}</div>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+    updateProgress();
+  }
+
+  function selectOption(qId, optId) {
+    if (quizSubmitted) return;
+
+    userAnswers[qId] = optId;
+
+    // Atualiza marcação dos radio buttons
+    const radio = document.getElementById(`radio_${qId}_${optId}`);
+    if (radio) radio.checked = true;
+
+    // Atualiza estilo do item
+    const qOptions = document.querySelectorAll(`[id^="opt_${qId}_"]`);
+    qOptions.forEach(el => el.classList.remove('selected'));
+
+    const selectedOpt = document.getElementById(`opt_${qId}_${optId}`);
+    if (selectedOpt) selectedOpt.classList.add('selected');
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const answeredCount = Object.keys(userAnswers).length;
+    const total = quizData.length;
+    const percentage = (answeredCount / total) * 100;
+
+    document.getElementById('progressFill').style.width = `${percentage}%`;
+    document.getElementById('progressText').innerText = `${answeredCount} / ${total} respondidas`;
+
+    if (answeredCount === total) {
+      document.getElementById('alertBanner').style.display = 'none';
+    }
+  }
+
+  function finishQuiz() {
+    if (quizSubmitted) return;
+
+    const answeredCount = Object.keys(userAnswers).length;
+    if (answeredCount < quizData.length) {
+      const alert = document.getElementById('alertBanner');
+      alert.style.display = 'block';
+      alert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    quizSubmitted = true;
+    let score = 0;
+
+    quizData.forEach(q => {
+      const selected = userAnswers[q.id];
+      const correct = q.correct;
+      const isCorrect = selected === correct;
+
+      if (isCorrect) score++;
+
+      // Atualizar Badges no cabeçalho das questões
+      const badgeContainer = document.getElementById(`badge_${q.id}`);
+      if (isCorrect) {
+        badgeContainer.innerHTML = `<span class="badge-status badge-correct">Correta</span>`;
+      } else {
+        badgeContainer.innerHTML = `<span class="badge-status badge-incorrect">Incorreta</span>`;
+      }
+
+      // Estilizar Opções
+      q.options.forEach(opt => {
+        const optElement = document.getElementById(`opt_${q.id}_${opt.id}`);
+        const radio = document.getElementById(`radio_${q.id}_${opt.id}`);
+        if (radio) radio.disabled = true;
+
+        if (opt.id === correct) {
+          optElement.classList.add('correct');
+        } else if (opt.id === selected && !isCorrect) {
+          optElement.classList.add('incorrect', 'user-selected-wrong');
+        }
+      });
+
+      // Exibir Resolução comentada diretamente no card da questão
+      const resBlock = document.getElementById(`res_${q.id}`);
+      if (resBlock) {
+        resBlock.style.display = 'block';
+      }
+    });
+
+    // Atualizar Painel de Resultado
+    const resultPanel = document.getElementById('resultPanel');
+    const resultScore = document.getElementById('resultScore');
+    const resultFeedback = document.getElementById('resultFeedback');
+
+    resultScore.innerText = `${score} / ${quizData.length}`;
+
+    const percentage = (score / quizData.length) * 100;
+    if (percentage >= 80) {
+      resultFeedback.innerText = `Excelente desempenho! (${percentage}%) Você demonstra forte domínio dos conceitos de hierarquia e cache da FAURGS.`;
+    } else if (percentage >= 60) {
+      resultFeedback.innerText = `Bom resultado! (${percentage}%) Revise as resoluções detalhadas para consolidar os pontos de atenção.`;
+    } else {
+      resultFeedback.innerText = `Aproveitamento de ${percentage}%. Analise cada resolução técnica abaixo para fortalecer sua preparação.`;
+    }
+
+    resultPanel.style.display = 'block';
+    document.getElementById('btnSubmit').style.display = 'none';
+    document.getElementById('btnReset').style.display = 'inline-block';
+
+    // Rolar até o resultado
+    resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Renderizar fórmulas LaTeX adicionadas nas resoluções
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body);
+    }
+  }
+
+  function resetQuiz() {
+    quizSubmitted = false;
+    for (let key in userAnswers) delete userAnswers[key];
+
+    document.getElementById('resultPanel').style.display = 'none';
+    document.getElementById('btnSubmit').style.display = 'inline-block';
+    document.getElementById('btnReset').style.display = 'none';
+    document.getElementById('alertBanner').style.display = 'none';
+
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Inicializa o simulado na carga da página
+  window.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula Teórica e Resumo Integrado FAURGS - Estruturas de Dados Lineares - Concurso IFSC EBTT</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- KaTeX for Mathematical Formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        faurgs: {
+                            blue: '#1e3a8a',
+                            light: '#f8fafc',
+                            border: '#e2e8f0',
+                            accent: '#2563eb'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        /* Style for highlighted text (grifado) */
+        .grifo {
+            background-color: #fef08a; /* Soft warm yellow */
+            color: #854d0e;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-verde {
+            background-color: #dcfce7; /* Soft green */
+            color: #166534;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-vermelho {
+            background-color: #fee2e2; /* Soft red */
+            color: #991b1b;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-azul {
+            background-color: #dbeafe; /* Soft blue */
+            color: #1e40af;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        /* Print adjustments */
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Header / Banner -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-900 text-white p-2.5 rounded-lg flex items-center justify-center font-bold text-xl shadow">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                        IFSC EBTT • Banca FAURGS
+                    </span>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                        Estruturas de Dados Lineares — Guia Completo e Didático
+                    </h1>
+                </div>
+            </div>
+            <a href="questoes.html" class="no-print inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all shadow-sm hover:shadow">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Ir para Questões</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 flex-grow w-full">
+
+        <!-- Audio Player Block -->
+        <section class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="p-3 bg-blue-100 text-blue-700 rounded-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-headphones text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            Áudio da Aula / Resumo em Podcast
+                            <span class="text-xs font-normal text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">MP3</span>
+                        </h2>
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            Ouça a explicação áudio adaptada para fixação rápida do conteúdo enquanto revisa os tópicos abaixo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Custom Audio File Config & Player -->
+                <div class="flex flex-col gap-2 w-full md:w-auto min-w-[310px]">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200">
+                        <i class="fa-solid fa-file-audio text-blue-600"></i>
+                        <span class="font-mono text-slate-700 truncate">Arquivo: <strong id="fileNameDisplay">audio11.mp3</strong></span>
+                        <button onclick="changeAudioFile()" class="ml-auto text-blue-600 hover:underline font-medium text-[11px] shrink-0" title="Alterar nome do arquivo">
+                            <i class="fa-solid fa-pen text-[10px]"></i> Alterar Arquivo
+                        </button>
+                    </div>
+                    <audio id="mainAudioPlayer" controls class="w-full h-10 rounded-lg">
+                        <source id="audioSource" src="audio11.mp3" type="audio/mpeg">
+                        Seu navegador não suporta o elemento de áudio.
+                    </audio>
+                </div>
+            </div>
+        </section>
+
+        <!-- Introduction Overview -->
+        <section class="bg-white border-l-4 border-blue-700 pl-4 py-1 space-y-2">
+            <h2 class="text-2xl font-bold text-slate-900">Visão Geral da Disciplina para o IFSC (EBTT / FAURGS)</h2>
+            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                O estudo de <span class="grifo">Estruturas de Dados Lineares</span> é um dos pilares de avaliação no concurso de Professor de Ensino Básico, Técnico e Tecnológico (EBTT) do Instituto Federal de Santa Catarina (IFSC), executado pela <strong class="text-slate-900">Banca FAURGS</strong>. A banca exige do candidato tanto o entendimento teórico dos <strong class="text-slate-900">Tipos Abstratos de Dados (TADs)</strong> quanto o domínio da implementação física em memória RAM (alocação sequencial contígua vs. alocação dinâmica por ponteiros).
+            </p>
+        </section>
+
+        <!-- Section 1: Conceito de Estrutura Linear -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Conceito de Estrutura de Dados Linear</h2>
+            </div>
+
+            <div class="space-y-3 text-sm sm:text-base text-slate-700">
+                <p>
+                    Uma estrutura de dados é classificada como <span class="grifo">linear</span> quando seus elementos formam uma sequência estrita de predecessores e sucessores. Formalmente:
+                </p>
+                <ul class="list-disc list-inside space-y-1.5 pl-2 text-slate-800 font-medium">
+                    <li>O primeiro elemento não possui antecessor.</li>
+                    <li>O último elemento não possui sucessor.</li>
+                    <li>Cada elemento intermediário possui <strong class="text-blue-900">exatamente um antecessor imediato</strong> e <strong class="text-blue-900">exatamente um sucessor imediato</strong>.</li>
+                </ul>
+                <div class="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs sm:text-sm text-slate-700">
+                    <strong class="text-blue-900">Distinção Importante para Prova:</strong> A linearidade é uma propriedade <span class="grifo-verde">LÓGICA</span>, e não necessariamente física. Elementos de uma Lista Encadeada formam uma estrutura linear do ponto de vista conceitual, mesmo que seus nós estejam espalhados em endereços não contíguos no Heap da memória RAM.
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Pilhas (Stacks) & Política LIFO -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pilhas (Stacks) & Funcionamento da Política LIFO</h2>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-700">
+                A <strong class="text-slate-900">Pilha (Stack)</strong> é uma estrutura de dados linear restrita onde todas as inserções, remoções e consultas ocorrem exclusivamente por uma única extremidade denominada <span class="grifo">Topo (Top)</span>.
+            </p>
+
+            <!-- Key Features Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-down-short-wide text-blue-700"></i>
+                        Política LIFO
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        <span class="grifo">LIFO (Last-In, First-Out)</span>: O último elemento inserido na pilha é compulsoriamente o primeiro a ser removido.
+                    </p>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-hand-pointer text-blue-700"></i>
+                        Acesso Restrito
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        Não é permitido acesso direto aos elementos intermediários ou do fundo sem que os elementos acima do topo sejam desempilhados.
+                    </p>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-cube text-blue-700"></i>
+                        Ponteiro de Topo
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        Pilha necessita de apenas <span class="grifo-verde">1 único ponteiro ou índice de controle</span> (<code class="font-bold text-blue-900">Topo</code>) para gerenciar todas as suas operações.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Operations Table/Details -->
+            <div class="border border-slate-200 rounded-xl bg-white p-4 space-y-3 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base border-b border-slate-200 pb-2">
+                    Operações Primitivas do TAD Pilha
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">PUSH(v) — Empilhar:</strong>
+                        Insere o elemento $v$ no topo da pilha. Em alocação estática, deve-se verificar se a pilha não atingiu a capacidade máxima (<span class="grifo">Overflow</span>).
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">POP() — Desempilhar:</strong>
+                        Remove e retorna o elemento do topo. Deve-se verificar previamente se a pilha não está vazia (<span class="grifo-vermelho">Underflow</span>).
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">PEEK() / TOP() — Consulta:</strong>
+                        Retorna o valor armazenado no topo da pilha sem removê-lo. Operação em tempo constante <span class="grifo-verde">$O(1)$</span>.
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">IS_EMPTY() / IS_FULL():</strong>
+                        Funções auxiliares de checagem de estado booleano para prevenir exceções operacionais.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stack Memory Growth & Register Details -->
+            <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-4 space-y-3">
+                <h3 class="font-bold text-amber-950 text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-microchip text-amber-700"></i>
+                    Aprofundamento Técnico FAURGS: Direção de Crescimento da Pilha e Registrador SP
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                    A FAURGS costuma cobrar a implementação da pilha de execução da arquitetura do computador (Call Stack), gerenciada pelo registrador <code class="font-bold text-slate-900">SP (Stack Pointer)</code> ou <code class="font-bold text-slate-900">ESP/RSP</code>:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1">
+                        <strong class="text-slate-900 font-bold">1. Pilha Crescente (Cresce para Endereços Altos):</strong>
+                        <p class="text-slate-600">A base fica no endereço menor. Operação <code class="text-blue-700 font-bold">PUSH</code> <strong>incrementa</strong> o ponteiro ($\text{SP} = \text{SP} + 1$). Operação <code class="text-blue-700 font-bold">POP</code> <strong>decrementa</strong> o ponteiro ($\text{SP} = \text{SP} - 1$).</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1">
+                        <strong class="text-slate-900 font-bold">2. Pilha Decrescente (Cresce para Endereços Baixos — Padrão x86):</strong>
+                        <p class="text-slate-600">A base fica no endereço de memória mais alto. Operação <code class="text-blue-700 font-bold">PUSH</code> <strong>decrementa</strong> o ponteiro ($\text{SP} = \text{SP} - 1$). Operação <code class="text-blue-700 font-bold">POP</code> <strong>incrementa</strong> o ponteiro ($\text{SP} = \text{SP} + 1$).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Applications in Exams -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Aplicações Práticas de Pilhas Recorrentes na FAURGS</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Recursão e Chamadas de Função:</strong> Registro de ativação (Stack Frames), salvando endereço de retorno e variáveis locais.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Notação Polonesa Reversa (RPN / Pós-fixa):</strong> Avaliação de expressões aritméticas sem parênteses pelo compilador.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Casamento de Delimitadores:</strong> Verificação do balanceamento de parênteses, colchetes e chaves em parsers.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Mecanismo de Undo/Redo:</strong> Histórico de ações de editores de texto e navegação (botão Voltar do browser).</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- RPN Practical Trace Example -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-blue-900 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator"></i>
+                    Exemplo Prático de Teste de Mesa: Avaliação Pós-fixa (RPN)
+                </h4>
+                <p class="text-xs text-slate-600">
+                    Dada a expressão pós-fixa: <code class="bg-white px-2 py-0.5 rounded border border-slate-200 font-bold text-slate-900">5 3 2 * +</code>
+                </p>
+                <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1 font-mono">
+                    <li>Lê <code class="text-blue-700 font-bold">5</code> $\rightarrow$ PUSH(5) [Pilha: 5]</li>
+                    <li>Lê <code class="text-blue-700 font-bold">3</code> $\rightarrow$ PUSH(3) [Pilha: 5, 3]</li>
+                    <li>Lê <code class="text-blue-700 font-bold">2</code> $\rightarrow$ PUSH(2) [Pilha: 5, 3, 2]</li>
+                    <li>Lê operado <code class="text-amber-700 font-bold">*</code> $\rightarrow$ POP 2, POP 3 $\rightarrow$ calcula $3 \times 2 = 6$ $\rightarrow$ PUSH(6) [Pilha: 5, 6]</li>
+                    <li>Lê operado <code class="text-amber-700 font-bold">+</code> $\rightarrow$ POP 6, POP 5 $\rightarrow$ calcula $5 + 6 = 11$ $\rightarrow$ PUSH(11) [Pilha: 11]</li>
+                </ol>
+                <p class="text-xs text-slate-600 font-semibold pt-1">
+                    Resultado Final desempilhado: <span class="grifo-verde">11</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 3: Filas (Queues) & Política FIFO -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">3</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Filas (Queues) & Funcionamento da Política FIFO</h2>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-700">
+                A <strong class="text-slate-900">Fila (Queue)</strong> é uma estrutura de dados linear de acesso restrito com duas extremidades distintas: as inserções ocorrem exclusivamente no final (<span class="grifo">Trás / Tail / Rear</span>) e as remoções ocorrem exclusivamente no início (<span class="grifo">Frente / Head / Front</span>).
+            </p>
+
+            <!-- Key Features Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-users-line text-blue-700"></i>
+                        Política FIFO
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        <span class="grifo">FIFO (First-In, First-Out)</span>: O primeiro elemento a entrar é obrigatoriamente o primeiro a ser removido (justiça no atendimento).
+                    </p>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-left-right text-blue-700"></i>
+                        Extremidades Duplas
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        Diferente da pilha, exige no mínimo <span class="grifo-verde">2 ponteiros de controle</span>: <code class="font-bold text-blue-900">Frente</code> (para remoções) e <code class="font-bold text-blue-900">Trás</code> (para inserções).
+                    </p>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-spin text-blue-700"></i>
+                        Fila Circular
+                    </h3>
+                    <p class="text-xs text-slate-600">
+                        Soluciona a "falsa fila cheia" em alocação sequencial ao ligar o último índice de volta ao primeiro via aritmética modular.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Operations Details -->
+            <div class="border border-slate-200 rounded-xl bg-white p-4 space-y-3 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base border-b border-slate-200 pb-2">
+                    Operações Primitivas do TAD Fila
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">ENQUEUE(v) / ENFILEIRAR:</strong>
+                        Insere o elemento $v$ na extremidade de <code class="text-slate-900 font-bold">Trás</code>. Incrementa o ponteiro da cauda. Complexidade <span class="grifo-verde">$O(1)$</span>.
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <strong class="text-blue-900 font-bold block mb-1">DEQUEUE() / DESENFILEIRAR:</strong>
+                        Remove e retorna o elemento armazenado na <code class="text-slate-900 font-bold">Frente</code>. Incrementa o ponteiro do início. Complexidade <span class="grifo-verde">$O(1)$</span>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deep Dive Circular Queue Formula -->
+            <div class="border-2 border-blue-200 bg-blue-50/40 rounded-xl p-4 sm:p-5 space-y-3">
+                <h3 class="font-bold text-blue-950 text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-blue-700"></i>
+                    Matemática Modular da Fila Circular (Questão Certa na FAURGS)
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                    Em um vetor estático de tamanho $N$ (índices de $0$ a $N-1$), o deslocamento simples de elementos gera um custo $O(n)$. Para manter inserção e remoção em $O(1)$, utiliza-se a <strong class="text-blue-900">Aritmética Modular</strong>:
+                </p>
+                
+                <div class="bg-white p-3 sm:p-4 rounded-lg border border-blue-200 space-y-2 text-center font-mono text-xs sm:text-sm">
+                    <div class="text-blue-900 font-bold">
+                        Atualização do Ponteiro de Trás: $\text{tras} = (\text{tras} + 1) \pmod N$
+                    </div>
+                    <div class="text-blue-900 font-bold">
+                        Atualização do Ponteiro de Frente: $\text{frente} = (\text{frente} + 1) \pmod N$
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 text-xs text-slate-700">
+                    <p><strong class="text-slate-900">Como diferenciar Fila Vazia de Fila Cheia em Vetor Circular?</strong></p>
+                    <p>Se $\text{frente} == \text{tras}$, a fila pode estar vazia ou completamente cheia. Para resolver essa ambiguidade, existem duas estratégias aceitas em concursos:</p>
+                    <ul class="list-disc list-inside pl-2 space-y-1 text-slate-800">
+                        <li><strong>Estratégia 1 (Contador de Elementos):</strong> Mantém uma variável <code class="font-bold text-blue-900">count</code>. Fila vazia se $\text{count} == 0$; cheia se $\text{count} == N$.</li>
+                        <li><strong>Estratégia 2 (Deixar 1 posição vaga):</strong> Sacrifica uma posição do vetor. Fila vazia se $\text{frente} == \text{tras}$. Fila cheia se $(\text{tras} + 1) \pmod N == \text{frente}$.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Queue Applications -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Aplicações Práticas de Filas em Sistemas Operacionais e Algoritmos</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Escalonamento de CPU (Round-Robin):</strong> Fila de processos prontos aguardando fatia de tempo de processamento.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Spooling de Impressão:</strong> Fila de documentos aguardando liberação da impressora física.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Buffers de E/S (Teclado, Redes):</strong> Armazenamento de pacotes e dados no formato FIFO.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+                        <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                        <span><strong>Busca em Largura (BFS em Grafos/Árvores):</strong> Varredura por níveis utiliza fila FIFO para gerenciar vértices visitados.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 4: Alocação Sequencial vs. Alocação Encadeada -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">4</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Organização de Memória: Sequencial (Vetores) vs. Encadeada (Ponteiros)</h2>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-700">
+                A FAURGS explora exaustivamente a diferença entre a <strong class="text-slate-900">visão lógica</strong> do TAD e sua <strong class="text-slate-900">implementação física na memória</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Sequential Allocation Card -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-blue-700"></i>
+                            Alocação Sequencial (Vetores)
+                        </h3>
+                        <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">Memória Contígua</span>
+                    </div>
+
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                        <li>
+                            <strong class="text-slate-900">Contiguidade Física:</strong> Todos os elementos são salvos em blocos de memória consecutivos.
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Acesso Direto por Índice:</strong> Calculado em <span class="grifo-verde">$O(1)$</span> via fórmula de endereço base:
+                            <div class="bg-slate-50 p-2 rounded text-center font-mono text-xs my-1 text-blue-900 font-bold border border-slate-200">
+                                $\text{Endereço}(A[i]) = \text{EndBase} + (i \times \text{TamanhoElemento})$
+                            </div>
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Custo de Deslocamento (Shift):</strong> Inserir ou remover elementos no início ou meio exige mover todos os elementos posteriores, gerando custo <span class="grifo-vermelho">$O(n)$</span>.
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Tamanho Estático:</strong> Requer definição prévia de capacidade máxima (risco de <span class="grifo-vermelho">Overflow</span> ou desperdício de espaço).
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Linked Allocation Card -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-link text-blue-700"></i>
+                            Alocação Encadeada (Listas/Ponteiros)
+                        </h3>
+                        <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">Memória Heap Dinâmica</span>
+                    </div>
+
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                        <li>
+                            <strong class="text-slate-900">Dispersão Física:</strong> Cada nó é alocado dinamicamente no Heap e contém o dado mais um ou mais ponteiros de ligação (<code class="text-blue-900 font-bold">next</code> / <code class="text-blue-900 font-bold">prev</code>).
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Acesso Sequencial / Sem Índice:</strong> Para acessar o $k$-ésimo nó, é obrigatório percorrer desde a cabeça (<code class="text-slate-900 font-bold">head</code>), gerando custo de busca <span class="grifo-vermelho">$O(n)$</span>.
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Inserção e Remoção $O(1)$:</strong> Se o nó ou ponteiro de contexto já for conhecido, basta reajustar ponteiros sem realizar nenhum deslocamento físico de dados.
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">Overhead de Memória:</strong> Gasto extra com ponteiros (4 a 8 bytes por ligação em cada nó).
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Deep Dive Singly vs Doubly vs Circular Linked Lists -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base border-b border-slate-200 pb-1">
+                    Variações de Listas Encadeadas e a Pegadinha do Ponteiro de Cauda
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <strong class="text-blue-900 font-bold block">Lista Simplesmente Encadeada:</strong>
+                        Navegação estritamente unidirecional. Cada nó possui 1 ponteiro (<code class="text-slate-800 font-mono">proximo</code>).
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <strong class="text-blue-900 font-bold block">Lista Duplamente Encadeada:</strong>
+                        Navegação bidirecional. Cada nó possui 2 ponteiros (<code class="text-slate-800 font-mono">anterior</code> e <code class="text-slate-800 font-mono">proximo</code>).
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <strong class="text-blue-900 font-bold block">Lista Circular:</strong>
+                        O último nó possui o ponteiro de próximo apontando para o primeiro nó da lista em vez de <code class="text-slate-800 font-mono">NULL</code>.
+                    </div>
+                </div>
+
+                <!-- Critical FAURGS Trap Highlight -->
+                <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-xs sm:text-sm text-red-950 space-y-1">
+                    <strong class="text-red-900 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        PEGADINHA DE OURO DA FAURGS (Remoção do Fim em Lista Simplesmente Encadeada):
+                    </strong>
+                    <p class="text-slate-800">
+                        Mesmo mantendo um ponteiro direto para a cauda (<code class="font-bold text-slate-900">tail</code>) em uma Lista Simplesmente Encadeada:
+                    </p>
+                    <ul class="list-disc list-inside space-y-0.5 text-slate-900 font-medium pl-1">
+                        <li><strong>Inserção no Fim:</strong> Custo <span class="grifo-verde font-bold">$O(1)$</span> (basta fazer <code class="font-mono">tail->prox = novo; tail = novo;</code>).</li>
+                        <li><strong>Remoção no Fim:</strong> Custo <span class="grifo-vermelho font-bold">$O(n)$</span>! Porque é preciso atualizar o ponteiro do <em>penúltimo nó</em> para <code class="font-mono">NULL</code>, e em uma lista unidirecional só é possível achar o penúltimo percorrendo a lista desde a cabeça!</li>
+                        <li>Para que a remoção no fim seja <span class="grifo-verde font-bold">$O(1)$</span>, a lista precisa ser <strong>Duplamente Encadeada</strong>!</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Tabela Mestra Comparativa de Complexidade (No Horizontal Scroll) -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">5</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tabela Mestra Comparativa de Operações e Complexidade Big-O</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600">
+                A tabela abaixo foi construída em formato responsivo sem rolagem horizontal para memorização imediata dos tempos assintóticos no pior caso exigidos pela FAURGS.
+            </p>
+
+            <!-- Ultra-Responsive Non-Scroll Table Design -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                <div class="p-3 bg-slate-100 border-b border-slate-200 font-extrabold text-xs sm:text-sm text-slate-800 flex justify-between items-center">
+                    <span><i class="fa-solid fa-bolt text-blue-700 mr-2"></i>Matriz Integrada de Operações e Complexidade</span>
+                    <span class="text-[11px] font-normal text-slate-500">Pior Caso (Big-O)</span>
+                </div>
+
+                <div class="w-full">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-200/70 text-slate-900 border-b border-slate-300 font-bold uppercase text-[10px] sm:text-xs">
+                                <th class="p-2 sm:p-3 border-r border-slate-200 w-[20%]">Estrutura</th>
+                                <th class="p-2 sm:p-3 border-r border-slate-200 w-[15%]">Acesso Por Índice</th>
+                                <th class="p-2 sm:p-3 border-r border-slate-200 w-[20%]">Busca por Valor</th>
+                                <th class="p-2 sm:p-3 border-r border-slate-200 w-[22%]">Inserção / Remoção (Início)</th>
+                                <th class="p-2 sm:p-3 w-[23%]">Inserção / Remoção (Fim)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-800">
+                            <!-- Array / Lista Sequencial -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-bold bg-slate-50/60">
+                                    Vetor / Lista Sequencial
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono text-amber-800 bg-amber-50/20">
+                                    $O(n)$ <span class="text-[10px] text-slate-500 block">(deslocamento)</span>
+                                </td>
+                                <td class="p-2 sm:p-3 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$ <span class="text-[10px] text-slate-500 block font-normal">(sem deslocamento)</span>
+                                </td>
+                            </tr>
+
+                            <!-- Pilha -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-bold bg-slate-50/60">
+                                    Pilha (Stack)
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 text-slate-400 italic font-mono">
+                                    N/A
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/20" colspan="2">
+                                    $O(1)$ <span class="text-[10px] font-normal text-slate-600">(Operações PUSH / POP exclusivas no Topo)</span>
+                                </td>
+                            </tr>
+
+                            <!-- Fila Circular -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-bold bg-slate-50/60">
+                                    Fila Circular
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 text-slate-400 italic font-mono">
+                                    N/A
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$ <span class="text-[10px] text-slate-500 block font-normal">(Remoção Frente)</span>
+                                </td>
+                                <td class="p-2 sm:p-3 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$ <span class="text-[10px] text-slate-500 block font-normal">(Inserção Trás)</span>
+                                </td>
+                            </tr>
+
+                            <!-- Lista Simples Encadeada -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-bold bg-slate-50/60">
+                                    Lista Simples Encadeada
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono text-amber-800">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$
+                                </td>
+                                <td class="p-2 sm:p-3 font-mono">
+                                    Ins: <strong class="text-emerald-700">$O(1)$</strong> (c/ tail)<br>
+                                    Rem: <strong class="text-red-700">$O(n)$</strong> (c/ tail)
+                                </td>
+                            </tr>
+
+                            <!-- Lista Dupla Encadeada -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-bold bg-slate-50/60">
+                                    Lista Dupla Encadeada
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono text-amber-800">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono">
+                                    $O(n)$
+                                </td>
+                                <td class="p-2 sm:p-3 border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$
+                                </td>
+                                <td class="p-2 sm:p-3 font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                                    $O(1)$ <span class="text-[10px] text-slate-500 block font-normal">(com ponteiro tail)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Pseudocódigos e Operações Críticas para Teste de Mesa -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">6</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pseudocódigos e Algoritmos Essenciais para Teste de Mesa</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600">
+                Questões da FAURGS frequentemente apresentam trechos de pseudocódigo ou linguagem C e pedem para indicar o resultado final da estrutura ou apontar erros de ponteiros.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Stack Pseudocode Block -->
+                <div class="border border-slate-200 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs space-y-2">
+                    <div class="text-amber-400 font-bold border-b border-slate-700 pb-1 flex justify-between">
+                        <span>PUSH e POP em Pilha Sequencial</span>
+                        <span class="text-slate-400 font-normal">C / Pseudocódigo</span>
+                    </div>
+<pre class="text-slate-200 leading-relaxed overflow-x-auto">
+// PUSH (Empilhar)
+funcao push(Pilha P, valor v):
+    se P.topo == TAM_MAX - 1 então:
+        erro("Overflow: Pilha Cheia")
+    senao:
+        P.topo = P.topo + 1
+        P.vetor[P.topo] = v
+
+// POP (Desempilhar)
+funcao pop(Pilha P):
+    se P.topo == -1 então:
+        erro("Underflow: Pilha Vazia")
+    senao:
+        valor = P.vetor[P.topo]
+        P.topo = P.topo - 1
+        retorne valor
+</pre>
+                </div>
+
+                <!-- Circular Queue Pseudocode Block -->
+                <div class="border border-slate-200 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs space-y-2">
+                    <div class="text-amber-400 font-bold border-b border-slate-700 pb-1 flex justify-between">
+                        <span>ENQUEUE e DEQUEUE em Fila Circular</span>
+                        <span class="text-slate-400 font-normal">C / Pseudocódigo</span>
+                    </div>
+<pre class="text-slate-200 leading-relaxed overflow-x-auto">
+// ENQUEUE (Enfileirar)
+funcao enqueue(Fila F, valor v):
+    se (F.tras + 1) % N == F.frente então:
+        erro("Overflow: Fila Circular Cheia")
+    senao:
+        F.vetor[F.tras] = v
+        F.tras = (F.tras + 1) % N
+
+// DEQUEUE (Desenfileirar)
+funcao dequeue(Fila F):
+    se F.frente == F.tras então:
+        erro("Underflow: Fila Vazia")
+    senao:
+        valor = F.vetor[F.frente]
+        F.frente = (F.frente + 1) % N
+        retorne valor
+</pre>
+                </div>
+
+            </div>
+
+            <!-- Linked List Insertion Pseudocode -->
+            <div class="border border-slate-200 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs space-y-2">
+                <div class="text-amber-400 font-bold border-b border-slate-700 pb-1 flex justify-between">
+                    <span>Inserção no Início de Lista Simplesmente Encadeada (Atenção para Ordem dos Ponteiros)</span>
+                    <span class="text-slate-400 font-normal">C / Ponteiros</span>
+                </div>
+<pre class="text-slate-200 leading-relaxed overflow-x-auto">
+funcao inserirInicio(Lista L, valor v):
+    No novo = alocarNovoNo()
+    novo->dado = v
+    
+    // ORDEM CRÍTICA: Primeiro aponta o novo nó para a cabeça atual!
+    novo->proximo = L.cabeca 
+    
+    // Depois atualiza a cabeça para ser o novo nó!
+    L.cabeca = novo
+    
+// ERRO CLÁSSICO EM QUESTÕES FAURGS: Se inverte as duas linhas acima, perde-se o ponteiro do resto da lista!
+</pre>
+            </div>
+        </section>
+
+        <!-- Section 7: Guia Antipegadinha FAURGS (10 Pegadinhas Recorrentes) -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">7</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Análise de Tendências e Guia Antipegadinha FAURGS</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600">
+                A banca FAURGS constrói distratores baseados em ambiguidades conceituais. Abaixo estão os 10 "peguinhas" mais recorrentes mapeados das últimas provas de docentes EBTT e TI.
+            </p>
+
+            <div class="space-y-3">
+                
+                <!-- Trap 1 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 1</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Linearidade Lógica x Contiguidade Física</h3>
+                    </div>
+                    <p class="text-xs text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                        ❌ <strong>Afirmativa Falsa:</strong> "Listas encadeadas não são estruturas lineares porque seus nós estão espalhados na memória Heap."
+                    </p>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> A linearidade diz respeito à relação sequencial lógica (cada nó possui 1 antecessor e 1 sucessor). Listas encadeadas SÃO estruturas lineares.
+                    </p>
+                </div>
+
+                <!-- Trap 2 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 2</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Troca de Disciplinas (LIFO vs. FIFO)</h3>
+                    </div>
+                    <p class="text-xs text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                        ❌ <strong>Afirmativa Falsa:</strong> "Uma fila opera sob a política LIFO para garantir que a requisição mais recente seja processada primeiro."
+                    </p>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Fila é estritamente <span class="grifo">FIFO (First-In, First-Out)</span>. Pilha é que opera sob <span class="grifo">LIFO (Last-In, First-Out)</span>.
+                    </p>
+                </div>
+
+                <!-- Trap 3 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 3</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Número Mínimo de Ponteiros de Controle</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Uma Pilha exige apenas <strong>1 ponteiro</strong> (<code class="font-bold text-blue-900">Topo</code>). Uma Fila exige obrigatoriamente no mínimo <strong>2 ponteiros</strong> (<code class="font-bold text-blue-900">Frente</code> e <code class="font-bold text-blue-900">Trás</code>).
+                    </p>
+                </div>
+
+                <!-- Trap 4 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 4</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Remoção na Cauda em Lista Simplesmente Encadeada</h3>
+                    </div>
+                    <p class="text-xs text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                        ❌ <strong>Afirmativa Falsa:</strong> "Tendo um ponteiro para o último elemento (tail) de uma lista simplesmente encadeada, o custo de remoção desse último elemento é O(1)."
+                    </p>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> É <span class="grifo-vermelho font-bold">$O(n)$</span>! Porque para remover o último elemento é preciso atualizar o ponteiro do penúltimo nó para <code class="font-mono">NULL</code>, exigindo percurso desde o início.
+                    </p>
+                </div>
+
+                <!-- Trap 5 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 5</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Deslocamento de Memória em Vetores</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> A inserção ou remoção na <strong>posição 0</strong> de um vetor de tamanho $n$ exige mover $n-1$ elementos, custando <span class="grifo-vermelho">$O(n)$</span>.
+                    </p>
+                </div>
+
+                <!-- Trap 6 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 6</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Registrador SP e Pilha Decrescente</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Em pilhas de execução de arquitetura x86 (pilha decrescente), a operação <code class="font-bold text-blue-900">PUSH</code> <strong>subtrai/decremenata</strong> o Stack Pointer (SP), enquanto o <code class="font-bold text-blue-900">POP</code> <strong>soma/incrementa</strong> o SP.
+                    </p>
+                </div>
+
+                <!-- Trap 7 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 7</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Busca Binária vs. Lista Encadeada</h3>
+                    </div>
+                    <p class="text-xs text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                        ❌ <strong>Afirmativa Falsa:</strong> "Podemos aplicar busca binária com custo O(log n) diretamente sobre uma Lista Encadeada ordenada."
+                    </p>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Não! A busca binária exige acesso direto ao elemento central em $O(1)$. Como listas encadeadas exigem busca sequencial $O(n)$, o custo da busca binária degenera para <span class="grifo-vermelho">$O(n)$</span>.
+                    </p>
+                </div>
+
+                <!-- Trap 8 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 8</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Aritmética Modular de Fila Circular</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Lembrar a fórmula do próximo índice em vetor circular: <code class="font-bold text-blue-900 font-mono">index = (index + 1) % N</code>.
+                    </p>
+                </div>
+
+                <!-- Trap 9 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 9</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Condições de Underflow vs. Overflow</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> <span class="grifo-vermelho">Underflow</span> ocorre ao retirar de uma estrutura vazia. <span class="grifo">Overflow</span> ocorre ao inserir em uma estrutura sequencial que atingiu a capacidade limite $N$.
+                    </p>
+                </div>
+
+                <!-- Trap 10 -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-1.5 hover:border-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2 py-0.5 rounded">Pegadinha 10</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Ordem de Atualização dos Ponteiros na Inserção</h3>
+                    </div>
+                    <p class="text-xs text-slate-700">
+                        <span class="grifo-verde">Certo:</span> Ao inserir um novo nó na cabeça de uma lista, deve-se apontar primeiro o ponteiro <code class="font-mono text-blue-900">novo->proximo = cabeca</code> antes de fazer <code class="font-mono text-blue-900">cabeca = novo</code>. Inverter essa ordem apaga a referência de todos os nós existentes na lista.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 8: Checklist de Véspera e Flashcards de Fixação Rápida -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+                <span class="bg-blue-900 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">8</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Checklist de Véspera: Flashcards de Memorização</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                
+                <!-- Card 1 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Pilha (Stack)</span>
+                    <p class="text-xs text-slate-800">
+                        <span class="grifo">LIFO</span> $\rightarrow$ Topo único $\rightarrow$ 1 Ponteiro $\rightarrow$ Call Stack, RPN, Parênteses, Desfazer.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Fila (Queue)</span>
+                    <p class="text-xs text-slate-800">
+                        <span class="grifo">FIFO</span> $\rightarrow$ 2 Ponteiros (Frente/Trás) $\rightarrow$ Escalonador CPU, Spool Impressão, BFS.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Alocação Sequencial</span>
+                    <p class="text-xs text-slate-800">
+                        Memória contígua $\rightarrow$ Acesso por índice <span class="grifo-verde">$O(1)$</span> $\rightarrow$ Inserção/Remoção no início tem custo de shift <span class="grifo-vermelho">$O(n)$</span>.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Alocação Encadeada</span>
+                    <p class="text-xs text-slate-800">
+                        Nós no Heap $\rightarrow$ Sem deslocamento $\rightarrow$ Inserção/Remoção <span class="grifo-verde">$O(1)$ no nó conhecido</span> $\rightarrow$ Busca por índice <span class="grifo-vermelho">$O(n)$</span>.
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Fila Circular</span>
+                    <p class="text-xs font-mono text-slate-800">
+                        $\text{pos} = (\text{pos} + 1) \pmod N$
+                    </p>
+                    <p class="text-[11px] text-slate-600 mt-0.5">
+                        Elimina movimentação física de elementos e resolve a falsa fila cheia.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 hover:bg-white transition-colors space-y-1 shadow-sm">
+                    <span class="text-[10px] uppercase font-extrabold text-blue-700 tracking-wider">Pilha Decrescente</span>
+                    <p class="text-xs text-slate-800">
+                        <code class="text-blue-900 font-bold">PUSH</code> <strong>subtrai</strong> endereço do SP ($\text{SP}-1$). <code class="text-blue-900 font-bold">POP</code> <strong>soma</strong> endereço ao SP ($\text{SP}+1$).
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CTA Section to Navigate to questions.html -->
+        <section class="no-print pt-8 border-t border-slate-200 text-center space-y-4">
+            <div class="max-w-xl mx-auto space-y-2">
+                <h3 class="text-xl font-bold text-slate-900">Pronto para validar seus conhecimentos?</h3>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Acesse o módulo de questões para praticar a resolução de itens inéditos e anteriores no estilo da banca FAURGS.
+                </p>
+            </div>
+            
+            <a href="questoes11.html" class="inline-flex items-center justify-center gap-3 bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-base px-8 py-4 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                <i class="fa-solid fa-file-pen text-lg"></i>
+                <span>Ir para Banco de Questões (questoes.html)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12">
+        <div class="max-w-5xl mx-auto px-4 space-y-1">
+            <p class="font-medium text-slate-700">Material de Estudo Integrado e Aula Didática - Concurso IFSC EBTT (Banca FAURGS)</p>
+            <p>Estruturas de Dados Lineares: Pilhas, Filas e Listas Sequenciais e Encadeadas.</p>
+        </div>
+    </footer>
+
+    <!-- JS for changing audio source dynamically -->
+    <script>
+        function changeAudioFile() {
+            const currentName = document.getElementById('fileNameDisplay').innerText;
+            const newName = prompt("Digite o nome ou caminho do seu arquivo de áudio MP3 (ex: aula_faurgs.mp3):", currentName);
+            if (newName && newName.trim() !== "") {
+                const cleanName = newName.trim();
+                document.getElementById('fileNameDisplay').innerText = cleanName;
+                const audioPlayer = document.getElementById('mainAudioPlayer');
+                const audioSource = document.getElementById('audioSource');
+                
+                audioSource.src = cleanName;
+                audioPlayer.load();
+            }
+        }
+    </script>
+</body>
+</html>

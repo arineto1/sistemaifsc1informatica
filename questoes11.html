@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-stone-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz FAURGS - Estruturas Lineares</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        paper: '#FAF9F6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f6f2; /* Soft warm light background for low eye strain */
+            color: #27272a;
+        }
+        .code-inline {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #f1f1ee;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+            color: #1e3a8a;
+            border: 1px solid #e2e2dd;
+        }
+        .math-notation {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            color: #2b4c7e;
+            font-weight: 600;
+        }
+        /* Custom scrollbar for smooth reading */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f6f2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1aa;
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col text-stone-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-stone-50/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-600 text-white rounded-lg shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-stone-900 tracking-tight leading-tight">Simulado Banca FAURGS</h1>
+                    <p class="text-xs text-stone-500 font-medium">Estruturas Lineares • Pilhas, Filas e Listas</p>
+                </div>
+            </div>
+
+            <!-- Progress & Actions -->
+            <div class="flex items-center gap-3">
+                <div id="progress-text" class="text-xs font-semibold text-stone-600 bg-stone-200/60 px-3 py-1.5 rounded-full border border-stone-300/50">
+                    0 / 10 Respondidas
+                </div>
+                <button id="btn-submit-top" onclick="submitQuiz()" class="hidden sm:inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm">
+                    Finalizar Quiz
+                </button>
+            </div>
+        </div>
+        
+        <!-- Interactive Progress Bar -->
+        <div class="w-full bg-stone-200 h-1.5">
+            <div id="progress-bar" class="bg-blue-600 h-1.5 w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- Intro Box -->
+        <div class="bg-white rounded-xl p-6 border border-stone-200/80 shadow-sm">
+            <h2 class="text-lg font-semibold text-stone-900 mb-2">Instruções do Simulado</h2>
+            <p class="text-stone-600 text-sm leading-relaxed mb-4">
+                Este simulado contém exatamente as 10 questões originais da banca **FAURGS** sobre **Estruturas Lineares** (Pilhas, Filas, Listas Encadeadas e Sequenciais). Responda a todas as perguntas e clique em **"Finalizar e Ver Gabarito"** ao final para conferir sua pontuação e acessar as resoluções detalhadas passo a passo.
+            </p>
+            <div class="flex flex-wrap gap-4 text-xs font-medium text-stone-500 border-t border-stone-100 pt-3">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span> Questões: 10
+                </span>
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> Banca: FAURGS
+                </span>
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Modo Leitura Confortável
+                </span>
+            </div>
+        </div>
+
+        <!-- Global Results Summary Banner (Hidden by default) -->
+        <div id="results-summary" class="hidden bg-white border border-stone-200 rounded-xl p-6 shadow-md transition-all">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-stone-100 pb-6 mb-6">
+                <div class="text-center sm:text-left">
+                    <span id="score-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-blue-100 text-blue-800">
+                        Resultado Parcial
+                    </span>
+                    <h3 class="text-2xl font-bold text-stone-900" id="score-title">Desempenho no Simulado</h3>
+                    <p class="text-stone-600 text-sm mt-1" id="score-subtitle">Confira abaixo o detalhamento de cada questão e suas resoluções.</p>
+                </div>
+                
+                <div class="flex items-center gap-4 bg-stone-50 p-4 rounded-xl border border-stone-200/60">
+                    <div class="text-center">
+                        <div class="text-3xl font-extrabold text-stone-900" id="correct-count">0</div>
+                        <div class="text-xs text-stone-500 font-medium">Acertos</div>
+                    </div>
+                    <div class="h-8 w-px bg-stone-300"></div>
+                    <div class="text-center">
+                        <div class="text-3xl font-extrabold text-stone-900" id="incorrect-count">0</div>
+                        <div class="text-xs text-stone-500 font-medium">Erros</div>
+                    </div>
+                    <div class="h-8 w-px bg-stone-300"></div>
+                    <div class="text-center">
+                        <div class="text-3xl font-extrabold text-blue-600" id="percentage-score">0%</div>
+                        <div class="text-xs text-stone-500 font-medium">Aproveitamento</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons post submission -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <button onclick="filterQuestions('all')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-800 text-white shadow-sm" id="btn-filter-all">
+                        Todas (10)
+                    </button>
+                    <button onclick="filterQuestions('wrong')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200" id="btn-filter-wrong">
+                        Apenas Erros
+                    </button>
+                    <button onclick="filterQuestions('correct')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200" id="btn-filter-correct">
+                        Apenas Acertos
+                    </button>
+                </div>
+
+                <button onclick="resetQuiz()" class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 hover:text-stone-900 px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refazer Simulado
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Questions List Container -->
+        <div id="quiz-container" class="space-y-6">
+            <!-- Questions rendered via JavaScript -->
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div id="bottom-actions" class="bg-white rounded-xl p-6 border border-stone-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <h4 class="font-bold text-stone-900 text-base">Pronto para conferir seus resultados?</h4>
+                <p class="text-stone-500 text-xs mt-0.5">Certifique-se de responder todas as 10 questões para obter uma avaliação completa.</p>
+            </div>
+            <button id="btn-submit-bottom" onclick="submitQuiz()" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all shadow-sm hover:shadow text-sm text-center">
+                Finalizar Quiz e Ver Resoluções
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-200/60 border-t border-stone-300/60 py-6 mt-12 text-center text-xs text-stone-500">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>Simulado de Fixação - Algoritmos e Estruturas de Dados • Padrão Banca FAURGS</p>
+            <p class="mt-1 text-stone-400">Desenvolvido com foco na legibilidade e experiência de estudo de longa duração.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Full Question Data from FAURGS Document
+        const questionsData = [
+            {
+                id: 1,
+                statement: `Considere as afirmações abaixo sobre o funcionamento e a terminologia associada à estrutura de dados do tipo pilha.<br><br>
+                <strong>I -</strong> A pilha é uma estrutura linear regida pela política LIFO (<em>Last-In, First-Out</em>), na qual tanto a inserção de novos elementos quanto a remoção de elementos existentes ocorrem exclusivamente na extremidade superior, denominada topo.<br>
+                <strong>II -</strong> O resultado de uma tentativa inválida de remover ou acessar um elemento em uma pilha que se encontra totalmente vazia é denominado <em>underflow</em>.<br>
+                <strong>III -</strong> Em uma implementação de pilha por meio de alocação sequencial (vetor), o acesso ao elemento localizado no topo possui complexidade temporal de <span class="math-notation">O(n)</span>, em virtude da necessidade de deslocar todos os elementos armazenados na estrutura.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e II." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "C",
+                resolution: `
+                    <p class="mb-2"><strong>Análise Detalhada:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>Assertiva I (Correta):</strong> A pilha é uma estrutura linear regida pela disciplina LIFO (<em>Last-In, First-Out</em>). Todas as operações de inserção (<span class="code-inline">push</span>) e remoção (<span class="code-inline">pop</span>) ocorrem na extremidade superior designada como topo.</li>
+                        <li><strong>Assertiva II (Correta):</strong> A condição de erro denominada <em>underflow</em> ocorre ao tentar remover ou consultar elementos em uma pilha vazia.</li>
+                        <li><strong>Assertiva III (Incorreta):</strong> Em arranjos sequenciais com um marcador de índice para o topo, o acesso ao topo ocorre em tempo constante <span class="math-notation">O(1)</span>, pois não requer o deslocamento dos elementos subjacentes.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: Estão corretas apenas as afirmações I e II. (Gabarito C)</p>
+                `
+            },
+            {
+                id: 2,
+                statement: `Preencha as lacunas do texto abaixo sobre a implementação de filas em memória.<br><br>
+                <em>A estrutura de dados ______ é uma lista linear em que todas as inserções são realizadas em um extremo da estrutura (fim), e todas as retiradas são realizadas no outro extremo (início), caracterizando o funcionamento ______. Uma implementação por meio de arranjos sequenciais é frequentemente circular, delimitada pelos apontadores "Frente" e "Trás". Para inserir um item, move-se o apontador ______ uma posição no sentido horário; para retirar um item, move-se o apontador ______ uma posição no sentido horário.</em><br><br>
+                Assinale a alternativa que preenche correta e respectivamente as lacunas do texto acima.`,
+                options: [
+                    { letter: "A", text: "fila – FIFO – Trás – Frente" },
+                    { letter: "B", text: "pilha – LIFO – Topo – Base" },
+                    { letter: "C", text: "fila – LIFO – Frente – Trás" },
+                    { letter: "D", text: "lista encadeada – FIFO – Ponteiro – Nó" },
+                    { letter: "E", text: "pilha – FIFO – Trás – Frente" }
+                ],
+                correctAnswer: "A",
+                resolution: `
+                    <p class="mb-2"><strong>Análise Detalhada:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>Primeira e Segunda Lacunas:</strong> A estrutura descrita é a <strong>fila</strong>, cujo modelo de ordenação é o <strong>FIFO</strong> (<em>First-In, First-Out</em>), no qual os itens entram pelo fim e saem pelo início.</li>
+                        <li><strong>Terceira e Quarta Lacunas:</strong> Em vetores circulares, as inserções incrementam o ponteiro de <strong>Trás</strong> (ou <em>Rear/Tail</em>) e as remoções incrementam o ponteiro de <strong>Frente</strong> (ou <em>Front/Head</em>).</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: A sequência correta para o preenchimento das lacunas é: fila – FIFO – Trás – Frente. (Gabarito A)</p>
+                `
+            },
+            {
+                id: 3,
+                statement: `Em relação às características de organização de memória sequencial (vetores/arranjos) e organização encadeada (listas encadeadas), assinale a alternativa CORRETA.`,
+                options: [
+                    { letter: "A", text: "A alocação encadeada exige que os elementos ocupem posições de memória fisicamente contíguas, o que possibilita o acesso direto indexado a qualquer posição em tempo O(1)." },
+                    { letter: "B", text: "Listas encadeadas são estruturas dinâmicas que encadeiam seus elementos através de ponteiros, nos quais cada nó armazena o dado e a referência para o próximo elemento, dispensando a reserva de espaço rígida e prévia exigida pelos vetores." },
+                    { letter: "C", text: "Em vetores estáticos, a inserção de um novo elemento na primeira posição (índice 0) é efetuada em tempo constante O(1), pois não requer movimentação dos demais elementos já armazenados." },
+                    { letter: "D", text: "Listas simplesmente encadeadas permitem a navegação bidirecional eficiente (para frente e para trás) a partir de qualquer nó, pois mantêm implicitamente dois ponteiros em cada elemento." },
+                    { letter: "E", text: "A principal vantagem da alocação sequencial sobre a encadeada é a eliminação total de limites de capacidade, permitindo que o vetor cresça indefinidamente sem necessidade de realocação." }
+                ],
+                correctAnswer: "B",
+                resolution: `
+                    <p class="mb-2"><strong>Análise das Alternativas:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>A (Incorreta):</strong> A alocação encadeada utiliza posições não contíguas de memória, o que impede o acesso indexado direto em tempo <span class="math-notation">O(1)</span>.</li>
+                        <li><strong>B (Correta):</strong> As listas encadeadas são dinâmicas e vinculam seus elementos por ponteiros. Cada nó armazena o valor do dado e a referência de memória para o próximo elemento, dispensando o dimensionamento prévio fixo dos vetores.</li>
+                        <li><strong>C (Incorreta):</strong> A inserção no início de um vetor estático exige o deslocamento à direita de todos os elementos contíguos, incorrendo em complexidade <span class="math-notation">O(n)</span>.</li>
+                        <li><strong>D (Incorreta):</strong> Listas simplesmente encadeadas possuem apenas um ponteiro por nó (apontando para o nó subsequente). Para navegação bidirecional exige-se encadeamento duplo.</li>
+                        <li><strong>E (Incorreta):</strong> Vetores estáticos não possuem capacidade ilimitada; ao atingirem o limite pré-alocado, exigem rotinas de cópia e realocação.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Gabarito: B</p>
+                `
+            },
+            {
+                id: 4,
+                statement: `Sistemas operacionais e aplicações computacionais utilizam estruturas de dados lineares para gerenciar o fluxo de execução e a ordenação de tarefas. Considere os três cenários operacionais abaixo:<br><br>
+                1. Mecanismo de reversão de operações (<em>Undo</em> / "Desfazer") em editores de texto, no qual a última alteração realizada pelo usuário deve ser a primeira a ser cancelada.<br>
+                2. Gerenciamento do spooling de impressão em uma rede corporativa, no qual os documentos enviados pelos usuários devem ser impressos estritamente na ordem em que deram entrada no sistema.<br>
+                3. Controle do encadeamento de chamadas de funções e alocação de variáveis locais em linguagens de programação (pilha de execução ou <em>call stack</em>).<br><br>
+                Assinale a alternativa que associa correta e respectivamente cada cenário à estrutura de dados linear correspondente.`,
+                options: [
+                    { letter: "A", text: "1. Pilha – 2. Fila – 3. Pilha" },
+                    { letter: "B", text: "1. Fila – 2. Pilha – 3. Fila" },
+                    { letter: "C", text: "1. Pilha – 2. Pilha – 3. Fila" },
+                    { letter: "D", text: "1. Fila – 2. Fila – 3. Pilha" },
+                    { letter: "E", text: "1. Lista Encadeada – 2. Pilha – 3. Fila" }
+                ],
+                correctAnswer: "A",
+                resolution: `
+                    <p class="mb-2"><strong>Análise dos Cenários:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>Cenário 1 (Desfazer / Undo):</strong> O cancelamento da última ação realizada baseia-se na política LIFO, implementada via <strong>Pilha</strong>.</li>
+                        <li><strong>Cenário 2 (Spooling de Impressão):</strong> A ordem de chegada dos arquivos de impressão garante que o primeiro documento submetido seja o primeiro a ser impresso, seguindo a lógica FIFO de uma <strong>Fila</strong>.</li>
+                        <li><strong>Cenário 3 (Pilha de Execução / Call Stack):</strong> O gerenciamento de chamadas de funções armazena contextos de execução de modo que a última função chamada seja a primeira a ser desempilhada ao término de seu escopo, caracterizando o uso de <strong>Pilha</strong>.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: A associação correta é 1. Pilha – 2. Fila – 3. Pilha. (Gabarito A)</p>
+                `
+            },
+            {
+                id: 5,
+                statement: `Sobre o funcionamento de estruturas de dados lineares e suas operações fundamentais, assinale a afirmação CORRETA.`,
+                options: [
+                    { letter: "A", text: "Em uma fila simplesmente encadeada que mantém ponteiros explícitos para o início (head) e para o fim (tail), tanto a inserção no fim (enqueue) quanto a remoção do início (dequeue) apresentam complexidade temporal O(1)." },
+                    { letter: "B", text: "Em uma pilha mantida por um vetor sequencial, a inserção de um elemento no topo exige o percurso completo de todos os itens anteriores, resultando em complexidade O(n)." },
+                    { letter: "C", text: "Em uma fila, o primeiro elemento a ser inserido será o último a ser retirado, uma vez que as adições e remoções são realizadas exclusivamente no início da estrutura." },
+                    { letter: "D", text: "A busca por um valor específico em uma lista encadeada não ordenada possui complexidade temporal de O(1), pois o ponteiro inicial indica diretamente a posição exata do registro procurado." },
+                    { letter: "E", text: "O acesso aleatório ao k-ésimo elemento de uma lista simplesmente encadeada de tamanho n ocorre com a mesma eficiência de tempo constante O(1) verificada em vetores." }
+                ],
+                correctAnswer: "A",
+                resolution: `
+                    <p class="mb-2"><strong>Análise das Alternativas:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>A (Correta):</strong> Ao manter o ponteiro <span class="code-inline">head</span> (início) e o ponteiro <span class="code-inline">tail</span> (fim), a inserção no fim faz <span class="code-inline">tail.proximo = novo_no</span> em <span class="math-notation">O(1)</span> e a remoção no início faz <span class="code-inline">head = head.proximo</span> em <span class="math-notation">O(1)</span>.</li>
+                        <li><strong>B (Incorreta):</strong> Em uma pilha sequencial, a inserção no topo realiza-se atualizando o índice <span class="code-inline">topo = topo + 1</span> e atribuindo o elemento no índice correspondente, operação efetuada em tempo constante <span class="math-notation">O(1)</span>.</li>
+                        <li><strong>C (Incorreta):</strong> Em filas, o primeiro elemento inserido será o <em>primeiro</em> a ser retirado (FIFO), e as operações de inserção e remoção ocorrem em pontas opostas.</li>
+                        <li><strong>D (Incorreta):</strong> A busca por um valor em lista encadeada exige o percurso nó a nó a partir da cabeça, resultando em <span class="math-notation">O(n)</span>.</li>
+                        <li><strong>E (Incorreta):</strong> O acesso ao k-ésimo elemento em listas encadeadas requer a navegação por k ponteiros, totalizando tempo linear <span class="math-notation">O(k)</span>.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Gabarito: A</p>
+                `
+            },
+            {
+                id: 6,
+                statement: `Considere uma lista duplamente encadeada não circular composta pelos nós <span class="code-inline">A</span>, <span class="code-inline">P</span> e <span class="code-inline">B</span>, dispostos sequencialmente de modo que <span class="code-inline">A</span> antecede <span class="code-inline">P</span>, e <span class="code-inline">P</span> antecede <span class="code-inline">B</span>.<br><br>
+                Para remover o nó <span class="code-inline">P</span> da estrutura e manter a integridade do encadeamento entre <span class="code-inline">A</span> e <span class="code-inline">B</span>, quais atualizações de ponteiros devem ser executadas?`,
+                options: [
+                    { letter: "A", text: "O ponteiro próximo do nó A deve passar a apontar para B, e o ponteiro anterior do nó B deve passar a apontar para A." },
+                    { letter: "B", text: "O ponteiro próximo do nó P deve ser atribuído ao ponteiro anterior do nó A." },
+                    { letter: "C", text: "O ponteiro anterior do nó A deve ser redirecionado para o nó B, mantendo o ponteiro próximo de B inalterado." },
+                    { letter: "D", text: "A lista deve ser percorrida desde o topo da pilha até que todos os nós subsequentes a B sejam deslocados uma posição à esquerda na memória física." },
+                    { letter: "E", text: "O ponteiro próximo de B deve passar a apontar para A, convertendo a lista em uma estrutura circular." }
+                ],
+                correctAnswer: "A",
+                resolution: `
+                    <p class="mb-2"><strong>Estrutura Inicial:</strong> <span class="code-inline">A ⇄ P ⇄ B</span></p>
+                    <p class="mb-2">Para isolar e remover o nó <span class="code-inline">P</span> sem interromper a continuidade da lista duplamente encadeada, deve-se vincular a saída do nó <span class="code-inline">A</span> diretamente ao nó <span class="code-inline">B</span> e a entrada anterior do nó <span class="code-inline">B</span> diretamente ao nó <span class="code-inline">A</span>.</p>
+                    <p class="font-mono text-xs bg-stone-100 p-2.5 rounded border border-stone-200 text-stone-800 my-2">
+                        1. A.proximo = P.proximo (o ponteiro próximo de A passa a indicar B)<br>
+                        2. B.anterior = P.anterior (o ponteiro anterior de B passa a indicar A)
+                    </p>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: A alternativa A expressa corretamente as operações necessárias. (Gabarito A)</p>
+                `
+            },
+            {
+                id: 7,
+                statement: `Considere uma pilha <span class="code-inline">P</span> e uma fila <span class="code-inline">F</span>, ambas inicialmente vazias. Um algoritmo executa rigorosamente a seguinte sequência de operações contendo comandos de pilha (<span class="code-inline">Push</span> para inserir, <span class="code-inline">Pop</span> para remover) e de fila (<span class="code-inline">Enqueue</span> para enfileirar, <span class="code-inline">Dequeue</span> para desenfileirar):<br><br>
+                <div class="font-mono text-xs bg-stone-100 p-3 rounded-lg border border-stone-200 text-stone-800 space-y-1 my-2">
+                    1. Push(P, 10)<br>
+                    2. Push(P, 20)<br>
+                    3. Enqueue(F, Pop(P))<br>
+                    4. Push(P, 30)<br>
+                    5. Enqueue(F, 40)<br>
+                    6. Push(P, Dequeue(F))<br>
+                    7. Push(P, 50)
+                </div>
+                Ao final da execução do algoritmo, os elementos localizados no topo da pilha <span class="code-inline">P</span> e no início da fila <span class="code-inline">F</span> são, respectivamente:`,
+                options: [
+                    { letter: "A", text: "50 e 40." },
+                    { letter: "B", text: "30 e 20." },
+                    { letter: "C", text: "50 e 20." },
+                    { letter: "D", text: "20 e 40." },
+                    { letter: "E", text: "10 e 30." }
+                ],
+                correctAnswer: "A",
+                resolution: `
+                    <p class="mb-2"><strong>Rastreamento Passo a Passo:</strong></p>
+                    <ol class="list-decimal pl-5 space-y-1 text-stone-700 font-mono text-xs">
+                        <li>Push(P, 10) → P = [10] (Topo: 10)</li>
+                        <li>Push(P, 20) → P = [10, 20] (Topo: 20)</li>
+                        <li>Pop(P) remove 20. Enqueue(F, 20) → P = [10]; F = [20] (Início: 20, Fim: 20)</li>
+                        <li>Push(P, 30) → P = [10, 30] (Topo: 30)</li>
+                        <li>Enqueue(F, 40) → F = [20, 40] (Início: 20, Fim: 40)</li>
+                        <li>Dequeue(F) remove 20 da fila. Push(P, 20) → P = [10, 30, 20] (Topo: 20); F = [40]</li>
+                        <li>Push(P, 50) → P = [10, 30, 20, 50] (Topo: 50)</li>
+                    </ol>
+                    <p class="mt-3 text-sm">
+                        • Topo da Pilha P: <strong>50</strong><br>
+                        • Início da Fila F: <strong>40</strong>
+                    </p>
+                    <p class="mt-2 font-semibold text-emerald-800">Gabarito: A</p>
+                `
+            },
+            {
+                id: 8,
+                statement: `Analise as assertivas abaixo relativas às vantagens, desvantagens e características operacionais do uso de organização sequencial versus encadeada no projeto de estruturas de dados.<br><br>
+                <strong>I -</strong> A implementação de uma pilha utilizando um vetor de tamanho estático está sujeita ao erro de <em>overflow</em> caso o número de elementos inseridos exceda a capacidade previamente alocada.<br>
+                <strong>II -</strong> A alocação encadeada reduz o consumo total de memória por elemento em comparação ao vetor, pois elimina o custo de armazenar referências explicitadas por ponteiros.<br>
+                <strong>III -</strong> A inserção de um elemento no início de uma lista com <span class="math-notation">n</span> elementos armazenados em vetor requer o deslocamento de <span class="math-notation">n</span> posições, resultando em complexidade <span class="math-notation">O(n)</span>, enquanto na lista encadeada a inserção na cabeça da lista opera em tempo constante <span class="math-notation">O(1)</span>.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "C",
+                resolution: `
+                    <p class="mb-2"><strong>Análise das Assertivas:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>Assertiva I (Correta):</strong> Tentar inserir um elemento em um vetor de tamanho fixo que já atingiu sua capacidade máxima gera a exceção de <em>overflow</em>.</li>
+                        <li><strong>Assertiva II (Incorreta):</strong> A organização encadeada exige armazenamento adicional de memória para os ponteiros de cada nó, resultando em um consumo superior ao do vetor por elemento útil.</li>
+                        <li><strong>Assertiva III (Correta):</strong> Em vetores, a inserção na primeira posição exige o deslocamento de <span class="math-notation">n</span> elementos (<span class="math-notation">O(n)</span>). Em listas encadeadas, a inserção no início requer apenas o ajuste dos ponteiros da cabeça da lista (<span class="math-notation">O(1)</span>).</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: Estão corretas apenas as assertivas I e III. (Gabarito C)</p>
+                `
+            },
+            {
+                id: 9,
+                statement: `A respeito da política de acesso FIFO (<em>First-In, First-Out</em>), da estrutura de filas e de suas variações, assinale a alternativa <strong>INCORRETA</strong>.`,
+                options: [
+                    { letter: "A", text: "Em filas circulares implementadas sobre vetores de tamanho N, utiliza-se a operação de resto da divisão inteira (operador módulo) no incremento de ponteiros para permitir o reaproveitamento das posições liberadas no início do arranjo." },
+                    { letter: "B", text: "A Fila Duplamente Terminada (Deque) é uma estrutura de dados linear que permite operações de inserção e remoção em ambas as extremidades em tempo constante O(1)." },
+                    { letter: "C", text: "Numa fila padrão, o processo de inserção (enqueue) é efetuado na extremidade inicial (front), enquanto a remoção (dequeue) é efetuada na extremidade final (rear)." },
+                    { letter: "D", text: "O estado de fila cheia em uma implementação de vetor circular com espaço reservado é identificado quando o ponteiro indicador do fim antecede imediatamente o ponteiro do início na representação anelar." },
+                    { letter: "E", text: "O termo underflow aplica-se à tentativa incorreta de desenfileirar um elemento a partir de uma fila vazia." }
+                ],
+                correctAnswer: "C",
+                resolution: `
+                    <p class="mb-2"><strong>Análise da Alternativa Incorreta:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>A (Correta):</strong> O operador módulo (<span class="code-inline">% CAPACIDADE</span>) permite o reaproveitamento circular.</li>
+                        <li><strong>B (Correta):</strong> Deque permite inserções/remoções em $O(1)$ em ambas as pontas.</li>
+                        <li><strong>C (INCORRETA / GABARITO):</strong> Em uma fila convencional (FIFO), a inserção (<span class="code-inline">enqueue</span>) é efetuada no <strong>fim</strong> (<span class="code-inline">rear</span>), e a remoção (<span class="code-inline">dequeue</span>) ocorre no <strong>início</strong> (<span class="code-inline">front</span>). A afirmação inverteu o papel funcional das extremidades.</li>
+                        <li><strong>D (Correta):</strong> A condição <span class="code-inline">(tras + 1) % CAPACIDADE == frente</span> sinaliza fila cheia.</li>
+                        <li><strong>E (Correta):</strong> Desenfileirar de fila vazia gera a exceção <em>underflow</em>.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Gabarito: C</p>
+                `
+            },
+            {
+                id: 10,
+                statement: `Preencha as lacunas do texto abaixo sobre conceitos teóricos de estruturas lineares.<br><br>
+                <em>A política de acesso ______ estabelece que o último elemento inserido na estrutura é o primeiro a ser removido, constituindo a regra fundamental de uma ______, cujo acesso e modificação ocorrem unicamente na extremidade denominada ______. Quando a estrutura é implementada por alocação ______, os dados podem ocupar posições dispersas de memória, e a ordenação lógica do conjunto é mantida através do uso explícito de ______.</em><br><br>
+                Assinale a alternativa que preenche correta e respectivamente as lacunas acima.`,
+                options: [
+                    { letter: "A", text: "FIFO – fila – início – sequencial – vetores" },
+                    { letter: "B", text: "LIFO – pilha – topo – encadeada – ponteiros" },
+                    { letter: "C", text: "LIFO – fila – fim – encadeada – índices" },
+                    { letter: "D", text: "FIFO – pilha – topo – sequencial – ponteiros" },
+                    { letter: "E", text: "LIFO – lista – meio – sequencial – registradores" }
+                ],
+                correctAnswer: "B",
+                resolution: `
+                    <p class="mb-2"><strong>Análise do Preenchimento de Lacunas:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1 text-stone-700">
+                        <li><strong>Primeira Lacuna:</strong> Último a entrar, primeiro a sair = política <strong>LIFO</strong> (<em>Last-In, First-Out</em>).</li>
+                        <li><strong>Segunda Lacuna:</strong> A estrutura regida por LIFO é a <strong>pilha</strong>.</li>
+                        <li><strong>Terceira Lacuna:</strong> A extremidade única de manipulação de uma pilha é denominada <strong>topo</strong>.</li>
+                        <li><strong>Quarta e Quinta Lacunas:</strong> Dados em posições dispersas com alocação <strong>encadeada</strong> exigem o uso explícito de <strong>ponteiros</strong> para manter o encadeamento sequencial lógico.</li>
+                    </ul>
+                    <p class="mt-3 font-semibold text-emerald-800">Conclusão: O preenchimento correto é LIFO – pilha – topo – encadeada – ponteiros. (Gabarito B)</p>
+                `
+            }
+        ];
+
+        // State variables
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            updateProgress();
+        });
+
+        // Render questions to DOM
+        function renderQuestions() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            questionsData.forEach((q, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.id = `question-card-${q.id}`;
+                questionCard.className = 'bg-white rounded-xl p-6 border border-stone-200/80 shadow-sm transition-all';
+
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    optionsHTML += `
+                        <label id="opt-label-${q.id}-${opt.letter}" 
+                               onclick="selectOption(${q.id}, '${opt.letter}')"
+                               class="flex items-start p-3.5 rounded-lg border border-stone-200 hover:border-stone-300 hover:bg-stone-50 cursor-pointer transition-all group">
+                            <div class="flex items-center h-5 mt-0.5">
+                                <input type="radio" name="question-${q.id}" value="${opt.letter}" class="w-4 h-4 text-blue-600 border-stone-300 focus:ring-blue-500 cursor-pointer">
+                            </div>
+                            <div class="ml-3 flex items-start gap-2.5 text-sm text-stone-700 group-hover:text-stone-900">
+                                <span class="font-bold text-stone-500 group-hover:text-stone-700 min-w-[1.25rem]">${opt.letter})</span>
+                                <span>${opt.text}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                questionCard.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
+                        <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Questão ${q.id} de 10</span>
+                        <span id="badge-q${q.id}" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+
+                    <div class="text-stone-800 text-sm sm:text-base leading-relaxed mb-6">
+                        ${q.statement}
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${optionsHTML}
+                    </div>
+
+                    <!-- Embedded Resolution Section (Unfolds post submission) -->
+                    <div id="resolution-${q.id}" class="hidden mt-6 pt-5 border-t border-stone-200/80 bg-stone-50/70 p-4 sm:p-5 rounded-lg text-sm border-l-4 border-l-blue-600">
+                        <div class="flex items-center gap-2 text-stone-900 font-bold mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Gabarito Comentado e Resolução</span>
+                        </div>
+                        <div class="text-stone-700 space-y-2 text-sm leading-relaxed">
+                            ${q.resolution}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(questionCard);
+            });
+        }
+
+        // Select Option Handler
+        function selectOption(questionId, letter) {
+            if (isSubmitted) return; // Freeze selection after submitting
+
+            userAnswers[questionId] = letter;
+
+            // Update UI radio checked state & visual card selections
+            const q = questionsData.find(item => item.id === questionId);
+            q.options.forEach(opt => {
+                const label = document.getElementById(`opt-label-${questionId}-${opt.letter}`);
+                const radio = label.querySelector('input[type="radio"]');
+
+                if (opt.letter === letter) {
+                    radio.checked = true;
+                    label.classList.add('border-blue-500', 'bg-blue-50/50', 'ring-1', 'ring-blue-500');
+                    label.classList.remove('border-stone-200');
+                } else {
+                    radio.checked = false;
+                    label.classList.remove('border-blue-500', 'bg-blue-50/50', 'ring-1', 'ring-blue-500');
+                    label.classList.add('border-stone-200');
+                }
+            });
+
+            updateProgress();
+        }
+
+        // Update progress counters and top progress bar
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percentage = (answeredCount / 10) * 100;
+
+            document.getElementById('progress-text').innerText = `${answeredCount} / 10 Respondidas`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Submit Quiz & Show Detailed Resolutions
+        function submitQuiz() {
+            if (isSubmitted) return;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < 10) {
+                // Gentle custom banner alert instead of raw native browser alert
+                const confirmSubmit = window.confirm(`Você respondeu ${answeredCount} de 10 questões. Deseja finalizar o simulado mesmo assim?`);
+                if (!confirmSubmit) return;
+            }
+
+            isSubmitted = true;
+            let correctCount = 0;
+
+            // Evaluate each question
+            questionsData.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const card = document.getElementById(`question-card-${q.id}`);
+                const badge = document.getElementById(`badge-q${q.id}`);
+                const resDiv = document.getElementById(`resolution-${q.id}`);
+
+                badge.classList.remove('hidden');
+                resDiv.classList.remove('hidden');
+
+                if (userChoice === q.correctAnswer) {
+                    correctCount++;
+                    badge.innerText = "Correto";
+                    badge.classList.add('bg-emerald-100', 'text-emerald-800', 'border', 'border-emerald-300');
+                    card.classList.add('border-emerald-300');
+                } else {
+                    badge.innerText = userChoice ? `Incorreto (Sua: ${userChoice})` : "Não respondida";
+                    badge.classList.add('bg-rose-100', 'text-rose-800', 'border', 'border-rose-300');
+                    card.classList.add('border-rose-200');
+                }
+
+                // Highlight correct and incorrect option labels
+                q.options.forEach(opt => {
+                    const label = document.getElementById(`opt-label-${q.id}-${opt.letter}`);
+                    
+                    // Reset interaction styling
+                    label.classList.remove('hover:bg-stone-50', 'cursor-pointer');
+                    label.classList.add('cursor-default');
+
+                    if (opt.letter === q.correctAnswer) {
+                        label.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-medium');
+                        label.classList.remove('border-stone-200');
+                    } else if (opt.letter === userChoice && userChoice !== q.correctAnswer) {
+                        label.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                        label.classList.remove('border-stone-200');
+                    }
+                });
+            });
+
+            // Update Global Summary Banner
+            const incorrectCount = 10 - correctCount;
+            const percentage = Math.round((correctCount / 10) * 100);
+
+            document.getElementById('correct-count').innerText = correctCount;
+            document.getElementById('incorrect-count').innerText = incorrectCount;
+            document.getElementById('percentage-score').innerText = `${percentage}%`;
+
+            const summaryBox = document.getElementById('results-summary');
+            summaryBox.classList.remove('hidden');
+
+            const scoreBadge = document.getElementById('score-badge');
+            if (percentage >= 80) {
+                scoreBadge.innerText = "Excelente Desempenho!";
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-emerald-100 text-emerald-800";
+            } else if (percentage >= 50) {
+                scoreBadge.innerText = "Bom Desempenho";
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-amber-100 text-amber-800";
+            } else {
+                scoreBadge.innerText = "Revisão Recomendada";
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-rose-100 text-rose-800";
+            }
+
+            // Hide bottom submission box
+            document.getElementById('bottom-actions').classList.add('hidden');
+            document.getElementById('btn-submit-top').classList.add('hidden');
+
+            // Scroll smoothly to results summary
+            summaryBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Filter Questions (All, Wrong, Correct)
+        function filterQuestions(type) {
+            questionsData.forEach(q => {
+                const card = document.getElementById(`question-card-${q.id}`);
+                const isCorrect = userAnswers[q.id] === q.correctAnswer;
+
+                if (type === 'all') {
+                    card.classList.remove('hidden');
+                } else if (type === 'wrong' && isCorrect) {
+                    card.classList.add('hidden');
+                } else if (type === 'wrong' && !isCorrect) {
+                    card.classList.remove('hidden');
+                } else if (type === 'correct' && isCorrect) {
+                    card.classList.remove('hidden');
+                } else if (type === 'correct' && !isCorrect) {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Update Filter Buttons Styling
+            const btnAll = document.getElementById('btn-filter-all');
+            const btnWrong = document.getElementById('btn-filter-wrong');
+            const btnCorrect = document.getElementById('btn-filter-correct');
+
+            [btnAll, btnWrong, btnCorrect].forEach(btn => {
+                btn.className = "filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200";
+            });
+
+            if (type === 'all') btnAll.className = "filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-800 text-white shadow-sm";
+            if (type === 'wrong') btnWrong.className = "filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-600 text-white shadow-sm";
+            if (type === 'correct') btnCorrect.className = "filter-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white shadow-sm";
+        }
+
+        // Reset Quiz State
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+
+            document.getElementById('results-summary').classList.add('hidden');
+            document.getElementById('bottom-actions').classList.remove('hidden');
+            document.getElementById('btn-submit-top').classList.remove('hidden');
+
+            renderQuestions();
+            updateProgress();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Mapeamento e Memorização: Linux FHS e Permissões (FAURGS / IFSC)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        faurgs: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Estilo de Destaque / Grifado Amarelo Suave */
+        .grifo {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifo-importante {
+            background-color: #fde68a;
+            color: #78350f;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+            border-bottom: 2px solid #f59e0b;
+        }
+        .grifo-alerta {
+            background-color: #fecaca;
+            color: #991b1b;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-16">
+
+    <!-- Contêiner Principal -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        
+        <!-- Cabeçalho Principal -->
+        <header class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
+            <div class="flex items-center gap-3 mb-2 text-faurgs-800 font-semibold text-sm tracking-wide uppercase">
+                <span class="bg-faurgs-50 text-faurgs-800 px-3 py-1 rounded-full border border-faurgs-100">
+                    Concurso IFSC • Banca FAURGS
+                </span>
+                <span>• Professor EBTT</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                Resumo de Mapeamento e Memorização: Linux FHS e Permissões
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Material sintetizado em duas seções focado em <span class="grifo">pontos de acerto rápido</span> e revisão prática para a prova objetiva.
+            </p>
+
+            <!-- Reprodutor de Áudio MP3 Integrado -->
+            <div class="mt-6 pt-6 border-t border-slate-100 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <label for="audioFilename" class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-faurgs-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"></path>
+                        </svg>
+                        Reprodutor de Áudio da Aula
+                    </label>
+                    <span class="text-xs text-slate-500">Altere o nome do arquivo se necessário:</span>
+                </div>
+
+                <!-- Campo para inserir nome do MP3 e carregar -->
+                <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                    <input 
+                        type="text" 
+                        id="audioFilename" 
+                        value="audio9.mp3" 
+                        placeholder="Nome do arquivo (ex: aula.mp3)" 
+                        class="flex-1 text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-faurgs-600"
+                    />
+                    <button 
+                        onclick="updateAudioSource()" 
+                        class="bg-faurgs-800 hover:bg-faurgs-900 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
+                    >
+                        Carregar Áudio
+                    </button>
+                </div>
+
+                <!-- Player Nativo HTML5 -->
+                <audio id="audioPlayer" controls class="w-full h-10 rounded-lg">
+                    <source id="audioSource" src="audio9.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+                <p id="audioStatus" class="text-xs text-slate-500 mt-2 italic">
+                    Arquivo carregado: <span id="currentAudioName" class="font-mono font-semibold text-slate-700">audio9.mp3</span> (deve estar na mesma pasta deste arquivo HTML).
+                </p>
+            </div>
+        </header>
+
+        <!-- PÁGINA 1: ESTRUTURA FHS -->
+        <main class="space-y-8">
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 pb-4">
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-md uppercase">Página 1</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        Estrutura FHS e Mapeamento do Sistema de Arquivos
+                    </h2>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-faurgs-600"></span>
+                    1. Diretórios Essenciais (Padrão FHS) — Decore a Função Exata
+                </h3>
+
+                <!-- Grid de Diretórios para Leitura Clara -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/ (Root)</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            <span class="grifo-importante">Raiz unificada</span> do sistema de arquivos. Utiliza a barra normal <span class="grifo">/</span> (diferente da barra invertida <span class="grifo-alerta">\</span> do Windows).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/bin</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Executáveis e comandos essenciais do sistema para <span class="grifo-importante">todos os usuários</span> (ex.: <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">ls</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">cp</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">chmod</code>).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/sbin</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Binários do sistema voltados para administração e mantidos para o <span class="grifo-importante">superusuário (root)</span> (ex.: <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">fdisk</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">ifconfig</code>).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/etc</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Arquivos de configuração do sistema e serviços em <span class="grifo-importante">texto puro</span> (ex.: <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">/etc/passwd</code>). <span class="grifo-alerta">Não contém binários executáveis</span>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/var</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Arquivos de <span class="grifo-importante">dados variáveis</span> de execução (logs, filas de spool de impressão e bancos de dados).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/proc</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Pseudo-sistema de arquivos <span class="grifo-importante">virtual em RAM</span>. Mapeia o estado do kernel e processos <span class="grifo">dinamicamente</span>; <span class="grifo-alerta">não consome espaço no disco físico</span>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/dev</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Arquivos especiais que abstraem <span class="grifo-importante">dispositivos de hardware</span> (discos rígidos, partições, portas seriais).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/usr</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Hierarquia secundária contendo aplicativos e bibliotecas compartilhadas dos usuários (<code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">/usr/bin</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">/usr/sbin</code>).
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/home</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Pastas pessoais dos usuários comuns do sistema. <span class="grifo-alerta">Atenção de Prova:</span> O diretório do superusuário root fica em <span class="grifo-importante">/root</span>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/boot</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Arquivos estáticos de inicialização do sistema, incluindo imagens do <span class="grifo-importante">kernel</span> e o gerenciador <span class="grifo">GRUB</span>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/lib</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            <span class="grifo-importante">Bibliotecas compartilhadas</span> indispensáveis para a execução dos binários contidos em <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">/bin</code> e <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">/sbin</code>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors">
+                        <span class="font-mono font-bold text-faurgs-800 text-base">/tmp</span>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Armazenamento temporário público. Possui por padrão o atributo especial <span class="grifo-importante">Sticky Bit</span> ativado.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 2: LÓGICA DE PERMISSÕES -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 pb-4">
+                    <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-md uppercase">Página 2</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        Lógica de Permissões, Cálculo Octal e "Peguinhas" FAURGS
+                    </h2>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    2. Tabela Core de Permissões: Arquivo vs. Diretório
+                </h3>
+
+                <!-- Tabela Sem Rolagem Horizontal -->
+                <div class="w-full border border-slate-200 rounded-xl overflow-hidden mb-6">
+                    <table class="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-800">
+                                <th class="py-3 px-3 sm:px-4 font-bold w-1/6">Atributo</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold w-1/6 text-center">Valor</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold w-2/6">Em Arquivos Regulares</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold w-2/6">Em Diretórios</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-3 sm:px-4 font-mono font-bold text-slate-900">r (Read)</td>
+                                <td class="py-3 px-3 sm:px-4 font-mono font-extrabold text-amber-700 text-center text-base">4</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700">Ler e abrir o conteúdo.</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700"><span class="grifo-importante">Listar os nomes</span> dos arquivos contidos (<code class="bg-slate-100 px-1 py-0.5 rounded font-mono">ls</code>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-3 sm:px-4 font-mono font-bold text-slate-900">w (Write)</td>
+                                <td class="py-3 px-3 sm:px-4 font-mono font-extrabold text-amber-700 text-center text-base">2</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700">Editar, alterar ou sobrescrever o conteúdo.</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700"><span class="grifo-importante">Criar, apagar, mover e renomear</span> arquivos em seu interior.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-3 sm:px-4 font-mono font-bold text-slate-900">x (Execute)</td>
+                                <td class="py-3 px-3 sm:px-4 font-mono font-extrabold text-amber-700 text-center text-base">1</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700">Executar o arquivo como programa ou script.</td>
+                                <td class="py-3 px-3 sm:px-4 text-slate-700"><span class="grifo-importante">Acessar/Entrar</span> (<code class="bg-slate-100 px-1 py-0.5 rounded font-mono">cd</code>) e consultar metadados (<code class="bg-slate-100 px-1 py-0.5 rounded font-mono">stat</code>).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Bloco Regra de Ouro -->
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 mb-8">
+                    <p class="text-sm text-amber-900 leading-relaxed">
+                        <strong class="font-bold text-amber-950">⚡ Regra de Ouro para a Prova:</strong> 
+                        A capacidade de <span class="grifo-importante">deletar ou criar</span> um arquivo dentro de uma pasta depende exclusivamente das permissões de escrita (<span class="grifo">w</span>) e execução (<span class="grifo">x</span>) no <span class="grifo-importante">diretório pai</span>, e não dos atributos gravados no próprio arquivo.
+                    </p>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    3. As Três Classes e a Fórmula do chmod Octal
+                </h3>
+
+                <ul class="list-disc list-inside space-y-2 text-sm text-slate-700 mb-6">
+                    <li><strong class="text-slate-900">Classes de Usuário:</strong> Proprietário/Dono (<span class="grifo">u</span>), Grupo (<span class="grifo">g</span>), Outros (<span class="grifo">o</span>). O seletor <span class="grifo">a</span> representa Todas as classes simultaneamente.</li>
+                    <li><strong class="text-slate-900">Fórmula do Cálculo Octal por Classe:</strong>
+                        <div class="my-2 p-3 bg-slate-50 rounded-lg border border-slate-200 text-center font-mono font-bold text-slate-800">
+                            P_classe = (r × 4) + (w × 2) + (x × 1)
+                        </div>
+                    </li>
+                </ul>
+
+                <h4 class="font-bold text-sm text-slate-800 mb-3">Tabela de Conversão Rápida para Questões:</h4>
+                <div class="w-full border border-slate-200 rounded-xl overflow-hidden mb-8">
+                    <table class="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-800">
+                                <th class="py-2.5 px-3 font-bold text-center w-1/4">Valor Octal</th>
+                                <th class="py-2.5 px-3 font-bold text-center w-1/4">Notação Simbólica</th>
+                                <th class="py-2.5 px-3 font-bold w-2/4">Soma / Composição</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-mono">
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">7</td><td class="py-2 px-3 text-center">rwx</td><td class="py-2 px-3 font-sans text-slate-600">4 + 2 + 1 (Acesso total)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">6</td><td class="py-2 px-3 text-center">rw-</td><td class="py-2 px-3 font-sans text-slate-600">4 + 2 + 0 (Leitura e escrita)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">5</td><td class="py-2 px-3 text-center">r-x</td><td class="py-2 px-3 font-sans text-slate-600">4 + 0 + 1 (Leitura e execução)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">4</td><td class="py-2 px-3 text-center">r--</td><td class="py-2 px-3 font-sans text-slate-600">4 + 0 + 0 (Somente leitura)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">3</td><td class="py-2 px-3 text-center">-wx</td><td class="py-2 px-3 font-sans text-slate-600">0 + 2 + 1 (Escrita e execução)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">2</td><td class="py-2 px-3 text-center">-w-</td><td class="py-2 px-3 font-sans text-slate-600">0 + 2 + 0 (Somente escrita)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">1</td><td class="py-2 px-3 text-center">--x</td><td class="py-2 px-3 font-sans text-slate-600">0 + 0 + 1 (Somente execução)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center font-extrabold text-amber-700">0</td><td class="py-2 px-3 text-center">---</td><td class="py-2 px-3 font-sans text-slate-600">0 + 0 + 0 (Sem permissão)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    4. Notação Simbólica, Comandos Correlatos e Máscara (umask)
+                </h3>
+
+                <div class="space-y-4 text-sm text-slate-700 mb-8">
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">• Notação Simbólica:</strong> Utiliza operadores <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">+</code> (adiciona), <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">-</code> (remove) e <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">=</code> (define exatamente). <br>
+                        <em>Exemplo:</em> <code class="bg-slate-100 px-2 py-0.5 rounded font-mono text-xs font-bold text-slate-800">chmod u=rwx,g=rx,o=x script.sh</code>
+                    </p>
+
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">• chown (Change Owner):</strong> Altera o dono e/ou o grupo do arquivo (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">chown usuario:grupo arquivo</code>). A opção <span class="grifo-importante">-R</span> aplica a alteração de forma <span class="grifo">recursiva</span> em diretórios.
+                    </p>
+
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">• chgrp (Change Group):</strong> Altera <span class="grifo-importante">estritamente o grupo</span> proprietário do recurso (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">chgrp grupo arquivo</code>).
+                    </p>
+
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">• umask (User Mask):</strong> Inibe permissões padrão na criação de novos recursos.
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-xs my-2 space-y-1">
+                            <div>• Diretório Resultante = 777_8 - umask</div>
+                            <div>• Arquivo Resultante = 666_8 - umask</div>
+                            <div class="text-slate-500 italic pt-1 font-sans">• Exemplo Padrão (umask 022): Diretórios nascem 755 (rwxr-xr-x) e Arquivos 644 (rw-r--r--).</div>
+                        </div>
+                    </p>
+
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">• Atributos Especiais:</strong>
+                        <ul class="list-disc list-inside pl-3 space-y-1 mt-1 text-xs sm:text-sm">
+                            <li><span class="grifo-importante">SetUID</span> (4000 / 's' no dono): Executa o binário com privilégios do proprietário do arquivo.</li>
+                            <li><span class="grifo-importante">SetGID</span> (2000 / 's' no grupo): Faz arquivos criados em um diretório herdarem seu grupo pai.</li>
+                            <li><span class="grifo-importante">Sticky Bit</span> (1000 / 't' em outros): Impede que usuários apaguem arquivos de terceiros em diretórios públicos (ex.: <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">/tmp</code>).</li>
+                        </ul>
+                    </p>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    5. Checklist Antipegadinha FAURGS
+                </h3>
+
+                <div class="space-y-4 text-sm">
+                    <!-- Item 1 -->
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                        <h4 class="font-bold text-slate-900 mb-2">1. Padrão Absoluto de Resolução de Questões Extensas</h4>
+                        <p class="text-slate-600 leading-relaxed mb-3">
+                            Enunciado típico: <em>"Leitura para todos; Execução para Dono e Grupo; Alteração apenas para o Dono."</em>
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs mb-3">
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200">Dono (u): 4(ler) + 2(alterar) + 1(exec) = <strong class="text-amber-700 text-sm">7</strong></div>
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200">Grupo (g): 4(ler) + 0 + 1(exec) = <strong class="text-amber-700 text-sm">5</strong></div>
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200">Outros (o): 4(ler) + 0 + 0 = <strong class="text-amber-700 text-sm">4</strong></div>
+                        </div>
+                        <p class="text-slate-800 font-bold text-xs flex flex-wrap items-center gap-2">
+                            <span>Código Octal / Resposta: <code class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-mono font-bold text-sm">754</code></span>
+                            <span class="text-slate-400">|</span>
+                            <span>Comando Completo: <code class="bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-mono">chmod 754 arquivo</code></span>
+                        </p>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                        <h4 class="font-bold text-slate-900 mb-2">2. Avaliação Estrita de Primeira Correspondência</h4>
+                        <p class="text-slate-600 leading-relaxed">
+                            Na leitura da saída do <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">ls -l</code> (<code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">-rwxr-xr--</code>), o Linux valida o usuário na <span class="grifo-importante">primeira classe que corresponder</span> (Dono → Grupo → Outros). O sistema <span class="grifo-alerta">não acumula permissões</span> entre as classes.
+                        </p>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                        <h4 class="font-bold text-slate-900 mb-2">3. Inversão Conceitual Frequente</h4>
+                        <p class="text-slate-600 leading-relaxed">
+                            A banca costuma trocar os papéis: o comando <span class="grifo-importante">chmod</span> altera <span class="grifo">permissões/atributos</span>, enquanto o comando <span class="grifo-importante">chown</span> altera o <span class="grifo">proprietário</span>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé com Botão para a Página de Questões -->
+        <footer class="mt-12 text-center pt-8 border-t border-slate-200">
+            <p class="text-slate-500 text-sm mb-4">
+                Pronto para testar seus conhecimentos e fixar o conteúdo?
+            </p>
+            <a 
+                href="questoes9.html" 
+                class="inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base px-8 py-4 rounded-xl shadow-md transition-all hover:scale-[1.01] active:scale-[0.99]"
+            >
+                <span>Ir para as Questões da Banca</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </a>
+        </footer>
+
+    </div>
+
+    <!-- Script de Atualização do Áudio -->
+    <script>
+        function updateAudioSource() {
+            const filenameInput = document.getElementById('audioFilename');
+            const audioPlayer = document.getElementById('audioPlayer');
+            const audioSource = document.getElementById('audioSource');
+            const currentAudioName = document.getElementById('currentAudioName');
+            
+            let filename = filenameInput.value.trim();
+            if (!filename) {
+                filename = 'audio9.mp3';
+                filenameInput.value = filename;
+            }
+
+            audioSource.src = filename;
+            currentAudioName.textContent = filename;
+            audioPlayer.load();
+        }
+    </script>
+</body>
+</html>

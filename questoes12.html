@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz FAURGS - Árvores Binárias de Busca (ABB)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: {
+                            bg: '#f8fafc',
+                            card: '#ffffff',
+                            text: '#1e293b',
+                            muted: '#64748b',
+                            border: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+        }
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-label:hover {
+            border-color: #cbd5e1;
+            background-color: #f1f5f9;
+        }
+        input[type="radio"]:checked + .option-content {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            color: #1e40af;
+        }
+        input[type="radio"]:checked + .option-content .option-badge {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <header class="bg-white border-b border-paper-border sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <span class="text-xs font-bold tracking-wider text-blue-600 uppercase bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                    Banca FAURGS • Ciência da Computação
+                </span>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                    Simulado: Árvores Binárias de Busca (ABB)
+                </h1>
+            </div>
+            <div id="quick-stats" class="text-right hidden sm:block">
+                <span class="text-xs text-slate-500 block">Progresso</span>
+                <span id="progress-text" class="text-sm font-semibold text-slate-700">0 de 10 respondidas</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+
+        <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4 sm:p-5 mb-8 text-amber-900 text-sm leading-relaxed flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div>
+                <strong>Instruções do Simulado:</strong> Responda às 10 questões abaixo no seu próprio ritmo. O layout e a tipografia foram otimizados para evitar a fadiga visual durante leituras longas. Ao clicar em <strong>"Finalizar e Ver Gabarito"</strong>, você receberá a pontuação final e o gabarito detalhado comentado para cada questão na mesma página.
+            </div>
+        </div>
+
+        <form id="quiz-form">
+            <div id="questions-container" class="space-y-8">
+                <!-- Dynamically generated questions will be inserted here -->
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="unanswered-warning" class="text-sm text-amber-700 hidden">
+                    ⚠️ Existem questões não respondidas. Responda a todas para um resultado preciso!
+                </div>
+                <div class="flex items-center gap-4 w-full sm:w-auto ml-auto">
+                    <button type="button" id="reset-btn" onclick="resetQuiz()" class="hidden w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium text-sm transition">
+                        Refazer Simulado
+                    </button>
+                    <button type="button" id="submit-btn" onclick="gradeQuiz()" class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>Finalizar e Ver Gabarito</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <section id="results-card" class="hidden mt-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-lg">
+            <div class="text-center max-w-xl mx-auto">
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Resultado Final</span>
+                <h2 id="score-heading" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">
+                    0 / 10
+                </h2>
+                <p id="score-feedback" class="text-slate-600 mt-2 text-base">
+                    Você completou o simulado!
+                </p>
+
+                <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden mt-6 border border-slate-200">
+                    <div id="score-bar" class="h-full bg-blue-600 transition-all duration-700 ease-out" style="width: 0%"></div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-100 text-left">
+                    <div class="p-3 bg-slate-50 rounded-lg">
+                        <span class="text-xs text-slate-500 block">Acertos</span>
+                        <span id="stat-correct" class="text-lg font-bold text-emerald-600">0</span>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg">
+                        <span class="text-xs text-slate-500 block">Erros</span>
+                        <span id="stat-incorrect" class="text-lg font-bold text-rose-600">0</span>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg col-span-2 sm:col-span-1">
+                        <span class="text-xs text-slate-500 block">Aproveitamento</span>
+                        <span id="stat-percent" class="text-lg font-bold text-blue-600">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                title: "Questão 01",
+                text: `Considere a inserção dos seguintes elementos inteiros, um a um e na ordem exata apresentada, em uma Árvore Binária de Busca (ABB) originalmente vazia: <code>45, 20, 60, 10, 30, 50, 70, 25, 35</code>.<br><br>Sabendo que a estrutura respeita rigorosamente a regra fundamental de ordenação das árvores binárias de busca, assinale a alternativa que indica corretamente a sequência de nós obtida no percurso <strong>pós-ordem</strong> (pós-fixado).`,
+                options: {
+                    A: "10, 20, 25, 30, 35, 45, 50, 60, 70",
+                    B: "45, 20, 10, 30, 25, 35, 60, 50, 70",
+                    C: "10, 25, 35, 30, 20, 50, 70, 60, 45",
+                    D: "25, 35, 10, 30, 20, 50, 60, 70, 45",
+                    E: "10, 20, 30, 25, 35, 50, 60, 70, 45"
+                },
+                correct: "C",
+                resolution: `Para a solução da questão, constrói-se a Árvore Binária de Busca processando os elementos sequencialmente. A inserção do valor 45 estabelece a raiz inicial. O valor 20, sendo menor que 45, é posicionado como seu filho esquerdo. O valor 60, por ser maior que 45, é alocado como seu filho direito. Seguindo o mesmo princípio computacional, o valor 10 torna-se filho esquerdo de 20, o valor 30 torna-se filho direito de 20, o valor 50 aloca-se à esquerda de 60 e o valor 70 aloca-se à direita de 60. Por fim, o valor 25 insere-se à esquerda de 30, e o valor 35 aloca-se à direita de 30.<br><br>O algoritmo do percurso pós-ordem orienta a visitação recursiva processando primeiramente a subárvore esquerda completa, em seguida a subárvore direita completa e, por último, a chave contida na raiz atual (Esquerda → Direita → Raiz).<br><br>Ao avaliar a subárvore esquerda da raiz principal (raiz local 20), o caminhamento desce ao nó folha 10. Em seguida, processa a subárvore direita de 20 (raiz local 30), visitando primeiramente a folha esquerda 25, a folha direita 35 e a raiz local 30, finalizando o nó 20. A sequência parcial obtida para o ramo esquerdo é <code>10, 25, 35, 30, 20</code>.<br><br>Ao avaliar a subárvore direita da raiz principal (raiz local 60), o caminhamento visita o nó esquerdo 50, o nó direito 70 e a raiz local 60, gerando a sequência parcial <code>50, 70, 60</code>. Ao término de ambos os ramos, o nó raiz 45 é processado. A junção dos blocos resulta na sequência <code>10, 25, 35, 30, 20, 50, 70, 60, 45</code>.`
+            },
+            {
+                id: 2,
+                title: "Questão 02",
+                text: `Considere as seguintes afirmações a respeito das propriedades estruturais, da organização em memória e dos algoritmos de travessia em Árvores Binárias de Busca (ABB):<br><br><strong>I -</strong> O percurso em-ordem (simétrico) em uma ABB contendo chaves distintas processa os elementos em ordem estritamente crescente.<br><strong>II -</strong> Em qualquer ABB não vazia, o menor elemento armazenado estará localizado obrigatoriamente em um nó folha situado no extremo esquerdo da árvore.<br><strong>III -</strong> O percurso em pós-ordem é a estratégia adequada para realizar a operação de destruição ou liberação de memória de uma árvore binária, pois garante que as subárvores filhas sejam liberadas antes do nó pai.<br><br>Quais estão corretas?`,
+                options: {
+                    A: "Apenas I.",
+                    B: "Apenas II.",
+                    C: "Apenas I e III.",
+                    D: "Apenas II e III.",
+                    E: "I, II e III."
+                },
+                correct: "C",
+                resolution: `<strong>A afirmativa I é verdadeira</strong> porque a regra fundamental da ABB garante que todas as chaves à esquerda de um nó são menores e as da direita são maiores. Como o percurso em-ordem acessa a subárvore esquerda, depois a raiz e por fim a subárvore direita, os elementos são processados em ordem estritamente crescente.<br><br><strong>A afirmativa II é falsa</strong> porque, embora o menor elemento de uma ABB esteja sempre localizado no extremo esquerdo da árvore (no nó alcançado ao seguir os ponteiros esquerdos até encontrar um ponteiro nulo), esse nó não precisa ser obrigatoriamente um nó folha. Se o nó mais à esquerda possuir um filho à direita, ele permanece sendo o menor elemento da árvore sem se caracterizar como folha.<br><br><strong>A afirmativa III é verdadeira</strong> porque a operação de destruição de uma árvore binária alocada dinamicamente exige que os nós filhos sejam desalocados da memória antes do nó pai. Se o nó pai fosse desalocado previamente, os ponteiros para as subárvores filhas seriam perdidos, resultando em vazamento de memória (<em>memory leak</em>). O percurso pós-ordem garante exatamente essa ordem de execução (filhos antes da raiz).`
+            },
+            {
+                id: 3,
+                title: "Questão 03",
+                text: `Uma Árvore Binária de Busca foi construída mediante a inserção sucessiva e sem rebalanceamento dos seguintes valores numéricos em uma estrutura inicialmente vazia: <code>50, 30, 70, 20, 40, 60, 80, 35</code>.<br><br>Deseja-se verificar se a chave <code>35</code> está presente na árvore. A sequência exata de nós visitados (comparados) a partir da raiz durante o procedimento de busca binária é:`,
+                options: {
+                    A: "50, 30, 20, 35",
+                    B: "50, 30, 40, 35",
+                    C: "50, 70, 60, 40, 35",
+                    D: "50, 30, 35",
+                    E: "35, 40, 30, 50"
+                },
+                correct: "B",
+                resolution: `O algoritmo de busca binária em árvore compara iterativamente a chave procurada com a chave armazenada no nó corrente. A estrutura construída pelas inserções sucessivas (<code>50, 30, 70, 20, 40, 60, 80, 35</code>) possui a seguinte topologia: a raiz principal armazena o valor 50. O nó 50 possui o filho esquerdo 30 e o filho direito 70. O nó 30 possui os filhos 20 (esquerdo) e 40 (direito). O nó 40 possui o filho esquerdo 35.<br><br>A execução da busca pelo valor 35 realiza a seguinte trajetória de comparações a partir da raiz:<br>1. Comparação com o nó 50: Como 35 é menor que 50, o algoritmo desce para a subárvore esquerda.<br>2. Comparação com o nó 30: Como 35 é maior que 30, o algoritmo desce para a subárvore direita.<br>3. Comparação com o nó 40: Como 35 é menor que 40, o algoritmo desce para a subárvore esquerda.<br>4. Comparação com o nó 35: A chave procurada é igual à chave armazenada, finalizando a busca.<br><br>A sequência ordenada de nós visitados durante a execução do algoritmo é <strong>50, 30, 40, 35</strong>.`
+            },
+            {
+                id: 4,
+                title: "Questão 04",
+                text: `O percurso em pré-ordem (pré-fixado) de uma determinada Árvore Binária de Busca contendo elementos numéricos distintos resultou na seguinte sequência de visitações: <code>50, 30, 20, 40, 35, 70, 60, 80</code>.<br><br>Com base estritamente na propriedade fundamental de ordenação da ABB, qual é a sequência de nós obtida ao se realizar o percurso em-ordem (simétrico) nessa mesma árvore?`,
+                options: {
+                    A: "20, 35, 40, 30, 60, 80, 70, 50",
+                    B: "20, 30, 35, 40, 50, 60, 70, 80",
+                    C: "80, 70, 60, 50, 40, 35, 30, 20",
+                    D: "50, 30, 20, 35, 40, 60, 70, 80",
+                    E: "20, 30, 40, 35, 50, 60, 80, 70"
+                },
+                correct: "B",
+                resolution: `As Árvores Binárias de Busca possuem uma propriedade invariante intrínseca fundamental: o caminhamento <strong>em-ordem (ou simétrico)</strong> projeta os elementos armazenados em ordem estritamente crescente.<br><br>A sequência fornecida pelo percurso pré-ordem (<code>50, 30, 20, 40, 35, 70, 60, 80</code>) identifica o conjunto completo de chaves contidas na estrutura, a saber: {20, 30, 35, 40, 50, 60, 70, 80}.<br><br>Considerando que a propriedade da ABB se mantém independentemente da ordem em que os nós foram inseridos ou da altura da árvore, o percurso em-ordem sobre esse conjunto de dados obrigatoriamente produzirá a sequência ordenada dos valores: <strong>20, 30, 35, 40, 50, 60, 70, 80</strong>.`
+            },
+            {
+                id: 5,
+                title: "Questão 05",
+                text: `Considere uma Árvore Binária de Busca montada a partir do armazenamento dos valores <code>15, 10, 20, 8, 12, 18, 25</code>.<br><br>Deseja-se remover o nó raiz (chave <code>15</code>). O algoritmo de remoção adotado substitui o nó a ser removido pelo seu <strong>sucessor em-ordem</strong> (o menor elemento situado em sua subárvore direita).<br><br>Após a remoção do nó <code>15</code> e a devida reestruturação dos ponteiros correspondentes, qual será a sequência de visitações do percurso <strong>pré-ordem</strong> na árvore resultante?`,
+                options: {
+                    A: "18, 10, 8, 12, 20, 25",
+                    B: "12, 10, 8, 20, 18, 25",
+                    C: "18, 8, 10, 12, 20, 25",
+                    D: "10, 8, 12, 18, 20, 25",
+                    E: "20, 18, 25, 10, 8, 12"
+                },
+                correct: "A",
+                resolution: `A árvore inicial montada com os valores <code>15, 10, 20, 8, 12, 18, 25</code> apresenta a chave 15 na raiz. A subárvore esquerda de 15 contém a raiz local 10 com os filhos 8 e 12. A subárvore direita de 15 contém a raiz local 20 com os filhos 18 e 25.<br><br>A operação de remoção da raiz (chave 15) adotando o sucessor em-ordem requer a localização do menor elemento da subárvore direita de 15. Navegando para o ramo direito (nó 20) e buscando a chave mais à esquerda, obtém-se o nó folha 18.<br><br>A chave 18 é copiada para a raiz da árvore, e o nó original contendo o valor 18 é desvinculado. A nova configuração topológica apresenta a raiz principal 18. A subárvore esquerda de 18 permanece intacta com a raiz local 10 (filhos 8 e 12). A subárvore direita de 18 passa a ter como raiz o nó 20, mantendo apenas o filho direito 25.<br><br>Aplicando o percurso pré-ordem (visita a Raiz, seguida da Subárvore Esquerda e da Subárvore Direita) sobre a estrutura reconfigurada:<br>1. Visita à nova raiz principal: <strong>18</strong>.<br>2. Visita à subárvore esquerda: nó <strong>10</strong>, seguido do filho esquerdo <strong>8</strong> e do filho direito <strong>12</strong>.<br>3. Visita à subárvore direita: nó <strong>20</strong>, seguido do seu filho direito <strong>25</strong>.<br><br>A sequência final percorrida em pré-ordem é <strong>18, 10, 8, 12, 20, 25</strong>.`
+            },
+            {
+                id: 6,
+                title: "Questão 06",
+                text: `Examine o trecho de código escrito na linguagem de programação C, que define a estrutura de um nó e um procedimento recursivo de caminhamento em árvore binária:<br><pre class='code-block p-4 rounded-xl text-xs sm:text-sm my-3 overflow-x-auto'><code>typedef struct no {
+    int chave;
+    struct no *esq;
+    struct no *dir;
+} No;
+
+void percurso(No *raiz) {
+    if (raiz != NULL) {
+        printf("%d ", raiz->chave);
+        percurso(raiz->esq);
+        percurso(raiz->dir);
+    }
+}</code></pre><br>Caso uma Árvore Binária de Busca seja gerada a partir da inserção sequencial das chaves <code>25, 15, 35, 10, 20</code> e a função <code>percurso</code> seja invocada passando o ponteiro para a raiz dessa árvore, assinale a opção que indica corretamente o nome do percurso implementado e a saída impressa.`,
+                options: {
+                    A: "Pós-ordem; Saída: 10 20 15 35 25",
+                    B: "Em-ordem; Saída: 10 15 20 25 35",
+                    C: "Pré-ordem; Saída: 25 15 10 20 35",
+                    D: "Pré-ordem; Saída: 25 35 15 20 10",
+                    E: "Em-ordem; Saída: 25 15 35 10 20"
+                },
+                correct: "C",
+                resolution: `A análise do procedimento recursivo em C revela a seguinte ordem de execução de operações sobre cada nó:<br>1. Impressão do valor contido na chave (<code>printf("%d ", raiz->chave);</code>), caracterizando a visitação ao nó Raiz antes de qualquer chamada recursiva.<br>2. Invocação recursiva passando o ponteiro da subárvore esquerda (<code>percurso(raiz->esq);</code>).<br>3. Invocação recursiva passando o ponteiro da subárvore direita (<code>percurso(raiz->dir);</code>).<br><br>A ordem de processamento Raiz-Esquerda-Direita define o percurso <strong>Pré-ordem</strong> (profundidade).<br><br>Montando a ABB a partir da sequência de inserção <code>25, 15, 35, 10, 20</code>:<br>• O valor 25 é a raiz principal.<br>• O valor 15 é alocado à esquerda de 25.<br>• O valor 35 é alocado à direita de 25.<br>• O valor 10 é alocado à esquerda de 15.<br>• O valor 20 é alocado à direita de 15.<br><br>A execução do percurso pré-ordem visita primeiramente a raiz 25. Em seguida, processa a subárvore esquerda com a raiz local 15, visitando seu filho esquerdo 10 e seu filho direito 20. Por fim, processa o ramo direito visitando o nó 35. A saída formatada pela função é <strong>25 15 10 20 35</strong>.`
+            },
+            {
+                id: 7,
+                title: "Questão 07",
+                text: `Em relação à complexidade computacional, às invariantes e aos percursos em Árvores Binárias de Busca, considere as seguintes afirmações:<br><br><strong>I -</strong> O tempo de busca em uma ABB no pior caso é de ordem O(n), em que n é o número total de nós, ocorrendo quando a árvore se degenera em uma estrutura linear.<br><strong>II -</strong> A propriedade fundamental da ABB exige que, para cada nó N, todas as chaves presentes em sua subárvore esquerda sejam estritamente menores que a chave de N, e todas as chaves em sua subárvore direita sejam estritamente maiores.<br><strong>III -</strong> Se o percurso em pré-ordem e o percurso em-ordem de uma árvore binária genérica geram exatamente a mesma sequência de chaves, pode-se concluir que nenhum nó dessa árvore possui subárvore esquerda.<br><br>Quais estão corretas?`,
+                options: {
+                    A: "Apenas I.",
+                    B: "Apenas II.",
+                    C: "Apenas I e II.",
+                    D: "Apenas II e III.",
+                    E: "I, II e III."
+                },
+                correct: "E",
+                resolution: `<strong>A afirmativa I está correta.</strong> Em uma Árvore Binária de Busca não balanceada, a ordem de inserção dos elementos determina sua topologia. Caso os dados sejam inseridos em sequência perfeitamente ordenada (crescente ou decrescente), a árvore degrada-se em uma lista encadeada (árvore degenerada ou espinha), onde a altura h equivale a n - 1. Nesses cenários, a complexidade temporal para busca no pior caso cresce linearmente, atingindo O(n).<br><br><strong>A afirmativa II está correta.</strong> A invariante global da ABB estabelece que a ordenação não se restringe aos filhos imediatos. Para qualquer nó N, a totalidade dos nós residentes em sua subárvore esquerda deve possuir chaves menores que N, e a totalidade dos nós em sua subárvore direita deve possuir chaves maiores que N.<br><br><strong>A afirmativa III está correta.</strong> O percurso pré-ordem segue a sequência Raiz → Esquerda → Direita, enquanto o percurso em-ordem segue a sequência Esquerda → Raiz → Direita. Para que as duas sequências sejam idênticas, a subárvore esquerda deve ser vazia em todos os níveis da estrutura. Caso existisse qualquer nó na subárvore esquerda de algum elemento, ele seria impresso antes da raiz no percurso em-ordem e depois da raiz no percurso pré-ordem, gerando sequências divergentes.<br><br>Portanto, <strong>todas as afirmativas estão corretas</strong>.`
+            },
+            {
+                id: 8,
+                title: "Questão 08",
+                text: `Uma Árvore Binária de Busca inicialmente vazia recebe a inserção ordenada da seguinte sequência de chaves numéricas: <code>40, 20, 60, 10, 30, 50, 70</code>.<br><br>Assinale a alternativa que indica, respectivamente, o nó correspondente ao <strong>4º elemento visitado no percurso pré-ordem</strong> e o <strong>4º elemento visitado no percurso pós-ordem</strong>.`,
+                options: {
+                    A: "30 e 50",
+                    B: "10 e 20",
+                    C: "30 e 20",
+                    D: "50 e 30",
+                    E: "20 e 50"
+                },
+                correct: "A",
+                resolution: `Efetua-se a construção da ABB com os elementos <code>40, 20, 60, 10, 30, 50, 70</code>. O nó 40 é a raiz principal. O nó 20 é o filho esquerdo de 40 (com filhos 10 e 30). O nó 60 é o filho direito de 40 (com filhos 50 e 70).<br><br>Analisando a ordem de visitação:<br>• <strong>Percurso Pré-ordem (Raiz, Esquerda, Direita):</strong> 1º: 40 | 2º: 20 | 3º: 10 | <strong>4º: 30</strong> | 5º: 60 | 6º: 50 | 7º: 70.<br>• <strong>Percurso Pós-ordem (Esquerda, Direita, Raiz):</strong> 1º: 10 | 2º: 30 | 3º: 20 | <strong>4º: 50</strong> | 5º: 70 | 6º: 60 | 7º: 40.<br><br>Portanto, o 4º elemento na pré-ordem é o nó <strong>30</strong>, e o 4º elemento na pós-ordem é o nó <strong>50</strong>.`
+            },
+            {
+                id: 9,
+                title: "Questão 09",
+                text: `Uma Árvore Binária de Busca possui 7 nós com chaves numéricas distintas. Sabe-se que o percurso em <strong>pré-ordem</strong> dessa árvore resultou na seguinte ordem de visitações: <code>30, 20, 10, 25, 40, 35, 50</code>.<br><br>Assinale a alternativa que contém a sequência referente ao percurso em <strong>pós-ordem</strong> dessa mesma árvore binária de busca.`,
+                options: {
+                    A: "10, 20, 25, 30, 35, 40, 50",
+                    B: "10, 25, 20, 35, 50, 40, 30",
+                    C: "25, 10, 20, 50, 35, 40, 30",
+                    D: "10, 20, 25, 35, 40, 50, 30",
+                    E: "20, 10, 25, 40, 35, 50, 30"
+                },
+                correct: "B",
+                resolution: `A reconstrução da topologia da ABB a partir do percurso em pré-ordem (<code>30, 20, 10, 25, 40, 35, 50</code>) baseia-se na propriedade da chave raiz:<br>1. O primeiro nó da pré-ordem é a raiz principal: 30.<br>2. Os elementos subsequentes menores que 30 formam a subárvore esquerda: <code>{20, 10, 25}</code> (Raiz local 20; 10 à esquerda; 25 à direita).<br>3. Os elementos maiores que 30 formam a subárvore direita: <code>{40, 35, 50}</code> (Raiz local 40; 35 à esquerda; 50 à direita).<br><br>A determinação do percurso pós-ordem processa a subárvore esquerda, a subárvore direita e a raiz de cada subárvore (Esquerda → Direita → Raiz):<br>• Subárvore esquerda de 30: <code>10, 25, 20</code><br>• Subárvore direita de 30: <code>35, 50, 40</code><br>• Raiz principal: <code>30</code><br><br>Concatenando as partes, obtém-se a sequência <strong>10, 25, 20, 35, 50, 40, 30</strong>.`
+            },
+            {
+                id: 10,
+                title: "Questão 10",
+                text: `Preencha corretamente as lacunas do texto abaixo no tocante à estrutura e aos percursos em Árvores Binárias de Busca.<br><br><em>"Em uma Árvore Binária de Busca, a chave armazenada em qualquer nó é _________ do que todas as chaves armazenadas em sua subárvore esquerda e _________ do que todas as chaves em sua subárvore direita. O percurso denominado _________ visita primeiramente a subárvore esquerda, em seguida o próprio nó e, por fim, a subárvore direita, produzindo uma ordenação crescente das chaves."</em><br><br>Assinale a alternativa que preenche correta e respectivamente as lacunas.`,
+                options: {
+                    A: "maior – menor – em-ordem",
+                    B: "menor – maior – pré-ordem",
+                    C: "maior – menor – pós-ordem",
+                    D: "menor – maior – em-ordem",
+                    E: "maior – menor – pré-ordem"
+                },
+                correct: "A",
+                resolution: `A regra fundamental de ordenação determina que em uma Árvore Binária de Busca, a chave contida em qualquer nó é estritamente <strong>maior</strong> do que todas as chaves armazenadas nos nós de sua subárvore esquerda. O mesmo princípio dita que essa chave é estritamente <strong>menor</strong> do que todas as chaves armazenadas em sua subárvore direita.<br><br>Em relação aos métodos de travessia, o caminhamento <strong>em-ordem</strong> (ou simétrico) é definido pela execução recursiva da visitação à subárvore esquerda, seguida do processamento do próprio nó e, finalmente, do processamento de sua subárvore direita. Como consequência matemática direta dessa propriedade, o percurso em-ordem em uma ABB gera uma ordenação crescente das chaves.<br><br>As lacunas são preenchidas por: <strong>maior – menor – em-ordem</strong>.`
+            }
+        ];
+
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q) => {
+                const card = document.createElement('div');
+                card.id = `question-card-${q.id}`;
+                card.className = "bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-7 shadow-sm transition duration-200";
+
+                let optionsHTML = '';
+                Object.keys(q.options).forEach(optKey => {
+                    const optVal = q.options[optKey];
+                    optionsHTML += `
+                        <label class="option-label group flex items-start p-3.5 sm:p-4 rounded-xl border border-slate-200 cursor-pointer relative bg-white" id="label-q${q.id}-${optKey}">
+                            <input type="radio" 
+                                   name="q${q.id}" 
+                                   value="${optKey}" 
+                                   class="sr-only" 
+                                   onchange="handleSelect(${q.id}, '${optKey}')"
+                                   ${isSubmitted ? 'disabled' : ''}>
+                            <div class="option-content flex items-start gap-3 w-full">
+                                <span class="option-badge flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg border border-slate-300 font-semibold text-xs text-slate-600 bg-slate-50">
+                                    ${optKey}
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-800 pt-0.5 leading-relaxed">
+                                    ${optVal}
+                                </span>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">
+                                ${q.id}
+                            </span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">${q.title}</h3>
+                        </div>
+                        <span id="badge-status-${q.id}" class="text-xs font-semibold px-2.5 py-1 rounded-full hidden"></span>
+                    </div>
+
+                    <div class="text-slate-700 text-sm sm:text-base mb-6 leading-relaxed">
+                        ${q.text}
+                    </div>
+
+                    <div class="space-y-3">
+                        ${optionsHTML}
+                    </div>
+
+                    <div id="resolution-block-${q.id}" class="hidden mt-6 pt-5 border-t border-slate-100 bg-slate-50/80 -mx-5 -mb-5 sm:-mx-7 sm:-mb-7 p-5 sm:p-7 rounded-b-2xl">
+                        <div class="flex items-center gap-2 mb-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 uppercase tracking-wide">
+                                Gabarito Comentado e Resolução
+                            </h4>
+                        </div>
+                        <div class="text-slate-700 text-xs sm:text-sm leading-relaxed space-y-2">
+                            ${q.resolution}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function handleSelect(qId, key) {
+            if (isSubmitted) return;
+            userAnswers[qId] = key;
+            updateProgress();
+            
+            document.getElementById('unanswered-warning').classList.add('hidden');
+        }
+
+        function updateProgress() {
+            const count = Object.keys(userAnswers).length;
+            document.getElementById('progress-text').innerText = `${count} de 10 respondidas`;
+        }
+
+        function gradeQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            
+            if (answeredCount < quizData.length && !isSubmitted) {
+                const warning = document.getElementById('unanswered-warning');
+                warning.classList.remove('hidden');
+                warning.innerText = `⚠️ Você respondeu ${answeredCount} de 10 questões. Por favor, responda a todas antes de finalizar!`;
+                return;
+            }
+
+            isSubmitted = true;
+            let score = 0;
+
+            quizData.forEach(q => {
+                const userAns = userAnswers[q.id];
+                const isCorrect = userAns === q.correct;
+
+                if (isCorrect) score++;
+
+                const statusBadge = document.getElementById(`badge-status-${q.id}`);
+                statusBadge.classList.remove('hidden');
+
+                if (isCorrect) {
+                    statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+                    statusBadge.innerText = "✓ Correto";
+                } else {
+                    statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200";
+                    statusBadge.innerText = `✗ Incorreto (Sua resposta: ${userAns || 'Nenhuma'})`;
+                }
+
+                Object.keys(q.options).forEach(optKey => {
+                    const label = document.getElementById(`label-q${q.id}-${optKey}`);
+                    const badge = label.querySelector('.option-badge');
+                    
+                    if (optKey === q.correct) {
+                        label.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                        label.classList.remove('bg-white', 'border-slate-200');
+                        badge.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    } else if (userAns === optKey && !isCorrect) {
+                        label.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                        label.classList.remove('bg-white', 'border-slate-200');
+                        badge.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+                    }
+                });
+
+                document.getElementById(`resolution-block-${q.id}`).classList.remove('hidden');
+            });
+
+            const resultsCard = document.getElementById('results-card');
+            resultsCard.classList.remove('hidden');
+
+            const percent = Math.round((score / quizData.length) * 100);
+            
+            document.getElementById('score-heading').innerText = `${score} / ${quizData.length}`;
+            document.getElementById('stat-correct').innerText = score;
+            document.getElementById('stat-incorrect').innerText = quizData.length - score;
+            document.getElementById('stat-percent').innerText = `${percent}%`;
+
+            const scoreBar = document.getElementById('score-bar');
+            scoreBar.style.width = `${percent}%`;
+
+            const feedback = document.getElementById('score-feedback');
+            if (percent === 100) {
+                feedback.innerText = "Excelente! Desempenho perfeito no conteúdo da FAURGS! 🎉";
+                scoreBar.className = "h-full bg-emerald-500 transition-all duration-700 ease-out";
+            } else if (percent >= 70) {
+                feedback.innerText = "Muito bom! Você possui um ótimo domínio sobre Árvores Binárias de Busca. 👍";
+                scoreBar.className = "h-full bg-blue-600 transition-all duration-700 ease-out";
+            } else if (percent >= 50) {
+                feedback.innerText = "Bom esforço! Revise a resolução comentada para consolidar os conceitos. 📚";
+                scoreBar.className = "h-full bg-amber-500 transition-all duration-700 ease-out";
+            } else {
+                feedback.innerText = "Recomendamos estudar a resolução detalhada abaixo para reforçar a teoria. 💪";
+                scoreBar.className = "h-full bg-rose-500 transition-all duration-700 ease-out";
+            }
+
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('reset-btn').classList.remove('hidden');
+            document.getElementById('unanswered-warning').classList.add('hidden');
+
+            resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+
+            document.getElementById('results-card').classList.add('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('reset-btn').classList.add('hidden');
+            document.getElementById('unanswered-warning').classList.add('hidden');
+
+            updateProgress();
+            renderQuestions();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>

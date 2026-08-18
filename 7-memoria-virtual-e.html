@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Alta Retenção: Memória Virtual e Paginação - IFSC / FAURGS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom grifado / highlight styles */
+        .grifado {
+            background-color: #fef08a; /* Soft Yellow */
+            color: #0f172a;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifado-verde {
+            background-color: #dcfce7; /* Soft Green */
+            color: #14532d;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifado-vermelho {
+            background-color: #fee2e2; /* Soft Red */
+            color: #7f1d1d;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifado-azul {
+            background-color: #e0f2fe; /* Soft Blue */
+            color: #0c4a6e;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .grifado-roxo {
+            background-color: #f3e8ff; /* Soft Purple */
+            color: #581c87;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen">
+
+    <!-- Top Header Banner -->
+    <header class="border-b border-slate-200 bg-slate-50 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-slate-800 text-white p-2.5 rounded-lg flex items-center justify-center font-bold text-lg shadow-sm">
+                    IFSC
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Concurso Professor EBTT / TI</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Memória Virtual & Paginação - Resumo Completo</h1>
+                </div>
+            </div>
+
+            <!-- Quick Jump Button -->
+            <a href="questoes.html" class="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors shadow-sm w-full sm:w-auto text-center">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Ir para Questões FAURGS
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+        <!-- Audio Player Block -->
+        <section class="bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                        <i class="fa-solid fa-headphones text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base">Audio-Aula de Revisão Rápida</h2>
+                        <p class="text-xs text-slate-500">Escute os conceitos principais e revisões conceituais durante seus deslocamentos</p>
+                    </div>
+                </div>
+
+                <!-- Editable Audio File Path Indicator -->
+                <div class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-600 flex items-center gap-2">
+                    <i class="fa-solid fa-file-audio text-emerald-600"></i>
+                    <span>Arquivo de Áudio:</span>
+                    <code id="audio-file-label" class="font-mono text-slate-800 font-semibold bg-slate-100 px-1.5 py-0.5 rounded">audio7.mp3</code>
+                </div>
+            </div>
+
+            <!-- HTML5 Audio Element -->
+            <div class="space-y-3">
+                <audio id="audio-player" class="w-full h-11 focus:outline-none" controls preload="metadata">
+                    <source src="audio7.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o reprodutor de áudio HTML5.
+                </audio>
+                <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                    <span><i class="fa-solid fa-circle-info mr-1 text-slate-400"></i>Para alterar o áudio, certifique-se de que o arquivo <strong class="text-slate-700">audio7.mp3</strong> está na mesma pasta.</span>
+                    <span class="hidden sm:inline font-medium text-emerald-700">Foco IFSC/FAURGS 100%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 1: Núcleo Conceitual e Mecanismo de Paginação -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center text-sm">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Núcleo Conceitual, MMU e Tradução de Endereços</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Memória Virtual Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm hover:border-slate-300 transition-all">
+                    <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-slate-600"></i>
+                        Memória Virtual
+                    </h3>
+                    <p class="text-sm leading-relaxed text-slate-700">
+                        Abstração de hardware e Sistema Operacional que <span class="grifado">desacopla o espaço de endereçamento lógico</span> (visto pelo processo) do <span class="grifado">espaço de endereçamento físico</span> (RAM real).
+                    </p>
+                    <p class="text-sm leading-relaxed text-slate-700">
+                        Permite a execução de programas com <span class="grifado-verde">carga apenas parcial na RAM</span> (paginação por demanda), tornando possível executar programas **maiores do que a capacidade física da memória RAM**.
+                    </p>
+                </div>
+
+                <!-- Paginação Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm hover:border-slate-300 transition-all">
+                    <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-cubes text-slate-600"></i>
+                        Paginação (Paging)
+                    </h3>
+                    <p class="text-sm leading-relaxed text-slate-700">
+                        Técnica de gerenciamento de memória baseada em alocação de <span class="grifado">tamanho fixo</span>:
+                    </p>
+                    <ul class="text-sm space-y-2 text-slate-700 list-disc list-inside pl-1">
+                        <li><strong class="text-slate-900">Páginas Virtuais (Pages):</strong> Divisão do espaço lógico do processo em blocos de <span class="grifado">tamanho fixo</span> (ex: 4 KB).</li>
+                        <li><strong class="text-slate-900">Quadros / Frames (Page Frames):</strong> Divisão da memória física (RAM) em blocos de <span class="grifado-verde">tamanho exatamente idêntico ao das páginas</span>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tradução de Endereços (MMU) & TLB -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+                <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-split-up-and-left text-slate-700"></i>
+                    Tradução de Endereços (MMU - Memory Management Unit) e TLB
+                </h3>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Endereço Virtual</span>
+                        <div class="font-mono text-sm font-semibold text-slate-800">
+                            VPN (<span class="grifado-azul">Virtual Page Number</span>) + Offset (<span class="grifado-azul">Deslocamento</span>)
+                        </div>
+                        <p class="text-xs text-slate-600">O <strong>VPN</strong> é usado como índice na <strong>Tabela de Páginas</strong> para obter o <strong>PFN</strong> (Page Frame Number).</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Invariância do Offset</span>
+                        <div class="font-mono text-sm font-semibold text-emerald-800 bg-emerald-50 p-2 rounded">
+                            Deslocamento (Offset) NÃO MUDA!
+                        </div>
+                        <p class="text-xs text-slate-600">O <span class="grifado">Offset é copiado diretamente</span> para o endereço físico sem sofrer qualquer alteração matemática na tradução.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aceleração com TLB</span>
+                        <div class="font-mono text-sm font-semibold text-purple-800 bg-purple-50 p-2 rounded">
+                            TLB (Translation Lookaside Buffer)
+                        </div>
+                        <p class="text-xs text-slate-600">Cache associativa em <span class="grifado-roxo">hardware rápido</span> que armazena traduções VPN $\rightarrow$ PFN para evitar acessos repetidos à RAM.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bits de Controle na Entrada da Tabela de Páginas (PTE) -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+                <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-slate-700"></i>
+                    Bits de Controle na Entrada da Tabela de Páginas (PTE - Page Table Entry)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <span class="font-bold text-slate-900 text-sm block mb-1">Bit de Validade / Presença</span>
+                        <p class="text-xs text-slate-700"><span class="grifado-verde">1</span> = Página presente na RAM física.</p>
+                        <p class="text-xs text-slate-700"><span class="grifado-vermelho">0</span> = Página no disco (<span class="grifado-vermelho">Gera Page Fault!</span>).</p>
+                    </div>
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <span class="font-bold text-slate-900 text-sm block mb-1">Bit de Modificação (Dirty Bit)</span>
+                        <p class="text-xs text-slate-700"><span class="grifado-vermelho">1</span> = Página alterada na RAM (<span class="grifado">exige regravação no disco</span> ao ser substituída).</p>
+                        <p class="text-xs text-slate-700"><span class="grifado-verde">0</span> = Limpa (pode ser sobrescrita diretamente).</p>
+                    </div>
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <span class="font-bold text-slate-900 text-sm block mb-1">Bit de Referência (Acesso)</span>
+                        <p class="text-xs text-slate-700">Setado para <span class="font-bold">1</span> pelo hardware quando a página é lida/escrita. Usado por algoritmos como Segunda Chance / Relógio.</p>
+                    </div>
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <span class="font-bold text-slate-900 text-sm block mb-1">Bits de Proteção e Modo</span>
+                        <p class="text-xs text-slate-700">Define acessos permitidos: <span class="font-mono font-bold">R</span> (Read), <span class="font-mono font-bold">W</span> (Write), <span class="font-mono font-bold">X</span> (Execute) e modo Kernel/Usuário.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roteiro Sequencial do Tratamento de Falta de Página (Page Fault) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-slate-800"></i>
+                        Roteiro Sequencial do Tratamento de Falta de Página (Page Fault)
+                    </h3>
+                    <span class="text-xs bg-slate-200 text-slate-800 font-bold px-2.5 py-1 rounded-full">Sequência Completa de 8 Passos</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Tentativa de Acesso:</strong> CPU tenta acessar um endereço virtual cuja entrada na Tabela de Páginas possui <span class="grifado-vermelho">Bit de Validade = 0</span>.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Interrupção por Trap:</strong> A <span class="grifado">MMU interrompe a CPU</span> via hardware e transfere o controle para a rotina de tratamento de exceções do SO.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Validação do Acesso:</strong> O SO verifica se a referência é válida. Se for inválida (ex: invasão de memória) $\rightarrow$ encerra o processo com <span class="grifado-vermelho">Segmentation Fault</span>.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Locação / Substituição de Quadro:</strong> O SO procura um quadro físico (frame) livre na RAM. Se a RAM estiver cheia, executa o <span class="grifado">algoritmo de substituição de páginas</span> para selecionar uma <em>página vítima</em>.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">5</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Escrita da Vítima (Page-Out):</strong> Se a página vítima estiver com <span class="grifado-vermelho">Dirty Bit = 1</span>, grava obrigatoriamente seu conteúdo alterado de volta no disco.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">6</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Leitura do Disco (Page-In):</strong> O SO agenda e realiza a leitura da página solicitada do disco para o quadro físico alocado na RAM (o processo aguarda em estado <span class="grifado-azul">Blocked / Bloqueado</span>).
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">7</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Atualização da Tabela de Páginas:</strong> O SO atualiza a PTE correspondente com o PFN obtido, altera o <span class="grifado-verde">Bit de Validade para 1</span> e reseta o Dirty Bit.
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 bg-white p-3 rounded-lg border border-slate-200 items-start">
+                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">8</span>
+                        <div class="text-sm text-slate-800">
+                            <strong>Reinstrução (Restart):</strong> O processo retorna ao estado <span class="grifado-verde">Ready / Pronto</span> e a instrução exata que provocou a falta de página é <span class="grifado">reexecutada do início</span> pela CPU.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tempo de Acesso Efetivo -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 space-y-2">
+                <h4 class="font-bold text-emerald-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-emerald-700"></i>
+                    Fórmula do Tempo de Acesso Efetivo ($EAE$)
+                </h4>
+                <p class="text-sm text-emerald-950">
+                    O desempenho da memória virtual é calculado pela fórmula do $EAE$, onde $p$ representa a probabilidade/taxa de falta de página ($0 \le p \le 1$):
+                </p>
+                <div class="bg-white border border-emerald-300 rounded-lg p-3 font-mono text-center text-slate-900 font-bold text-base shadow-inner my-2">
+                    EAE = (1 - p) × T<sub>RAM</sub> + p × T<sub>Disco</sub>
+                </div>
+                <p class="text-xs text-emerald-800">
+                    *Como $T_{Disco}$ é ordens de grandeza maior que $T_{RAM}$ (milissegundos vs. nanossegundos), mesmo uma taxa $p$ pequena degrada drasticamente a velocidade do sistema (fenômeno de <em>Thrashing</em> / Hiperatividade).
+                </p>
+            </div>
+        </section>
+
+        <!-- Seção 2: Tabela Direcionada -->
+        <section class="space-y-4">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center text-sm">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Fragmentação Interna vs. Fragmentação Externa</h2>
+            </div>
+
+            <p class="text-sm text-slate-600">
+                Tabela comparativa direta projetada para garantir leitura fluida e <strong>sem rolagem horizontal</strong> em telas de qualquer tamanho.
+            </p>
+
+            <!-- Table Container (Fully Responsive, Fixed Layout) -->
+            <div class="w-full border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                <table class="w-full table-fixed text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-300 text-slate-900 font-bold text-xs sm:text-sm">
+                            <th class="p-2 sm:p-4 w-1/4 border-r border-slate-200">Dimensão</th>
+                            <th class="p-2 sm:p-4 w-3/8 border-r border-slate-200 bg-amber-50/50">Fragmentação Interna</th>
+                            <th class="p-2 sm:p-4 w-3/8 bg-blue-50/50">Fragmentação Externa</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-800">
+                        <tr>
+                            <td class="p-2 sm:p-4 font-bold bg-slate-50 border-r border-slate-200 break-words">Onde ocorre</td>
+                            <td class="p-2 sm:p-4 border-r border-slate-200 break-words">
+                                <span class="grifado">Dentro da página/bloco</span> já alocado ao processo.
+                            </td>
+                            <td class="p-2 sm:p-4 break-words">
+                                <span class="grifado">Fora dos blocos</span>, em lacunas livres de memória entre alocações.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 sm:p-4 font-bold bg-slate-50 border-r border-slate-200 break-words">Causa Principal</td>
+                            <td class="p-2 sm:p-4 border-r border-slate-200 break-words">
+                                Divisão da memória em blocos de <span class="grifado">tamanho fixo</span>.
+                            </td>
+                            <td class="p-2 sm:p-4 break-words">
+                                Alocação de blocos de <span class="grifado">tamanho variável</span> ou exigência de contiguidade.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 sm:p-4 font-bold bg-slate-50 border-r border-slate-200 break-words">Paginação</td>
+                            <td class="p-2 sm:p-4 border-r border-slate-200 break-words">
+                                <span class="grifado-vermelho">OCORRE.</span> Exclusivamente na <span class="grifado">última página</span> do processo se o tamanho não for múltiplo exato.
+                            </td>
+                            <td class="p-2 sm:p-4 break-words">
+                                <span class="grifado-verde">ELIMINADA!</span> Qualquer página cabe em qualquer quadro livre da RAM.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 sm:p-4 font-bold bg-slate-50 border-r border-slate-200 break-words">Segmentação</td>
+                            <td class="p-2 sm:p-4 border-r border-slate-200 break-words">
+                                Ausente ou imperceptível.
+                            </td>
+                            <td class="p-2 sm:p-4 break-words">
+                                <span class="grifado-vermelho">OCORRE.</span> Exige rotinas periódicas de compactação de memória.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 sm:p-4 font-bold bg-slate-50 border-r border-slate-200 break-words">Solução / Mitigação</td>
+                            <td class="p-2 sm:p-4 border-r border-slate-200 break-words">
+                                Reduzir o tamanho padrão das páginas (ex: utilizar páginas de 4 KB em vez de 64 KB).
+                            </td>
+                            <td class="p-2 sm:p-4 break-words">
+                                Utilizar Paginação ou rotinas de Compactação (que exigem alto custo de processamento).
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seção 3: Algoritmos de Substituição de Páginas -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center text-sm">3</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Algoritmos de Substituição de Páginas: FIFO, LRU, OPT e Segunda Chance</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- FIFO Block -->
+                <div class="bg-white border-2 border-slate-200 rounded-xl p-5 space-y-4 shadow-sm relative overflow-hidden">
+                    <div class="bg-slate-100 text-slate-800 font-bold px-3 py-1 text-xs rounded-full inline-block">
+                        First-In, First-Out
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">FIFO</h3>
+
+                    <ul class="space-y-3 text-sm text-slate-700">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Critério:</strong> Remove a página que está carregada na RAM há mais tempo (ordem de chegada pura).</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Estrutura Lógica:</strong> Mantida por uma <span class="grifado">FILA simples</span> (software).</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Complexidade:</strong> Baixa ($\mathcal{O}(1)$); não exige recursos especiais de hardware.</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Desvantagem:</strong> Pode remover páginas extremamente populares e usadas com frequência.</div>
+                        </li>
+                    </ul>
+
+                    <div class="bg-red-50 border border-red-200 p-3 rounded-lg text-xs text-red-950 font-semibold space-y-1">
+                        <div class="flex items-center gap-1.5 text-red-800">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <strong>Anomalia de Belady: SUSCETÍVEL!</strong>
+                        </div>
+                        <p class="font-normal text-red-900">Aumentar a quantidade de quadros de RAM pode, surpreendentemente, **AUMENTAR** o número de faltas de página (Page Faults).</p>
+                    </div>
+                </div>
+
+                <!-- LRU Block -->
+                <div class="bg-white border-2 border-slate-200 rounded-xl p-5 space-y-4 shadow-sm relative overflow-hidden">
+                    <div class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 text-xs rounded-full inline-block">
+                        Least Recently Used
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">LRU</h3>
+
+                    <ul class="space-y-3 text-sm text-slate-700">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Critério:</strong> Remove a página que <span class="grifado">não é referenciada há mais tempo</span> (localidade temporal).</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Estrutura Lógica:</strong> Requer <span class="grifado">PILHA</span> ou contadores de relógio mantidos em hardware.</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Complexidade:</strong> Alta; exige registradores ou atualização constante a cada instrução.</div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-angle-right text-slate-400 mt-1"></i>
+                            <div><strong>Vantagem:</strong> Excelente desempenho na prática, imitando o comportamento ideal.</div>
+                        </li>
+                    </ul>
+
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-xs text-emerald-950 font-semibold space-y-1">
+                        <div class="flex items-center gap-1.5 text-emerald-800">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <strong>Anomalia de Belady: IMUNE!</strong>
+                        </div>
+                        <p class="font-normal text-emerald-900">Classificado matematicamente como um <em>algoritmo de pilha</em>. O conjunto de páginas com $N$ quadros é sempre um subconjunto do conjunto com $N+1$ quadros.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Outros Algoritmos Frequentes em Provas -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-slate-700"></i>
+                    Outros Algoritmos de Substituição Cobrados em Concursos
+                </h3>
+                <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-1">
+                        <strong class="text-slate-900 block font-bold">Algoritmo Ótimo (OPT / MIN):</strong>
+                        <p class="text-slate-700">Substitui a página que <span class="grifado">demorará mais tempo para ser usada no futuro</span>. É teoricamente perfeito e <span class="grifado-verde">imune à Anomalia de Belady</span>, mas **impossível de implementar na prática** pois exige conhecimento do futuro.</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-1">
+                        <strong class="text-slate-900 block font-bold">Segunda Chance / Relógio (Clock):</strong>
+                        <p class="text-slate-700">Aproximação do LRU com custo de FIFO. Examina as páginas em uma fila circular. Se o bit de referência for $1$, zera o bit e dá uma "segunda chance". Se for $0$, a página é escolhida para substituição.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 4: Pegadinhas e Tendências FAURGS -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm">4</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Guia Rápido de 'Pegadinhas' e Tendências FAURGS</h2>
+            </div>
+
+            <div class="space-y-4">
+
+                <!-- Pegadinha 1 -->
+                <div class="bg-white border-l-4 border-red-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-red-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-xmark-circle"></i>
+                        [PEGADINHA 1] Multiprogramação vs. Memória Virtual
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        "A multiprogramação depende obrigatoriamente da memória virtual para existir no sistema operacional."
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-red-700">GABARITO: ERRADO.</strong> A multiprogramação exige apenas múltiplos processos residentes na RAM (pode funcionar com particionamento fixo ou dinâmico sem memória virtual).
+                    </div>
+                </div>
+
+                <!-- Pegadinha 2 -->
+                <div class="bg-white border-l-4 border-red-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-red-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-xmark-circle"></i>
+                        [PEGADINHA 2] Carga do Programa em Memória
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        "O processador exige que 100% das instruções do código do programa estejam carregadas na RAM para iniciar a execução."
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-red-700">GABARITO: ERRADO.</strong> Com a <span class="grifado">paginação por demanda</span>, o programa inicia a execução carregando apenas as páginas iniciais estritamente necessárias.
+                    </div>
+                </div>
+
+                <!-- Pegadinha 3 -->
+                <div class="bg-white border-l-4 border-red-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-red-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-xmark-circle"></i>
+                        [PEGADINHA 3] Fragmentação na Paginação
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        "A técnica de paginação elimina completamente a ocorrência de fragmentação interna e externa."
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-red-700">GABARITO: ERRADO.</strong> A paginação elimina totalmente a fragmentação <strong>externa</strong>, mas <span class="grifado">mantém a fragmentação interna</span> na última página de cada processo.
+                    </div>
+                </div>
+
+                <!-- Pegadinha 4 -->
+                <div class="bg-white border-l-4 border-red-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-red-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-xmark-circle"></i>
+                        [PEGADINHA 4] Contiguidade dos Quadros na RAM
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        "Os quadros de memória física alocados a um processo devem ser obrigatoriamente contíguos na memória RAM."
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-red-700">GABARITO: ERRADO.</strong> A Tabela de Páginas traduz o espaço lógico contíguo em <span class="grifado">quadros físicos inteiramente dispersos</span> e não contíguos na RAM.
+                    </div>
+                </div>
+
+                <!-- Pegadinha 5 -->
+                <div class="bg-white border-l-4 border-amber-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-amber-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        [PEGADINHA 5] Troca de Fila e Pilha nas Alternativas
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        Troca cruzada entre os algoritmos FIFO e LRU quanto às estruturas de dados de suporte.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-amber-800">ATENÇÃO TOTAL:</strong> Lembre-se que <span class="grifado">FIFO utiliza FILA</span> (software) e sofre com Belady. O <span class="grifado-verde">LRU utiliza PILHA</span> (hardware) e é imune a Belady.
+                    </div>
+                </div>
+
+                <!-- Pegadinha 6 -->
+                <div class="bg-white border-l-4 border-amber-500 rounded-r-xl border-y border-r border-slate-200 p-4 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-amber-700 uppercase tracking-wider">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        [PEGADINHA 6] Alteração do Deslocamento (Offset)
+                    </div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        "O deslocamento (offset) é somado com a base da tabela para formar o número do quadro físico."
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg text-xs sm:text-sm text-slate-700">
+                        <strong class="text-amber-800">ATENÇÃO TOTAL:</strong> O offset <span class="grifado">não passa por nenhuma operação matemática</span> de soma ou tradução! Ele é concatenado diretamente ao PFN obtido.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Seção 5: Cartão de Memória Rápido -->
+        <section class="space-y-4">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center text-sm">5</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Cartão de Memória Rápido (Revisão de Véspera)</h2>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">VPN $\rightarrow$ PFN:</strong> Traduzido pela Tabela de Páginas via MMU.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">Offset (Deslocamento):</strong> Invariável e Idêntico no endereço físico e virtual.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">TLB:</strong> Cache associativa ultra-rápida em Hardware para traduções.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">Page Fault:</strong> Trap/Exceção gerada quando Bit de Validade = 0.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">Dirty Bit = 1:</strong> Exige obrigatoriamente escrita no disco (Page-out).</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">Paginação:</strong> Zera Frag. Externa | Gera Frag. Interna na última página.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">FIFO:</strong> Fila | Página mais antiga | Suscetível a Belady.</div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-check text-emerald-600 flex-shrink-0"></i>
+                        <div><strong class="text-slate-900">LRU:</strong> Pilha / Hardware | Menos recente | Imune a Belady.</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / Questions CTA Button Section -->
+        <section class="pt-8 pb-12 border-t border-slate-200 text-center space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Pronto para testar seus conhecimentos?</h3>
+            <p class="text-sm text-slate-600 max-w-xl mx-auto">
+                Acesse a página de questões direcionadas para praticar com os conceitos e pegadinhas da banca FAURGS.
+            </p>
+
+            <div class="pt-2">
+                <a href="questoes7.html" id="btn-questoes" class="inline-flex items-center justify-center gap-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Acessar Questões de Fixação / Simulado
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>Material de Estudo Concurso IFSC - Banca FAURGS | Professor EBTT & TI</p>
+    </footer>
+
+    <!-- Script to ensure Audio player setup works smoothly -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const audioPlayer = document.getElementById('audio-player');
+            if (audioPlayer) {
+                audioPlayer.addEventListener('error', () => {
+                    console.log('Arquivo de áudio não detectado ainda. Certifique-se de salvar audio7.mp3 no mesmo diretório.');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

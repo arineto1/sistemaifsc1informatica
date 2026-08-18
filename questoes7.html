@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado FAURGS - Memória Virtual e Paginação</title>
+    <style>
+        :root {
+            --bg-primary: #f8f7f2;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f0ea;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --border-color: #e5e7eb;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -1px rgba(0,0,0,0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.65;
+            font-size: 17px;
+            padding-bottom: 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .header-title p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .progress-badge {
+            background-color: var(--bg-subtle);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 32px auto 0;
+            padding: 0 20px;
+        }
+
+        /* Banner de Resultado Final */
+        .results-banner {
+            display: none;
+            background-color: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-banner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .score-pill {
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 30px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-subtle);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .stat-card .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        /* Card de Questão */
+        .question-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            background-color: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .question-status-tag {
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .question-status-tag.correct {
+            display: inline-block;
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .question-status-tag.incorrect {
+            display: inline-block;
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 14px 18px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .option-item:hover:not(.disabled) {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .option-item.disabled {
+            cursor: default;
+        }
+
+        .option-item input[type="radio"] {
+            margin-top: 4px;
+            margin-right: 14px;
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option-text {
+            font-size: 0.98rem;
+            color: var(--text-main);
+            flex: 1;
+        }
+
+        /* Estilização das Opções Pós-Submit */
+        .option-item.correct-answer {
+            border-color: var(--success) !important;
+            background-color: var(--success-bg) !important;
+        }
+
+        .option-item.correct-answer .option-text {
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .option-item.wrong-answer {
+            border-color: var(--danger) !important;
+            background-color: var(--danger-bg) !important;
+        }
+
+        .option-item.wrong-answer .option-text {
+            color: #991b1b;
+        }
+
+        /* Seção de Resolução */
+        .resolution-box {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            background-color: var(--bg-subtle);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .resolution-box.visible {
+            display: block;
+        }
+
+        .resolution-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resolution-content {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .resolution-content p {
+            margin-bottom: 10px;
+        }
+
+        .resolution-content ul {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .resolution-content li {
+            margin-bottom: 6px;
+        }
+
+        /* Tabelas de Rastreamento FIFO e LRU */
+        .trace-table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+
+        .trace-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-card);
+            font-size: 0.88rem;
+            text-align: center;
+        }
+
+        .trace-table th, .trace-table td {
+            padding: 10px 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .trace-table th {
+            background-color: #f3f4f6;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .trace-table tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .fault-yes {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .fault-no {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Rodapé Fixo de Ação */
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 16px 20px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+            z-index: 90;
+        }
+
+        .action-bar-container {
+            max-width: 860px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .unanswered-warning {
+            color: var(--danger);
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                font-size: 16px;
+            }
+            .question-card {
+                padding: 20px;
+            }
+            .action-bar-container {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-title">
+                <h1>Simulado FAURGS</h1>
+                <p>Memória Virtual, Paginação e Substituição de Páginas</p>
+            </div>
+            <div class="progress-badge" id="progressBadge">0 / 10 respondidas</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Banner de Resultados (Aparece após enviar) -->
+        <div class="results-banner" id="resultsBanner">
+            <div class="results-banner-header">
+                <div class="results-title">Desempenho no Simulado</div>
+                <div class="score-pill" id="scorePill">0%</div>
+            </div>
+            <div class="results-stats">
+                <div class="stat-card">
+                    <div class="value" id="correctCount">0</div>
+                    <div class="label">Acertos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="incorrectCount">0</div>
+                    <div class="label">Erros</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="totalCount">10</div>
+                    <div class="label">Total de Questões</div>
+                </div>
+            </div>
+            <p id="feedbackMessage" style="font-weight: 600; color: var(--text-muted);"></p>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterQuestions('all')">Ver Todas</button>
+                <button class="filter-btn" onclick="filterQuestions('incorrect')">Apenas Incorretas</button>
+                <button class="filter-btn" onclick="filterQuestions('correct')">Apenas Corretas</button>
+            </div>
+        </div>
+
+        <!-- Lista de Questões -->
+        <div id="quizContainer"></div>
+    </main>
+
+    <!-- Barra Inferior de Ação -->
+    <div class="action-bar">
+        <div class="action-bar-container">
+            <div class="unanswered-warning" id="warningMsg">Existem questões não respondidas!</div>
+            <div style="display: flex; gap: 12px; width: 100%; justify-content: flex-end;">
+                <button class="btn-secondary" id="restartBtn" onclick="resetQuiz()" style="display: none;">Refazer Simulado</button>
+                <button class="btn-primary" id="submitBtn" onclick="submitQuiz()">Finalizar e Ver Resultado</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "Considere as afirmações abaixo sobre o conceito e a arquitetura de Memória Virtual em Sistemas Operacionais:\n\nI - A Memória Virtual faz com que o sistema pareça possuir mais memória do que a quantidade real de memória física (RAM) instalada no computador.\nII - Sistemas que utilizam Memória Virtual implementam mecanismos de troca (swapping) e paginação para a transferência de dados entre a RAM e o armazenamento secundário.\nIII - Com o uso da Memória Virtual, o espaço de endereçamento de um processo permanece estritamente limitado ao tamanho da memória física disponível no sistema.\n\nQuais estão corretas?",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e II." },
+                    { letter: "D", text: "Apenas I e III." },
+                    { letter: "E", text: "Apenas II e III." }
+                ],
+                correct: "C",
+                resolution: `
+                    <p><strong>Gabarito: (C)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>Afirmativa I (Correta):</strong> A memória virtual dissocia o espaço de endereçamento lógico do programa do espaço de endereçamento físico da memória RAM. Por meio do mapeamento e da transferência paginada com dispositivos de armazenamento secundário, o sistema operacional oferece a ilusão de um espaço de memória contínuo e consideravelmente maior do que a capacidade física real instalada.</li>
+                        <li><strong>Afirmativa II (Correta):</strong> A implementação de memória virtual utiliza técnicas de troca (<em>swapping</em>) e de transferência por demanda para deslocar blocos ou páginas entre a memória física e a área de troca alocada no armazenamento secundário.</li>
+                        <li><strong>Afirmativa III (Incorreta):</strong> Uma das principais vantagens da memória virtual é justamente remover a restrição de que o espaço de endereçamento lógico esteja limitado à capacidade total da RAM física. A afirmação está incorreta ao dizer que o espaço permanece estritamente limitado.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 2,
+                question: "O mecanismo de gerenciamento de memória denominado paginação permite que o espaço de endereçamento de um processo seja alocado na memória física de forma não contígua. Em relação à fragmentação e alocação nesse modelo, assinale a alternativa correta.",
+                options: [
+                    { letter: "A", text: "A paginação elimina a fragmentação interna, mas provoca elevada fragmentação externa na memória física." },
+                    { letter: "B", text: "A paginação evita a fragmentação externa ao permitir a alocação de páginas em quadros não contíguos, podendo acarretar apenas fragmentação interna na última página." },
+                    { letter: "C", text: "A diminuição da fragmentação interna na paginação depende do emprego contínuo de técnicas de compactação de memória." },
+                    { letter: "D", text: "A fragmentação externa na paginação é solucionada dividindo-se o arquivo de swap em partições de tamanho variável." },
+                    { letter: "E", text: "A alocação de um processo por meio de paginação exige que o número de bytes alocados da memória física seja exatamente igual ao solicitado pelo programa." }
+                ],
+                correct: "B",
+                resolution: `
+                    <p><strong>Gabarito: (B)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>(A) Incorreta:</strong> A paginação divide a memória física em quadros de tamanho fixo. Qualquer quadro livre pode abrigar qualquer página, o que elimina a fragmentação externa, mas mantém a fragmentação interna.</li>
+                        <li><strong>(B) Correta:</strong> Como as páginas de um processo são alocadas em quadros livres da RAM de forma não contígua, não há espaços inutilizados entre os blocos alocados (elimina fragmentação externa). A única fragmentação remanescente é a fragmentação interna na última página do processo, caso ela não preencha um quadro inteiro.</li>
+                        <li><strong>(C) Incorreta:</strong> A compactação é utilizada em partições variáveis, sendo desnecessária na paginação.</li>
+                        <li><strong>(D) Incorreta:</strong> O arquivo de swap armazena páginas não residentes, sem relação com a correção de fragmentação externa na RAM.</li>
+                        <li><strong>(E) Incorreta:</strong> O total alocado na paginação é arredondado para cima em múltiplos do tamanho da página, podendo ser ligeiramente superior ao pedido.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 3,
+                question: "Sistemas operacionais tais como o GNU/Linux e o Microsoft Windows utilizam tabelas de páginas para a implementação da Memória Virtual. Qual das alternativas abaixo corresponde à estrutura de hardware integrada ao processador projetada especificamente para acelerar a tradução de endereços virtuais contida na tabela de páginas?",
+                options: [
+                    { letter: "A", text: "Translation Look-aside Buffer (TLB)." },
+                    { letter: "B", text: "Registradores de uso geral da CPU, apenas." },
+                    { letter: "C", text: "Registrador de segmento de dados e código." },
+                    { letter: "D", text: "Memória Secundária em partição de swap." },
+                    { letter: "E", text: "Registradores de limite e base de partição física." }
+                ],
+                correct: "A",
+                resolution: `
+                    <p><strong>Gabarito: (A)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>(A) Correta:</strong> A Tabela de Páginas completa reside na RAM. Consultá-la a cada instrução geraria um severo gargalo. O <strong>TLB (Translation Look-aside Buffer)</strong> é uma memória cache associativa de altíssima velocidade integrada à MMU que armazena as traduções virtuais para físicas mais recentes, acelerando significativamente o acesso.</li>
+                        <li><strong>(B) Incorreta:</strong> Registradores de uso geral destinam-se ao processamento de operandos do programa.</li>
+                        <li><strong>(C) Incorreta:</strong> Registradores de segmento pertencem ao modelo de segmentação clássica.</li>
+                        <li><strong>(D) Incorreta:</strong> A partição de swap fica em disco e possui altíssima latência.</li>
+                        <li><strong>(E) Incorreta:</strong> Registradores de base e limite eram usados na alocação contígua simples.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 4,
+                question: "Sobre o evento de falta de página (page fault) no contexto de gerência de memória virtual paginada, considere as seguintes afirmações:\n\nI - A falta de página ocorre quando um processo tenta acessar uma página virtual que não está carregada em um quadro da memória principal (RAM).\nII - O tratamento da falta de página é realizado por uma interrupção/armadilha (trap) enviada ao sistema operacional, que suspende a execução do processo e busca a página requerida no dispositivo de armazenamento secundário.\nIII - Se não houver quadros livres na memória RAM, o sistema operacional deve selecionar uma página residente para ser substituída, gravando-a no disco caso o seu indicador de modificação (dirty bit) esteja ativo.\n\nQuais estão corretas?",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: `
+                    <p><strong>Gabarito: (E)</strong></p>
+                    <p><strong>Análise Detalhada:</strong> Todas as afirmações estão corretas.</p>
+                    <ul>
+                        <li><strong>Afirmativa I (Correta):</strong> A falta de página é a exceção gerada pela MMU ao tentar acessar uma página cujo bit de presença é 0 (não presente na RAM).</li>
+                        <li><strong>Afirmativa II (Correta):</strong> A CPU gera um <em>trap</em>, suspendendo o processo e acionando o manipulador do SO para buscar a página no armazenamento secundário.</li>
+                        <li><strong>Afirmativa III (Correta):</strong> Se a RAM estiver cheia, uma página é selecionada como vítima. Caso tenha sido alterada (<em>dirty bit</em> ativo), ela deve ser salva no disco antes de ser sobrescrita.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 5,
+                question: "Um sistema operacional com suporte a memória virtual paginada aloca 3 quadros de memória física (frames) para um processo, os quais se encontram inicialmente vazios. O processo executa e acessa as páginas virtuais na seguinte sequência temporal:\n\n7, 0, 1, 2, 0, 3, 0, 4, 2, 3\n\nConsiderando que o sistema adote o algoritmo de substituição de páginas FIFO (First-In, First-Out), assinale a alternativa que indica o número total de faltas de página (page faults) ocorridas durante a execução.",
+                options: [
+                    { letter: "A", text: "6" },
+                    { letter: "B", text: "7" },
+                    { letter: "C", text: "8" },
+                    { letter: "D", text: "9" },
+                    { letter: "E", text: "10" }
+                ],
+                correct: "D",
+                resolution: `
+                    <p><strong>Gabarito: (D)</strong></p>
+                    <p><strong>Análise Detalhada (Passo a Passo FIFO):</strong></p>
+                    <p>O FIFO substitui a página que está na memória há mais tempo.</p>
+                    <div class="trace-table-wrapper">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>Passo</th>
+                                    <th>Página</th>
+                                    <th>Quadros [Q1, Q2, Q3]</th>
+                                    <th>Falta de Página?</th>
+                                    <th>Fila FIFO (Antiga &rarr; Recente)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>7</td><td>[7, -, -]</td><td class="fault-yes">Sim (Falta 1)</td><td>[7]</td></tr>
+                                <tr><td>2</td><td>0</td><td>[7, 0, -]</td><td class="fault-yes">Sim (Falta 2)</td><td>[7, 0]</td></tr>
+                                <tr><td>3</td><td>1</td><td>[7, 0, 1]</td><td class="fault-yes">Sim (Falta 3)</td><td>[7, 0, 1]</td></tr>
+                                <tr><td>4</td><td>2</td><td>[2, 0, 1]</td><td class="fault-yes">Sim (Falta 4) - Sai 7</td><td>[0, 1, 2]</td></tr>
+                                <tr><td>5</td><td>0</td><td>[2, 0, 1]</td><td class="fault-no">Não (Hit)</td><td>[0, 1, 2]</td></tr>
+                                <tr><td>6</td><td>3</td><td>[2, 3, 1]</td><td class="fault-yes">Sim (Falta 5) - Sai 0</td><td>[1, 2, 3]</td></tr>
+                                <tr><td>7</td><td>0</td><td>[2, 3, 0]</td><td class="fault-yes">Sim (Falta 6) - Sai 1</td><td>[2, 3, 0]</td></tr>
+                                <tr><td>8</td><td>4</td><td>[4, 3, 0]</td><td class="fault-yes">Sim (Falta 7) - Sai 2</td><td>[3, 0, 4]</td></tr>
+                                <tr><td>9</td><td>2</td><td>[4, 2, 0]</td><td class="fault-yes">Sim (Falta 8) - Sai 3</td><td>[0, 4, 2]</td></tr>
+                                <tr><td>10</td><td>3</td><td>[4, 2, 3]</td><td class="fault-yes">Sim (Falta 9) - Sai 0</td><td>[4, 2, 3]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Total de Faltas de Página = <strong>9</strong>.</p>
+                `
+            },
+            {
+                id: 6,
+                question: "Considere a mesma sequência de acessos às páginas virtuais (7, 0, 1, 2, 0, 3, 0, 4, 2, 3) e a alocação de 3 quadros de memória física (frames) inicialmente vazios.\n\nCaso o sistema operacional utilize a política de substituição de páginas LRU (Least Recently Used), qual é o número total de faltas de página (page faults) registradas ao final do processamento?",
+                options: [
+                    { letter: "A", text: "6" },
+                    { letter: "B", text: "7" },
+                    { letter: "C", text: "8" },
+                    { letter: "D", text: "9" },
+                    { letter: "E", text: "10" }
+                ],
+                correct: "C",
+                resolution: `
+                    <p><strong>Gabarito: (C)</strong></p>
+                    <p><strong>Análise Detalhada (Passo a Passo LRU):</strong></p>
+                    <p>O LRU substitui a página que não é utilizada há mais tempo no passado recente.</p>
+                    <div class="trace-table-wrapper">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>Passo</th>
+                                    <th>Página</th>
+                                    <th>Quadros [Q1, Q2, Q3]</th>
+                                    <th>Falta de Página?</th>
+                                    <th>Uso (Menos Recente &rarr; Mais Recente)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>7</td><td>[7, -, -]</td><td class="fault-yes">Sim (Falta 1)</td><td>[7]</td></tr>
+                                <tr><td>2</td><td>0</td><td>[7, 0, -]</td><td class="fault-yes">Sim (Falta 2)</td><td>[7, 0]</td></tr>
+                                <tr><td>3</td><td>1</td><td>[7, 0, 1]</td><td class="fault-yes">Sim (Falta 3)</td><td>[7, 0, 1]</td></tr>
+                                <tr><td>4</td><td>2</td><td>[2, 0, 1]</td><td class="fault-yes">Sim (Falta 4) - Sai 7</td><td>[0, 1, 2]</td></tr>
+                                <tr><td>5</td><td>0</td><td>[2, 0, 1]</td><td class="fault-no">Não (Hit) - Recarrega 0</td><td>[1, 2, 0]</td></tr>
+                                <tr><td>6</td><td>3</td><td>[2, 0, 3]</td><td class="fault-yes">Sim (Falta 5) - Sai 1</td><td>[2, 0, 3]</td></tr>
+                                <tr><td>7</td><td>0</td><td>[2, 0, 3]</td><td class="fault-no">Não (Hit) - Recarrega 0</td><td>[2, 3, 0]</td></tr>
+                                <tr><td>8</td><td>4</td><td>[4, 0, 3]</td><td class="fault-yes">Sim (Falta 6) - Sai 2</td><td>[3, 0, 4]</td></tr>
+                                <tr><td>9</td><td>2</td><td>[4, 0, 2]</td><td class="fault-yes">Sim (Falta 7) - Sai 3</td><td>[0, 4, 2]</td></tr>
+                                <tr><td>10</td><td>3</td><td>[4, 3, 2]</td><td class="fault-yes">Sim (Falta 8) - Sai 0</td><td>[4, 2, 3]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Total de Faltas de Página = <strong>8</strong>.</p>
+                `
+            },
+            {
+                id: 7,
+                question: "Em relação à Anomalia de Belady e aos critérios de substituição de páginas em sistemas operacionais, analise as afirmativas abaixo:\n\nI - A Anomalia de Belady é o fenômeno em que o aumento no número de quadros de memória física alocados a um processo causa um aumento na quantidade de faltas de página.\nII - O algoritmo de substituição de páginas FIFO (First-In, First-Out) está sujeito à ocorrência da Anomalia de Belady.\nIII - Algoritmos do tipo pilha (stack algorithms), como o LRU (Least Recently Used), são comprovadamente imunes à Anomalia de Belady.\n\nQuais estão corretas?",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e II." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: `
+                    <p><strong>Gabarito: (E)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>Afirmativa I (Correta):</strong> A Anomalia de Belady ocorre quando a adição de quadros de RAM gera mais faltas de página em vez de reduzir.</li>
+                        <li><strong>Afirmativa II (Correta):</strong> O algoritmo FIFO atua apenas na ordem de chegada sem considerar o histórico de uso, o que o torna vulnerável à anomalia.</li>
+                        <li><strong>Afirmativa III (Correta):</strong> Algoritmos de Pilha garantem que o conjunto de páginas residentes em $N$ quadros seja sempre um subconjunto do mantido em $N+1$ quadros. O LRU é um algoritmo de pilha e, portanto, é imune à anomalia.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 8,
+                question: "Em uma Tabela de Páginas, cada entrada contém informações de controle sobre o mapeamento entre o espaço virtual e a memória RAM. O bit de controle responsável por indicar se a página solicitada já se encontra carregada na memória física ou se reside na área de swap é denominado:",
+                options: [
+                    { letter: "A", text: "Bit de Modificação (Dirty Bit)." },
+                    { letter: "B", text: "Bit de Validade ou Presença (Valid/Present Bit)." },
+                    { letter: "C", text: "Bit de Proteção e Acesso (Read/Write Bit)." },
+                    { letter: "D", text: "Bit de Referência (Referenced Bit)." },
+                    { letter: "E", text: "Bit de Mapeamento do Barramento (Bus Bit)." }
+                ],
+                correct: "B",
+                resolution: `
+                    <p><strong>Gabarito: (B)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>(A) Incorreta:</strong> O <em>Dirty Bit</em> indica se a página foi alterada na RAM.</li>
+                        <li><strong>(B) Correta:</strong> O <strong>Bit de Validade ou Presença</strong> indica se a página está na memória RAM (1) ou no dispositivo de troca/swap (0).</li>
+                        <li><strong>(C) Incorreta:</strong> Define permissões de leitura/escrita.</li>
+                        <li><strong>(D) Incorreta:</strong> Indica se a página foi acessada recentemente para suporte aos algoritmos de substituição.</li>
+                        <li><strong>(E) Incorreta:</strong> Não é um bit padrão na Tabela de Páginas.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 9,
+                question: "No estudo do gerenciamento de memória em sistemas operacionais, comparam-se a técnica de alocação por partições variáveis e a técnica de paginação. Assinale a alternativa correta quanto à ocorrência de fragmentação e ao gerenciamento de espaço.",
+                options: [
+                    { letter: "A", text: "As partições variáveis acarretam fragmentação interna quando os processos terminam e deixam lacunas na memória." },
+                    { letter: "B", text: "A compactação de memória é uma técnica utilizada na paginação para agrupar páginas pequenas em molduras maiores." },
+                    { letter: "C", text: "A fragmentação externa ocorre nas partições variáveis quando o espaço total livre na RAM seria suficiente para carregar um processo, mas encontra-se dividido em pequenos blocos dispersos." },
+                    { letter: "D", text: "Na paginação, a fragmentação interna afeta todas as páginas alocadas a um processo de forma idêntica." },
+                    { letter: "E", text: "O mecanismo de swapping não pode ser aplicado em sistemas que adotam paginação devido à rigidez no tamanho dos blocos de dados." }
+                ],
+                correct: "C",
+                resolution: `
+                    <p><strong>Gabarito: (C)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>(A) Incorreta:</strong> As lacunas deixadas por processos em partições variáveis configuram fragmentação <em>externa</em>.</li>
+                        <li><strong>(B) Incorreta:</strong> Compactação é usada no particionamento variável, não na paginação.</li>
+                        <li><strong>(C) Correta:</strong> Define perfeitamente a fragmentação externa: há espaço total suficiente na RAM, mas ele está fragmentado em pequenos blocos descontinuos.</li>
+                        <li><strong>(D) Incorreta:</strong> Na paginação, a fragmentação interna acomete unicamente a última página alocada.</li>
+                        <li><strong>(E) Incorreta:</strong> O <em>swapping</em> combina perfeitamente com paginação.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 10,
+                question: "A escolha de um algoritmo de substituição de páginas implica ponderar sobre o desempenho e a complexidade de implementação no hardware do processador. A respeito das características operacionais dos algoritmos FIFO e LRU, assinale a alternativa correta.",
+                options: [
+                    { letter: "A", text: "O algoritmo LRU exige suporte de hardware dedicado para registrar o tempo ou a ordem de acesso a cada página a cada referência efetuada." },
+                    { letter: "B", text: "O algoritmo FIFO exige complexas estruturas de hardware para acompanhar as variações no padrão de localidade temporal do programa." },
+                    { letter: "C", text: "O algoritmo LRU substitui sempre a página que entrou há mais tempo na memória principal, independentemente de sua frequência de uso recente." },
+                    { letter: "D", text: "O algoritmo FIFO apresenta desempenho estritamente superior ao LRU em todas as sequências possíveis de acesso à memória." },
+                    { letter: "E", text: "O hardware do processador implementa o LRU mantendo apenas dois registradores simples: um registrador de base e um registrador de limite." }
+                ],
+                correct: "A",
+                resolution: `
+                    <p><strong>Gabarito: (A)</strong></p>
+                    <p><strong>Análise Detalhada:</strong></p>
+                    <ul>
+                        <li><strong>(A) Correta:</strong> Para rastrear qual página é a menos recentemente utilizada em tempo real, o LRU exige suporte especial de hardware (como contadores de tempo/timestamps ou matrizes de registros) atualizado a cada instrução.</li>
+                        <li><strong>(B) Incorreta:</strong> O FIFO precisa apenas de uma fila simples em software gerenciada pelo SO.</li>
+                        <li><strong>(C) Incorreta:</strong> Substituir a página que entrou há mais tempo é a definição do FIFO, não do LRU.</li>
+                        <li><strong>(D) Incorreta:</strong> Em regra, o LRU apresenta melhor desempenho por explorar a localidade temporal.</li>
+                        <li><strong>(E) Incorreta:</strong> Registradores de base e limite não acompanham histórico de acesso temporal.</li>
+                    </ul>
+                `
+            }
+        ];
+
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((q) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${q.id}`;
+
+                let optionsHTML = '';
+                q.options.forEach((opt) => {
+                    optionsHTML += `
+                        <label class="option-item" id="opt-label-${q.id}-${opt.letter}">
+                            <input type="radio" name="q${q.id}" value="${opt.letter}" 
+                                ${userAnswers[q.id] === opt.letter ? 'checked' : ''} 
+                                onchange="selectOption(${q.id}, '${opt.letter}')"
+                                ${isSubmitted ? 'disabled' : ''}>
+                            <span class="option-text"><strong>(${opt.letter})</strong> ${opt.text}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Questão ${q.id}</span>
+                        <span class="question-status-tag" id="status-tag-${q.id}"></span>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options-list">${optionsHTML}</div>
+                    <div class="resolution-box" id="resolution-${q.id}">
+                        <div class="resolution-title">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Resolução Comentada
+                        </div>
+                        <div class="resolution-content">${q.resolution}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(questionId, letter) {
+            if (isSubmitted) return;
+            userAnswers[questionId] = letter;
+
+            // Atualiza o estilo de seleção
+            const labels = document.querySelectorAll(`[id^="opt-label-${questionId}-"]`);
+            labels.forEach(l => l.classList.remove('selected'));
+            document.getElementById(`opt-label-${questionId}-${letter}`).classList.add('selected');
+
+            document.getElementById('warningMsg').style.display = 'none';
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById('progressBadge').innerText = `${answeredCount} / ${quizData.length} respondidas`;
+        }
+
+        function submitQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < quizData.length && !confirm("Você ainda não respondeu todas as questões. Deseja finalizar assim mesmo?")) {
+                document.getElementById('warningMsg').style.display = 'block';
+                return;
+            }
+
+            isSubmitted = true;
+            let correctScore = 0;
+
+            quizData.forEach((q) => {
+                const userAns = userAnswers[q.id];
+                const card = document.getElementById(`q-card-${q.id}`);
+                const statusTag = document.getElementById(`status-tag-${q.id}`);
+                const resolutionBox = document.getElementById(`resolution-${q.id}`);
+
+                // Desabilita as opções
+                const options = card.querySelectorAll('.option-item');
+                options.forEach(opt => opt.classList.add('disabled'));
+
+                // Destaca resposta correta e incorreta
+                const correctLabel = document.getElementById(`opt-label-${q.id}-${q.correct}`);
+                if (correctLabel) {
+                    correctLabel.classList.add('correct-answer');
+                }
+
+                if (userAns) {
+                    if (userAns === q.correct) {
+                        correctScore++;
+                        statusTag.className = 'question-status-tag correct';
+                        statusTag.innerText = 'Correta';
+                    } else {
+                        const wrongLabel = document.getElementById(`opt-label-${q.id}-${userAns}`);
+                        if (wrongLabel) {
+                            wrongLabel.classList.add('wrong-answer');
+                        }
+                        statusTag.className = 'question-status-tag incorrect';
+                        statusTag.innerText = 'Incorreta';
+                    }
+                } else {
+                    statusTag.className = 'question-status-tag incorrect';
+                    statusTag.innerText = 'Não Respondida';
+                }
+
+                // Revela a resolução na própria página
+                resolutionBox.classList.add('visible');
+            });
+
+            // Exibe resultados
+            const total = quizData.length;
+            const incorrectScore = total - correctScore;
+            const percentage = Math.round((correctScore / total) * 100);
+
+            document.getElementById('scorePill').innerText = `${percentage}%`;
+            document.getElementById('correctCount').innerText = correctScore;
+            document.getElementById('incorrectCount').innerText = incorrectScore;
+            document.getElementById('totalCount').innerText = total;
+
+            let msg = "";
+            if (percentage >= 80) {
+                msg = "Excelente desempenho! Você demonstrou forte domínio dos conceitos de Memória Virtual da banca FAURGS.";
+            } else if (percentage >= 60) {
+                msg = "Bom trabalho! Revise os pontos onde houve dúvida para consolidar o conteúdo.";
+            } else {
+                msg = "Recomendamos revisar a resolução comentada detalhada para reforçar os conceitos principais.";
+            }
+            document.getElementById('feedbackMessage').innerText = msg;
+
+            document.getElementById('resultsBanner').style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('restartBtn').style.display = 'inline-block';
+            document.getElementById('warningMsg').style.display = 'none';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterQuestions(filter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            quizData.forEach((q) => {
+                const card = document.getElementById(`q-card-${q.id}`);
+                const isCorrect = userAnswers[q.id] === q.correct;
+
+                if (filter === 'all') {
+                    card.style.display = 'block';
+                } else if (filter === 'correct') {
+                    card.style.display = isCorrect ? 'block' : 'none';
+                } else if (filter === 'incorrect') {
+                    card.style.display = !isCorrect ? 'block' : 'none';
+                }
+            });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+            document.getElementById('resultsBanner').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            document.getElementById('restartBtn').style.display = 'none';
+            document.getElementById('warningMsg').style.display = 'none';
+
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', renderQuiz);
+    </script>
+</body>
+</html>
