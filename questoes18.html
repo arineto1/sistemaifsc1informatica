@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado FAURGS - Engenharia de Software (Ciclo Tradicional vs Ágil)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        paper: '#FFFFFF',
+                        faurgs: '#1E3A8A',
+                        faurgsLight: '#EFF6FF',
+                        correctBg: '#ECFDF5',
+                        correctText: '#065F46',
+                        incorrectBg: '#FEF2F2',
+                        incorrectText: '#991B1B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', '-apple-system', 'sans-serif'],
+                        serif: ['Georgia', 'Merriweather', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1F2937;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7;
+        }
+
+        .question-statement p {
+            margin-bottom: 0.75rem;
+        }
+
+        .option-label {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        .option-label:hover {
+            background-color: #F3F4F6;
+        }
+
+        .option-radio:checked + .option-content {
+            border-color: #2563EB;
+            background-color: #EFF6FF;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="inline-block bg-blue-100 text-blue-900 text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wide">
+                    Estilo FAURGS • Engenharia de Software
+                </span>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-900 mt-1">
+                    Ciclo Tradicional vs. Ágil e Framework Scrum
+                </h1>
+            </div>
+            
+            <div class="flex items-center gap-3 self-end sm:self-auto">
+                <div class="text-right">
+                    <div id="progress-text" class="text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                        0 de 10 Respondidas
+                    </div>
+                    <div class="w-32 bg-stone-200 h-2 rounded-full overflow-hidden mt-1">
+                        <div id="progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6">
+        
+        <!-- Banner Informativo -->
+        <div id="info-banner" class="bg-white border border-stone-200 rounded-xl p-5 mb-6 shadow-sm">
+            <h2 class="text-lg font-semibold text-stone-800 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Instruções do Simulado
+            </h2>
+            <p class="text-stone-600 text-sm leading-relaxed">
+                Responda às 10 questões objetivas abaixo. Ao finalizar, clique no botão <strong>"Finalizar Simulado e Ver Resoluções"</strong> ao final da página para calcular sua pontuação e visualizar os comentários detalhados e a fundamentação teórica de cada questão na própria página.
+            </p>
+        </div>
+
+        <form id="quiz-form">
+            <div id="questions-container" class="space-y-8">
+                <!-- As questões serão renderizadas aqui via JavaScript -->
+            </div>
+
+            <div class="mt-10 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <div>
+                    <p class="text-stone-700 font-medium">Pronto para conferir o resultado?</p>
+                    <p class="text-stone-500 text-sm">Você pode revisar e alterar suas respostas antes de enviar.</p>
+                </div>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button type="button" id="reset-btn" onclick="resetQuiz()" class="w-1/2 sm:w-auto px-5 py-2.5 rounded-lg border border-stone-300 text-stone-700 font-medium hover:bg-stone-50 transition-colors text-sm">
+                        Limpar Respostas
+                    </button>
+                    <button type="submit" id="submit-btn" class="w-1/2 sm:w-auto px-6 py-2.5 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800 transition-colors shadow-sm text-sm">
+                        Finalizar e Ver Resoluções
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <section id="results-section" class="hidden my-8 scroll-mt-20">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-md">
+                <div class="text-center pb-6 border-b border-stone-200">
+                    <span id="score-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2">
+                        Resultado Geral
+                    </span>
+                    <h2 class="text-3xl font-extrabold text-stone-900" id="score-text">
+                        Você acertou 0 de 10 questões
+                    </h2>
+                    <p id="score-percentage" class="text-stone-600 mt-1 text-lg font-medium">
+                        Aproveitamento: 0%
+                    </p>
+                </div>
+
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold text-stone-800 mb-3">Gabarito Rápido</h3>
+                    <div id="answer-key-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center">
+                        <!-- Grade com gabarito preenchida via JS -->
+                    </div>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <p class="text-stone-600 text-sm mb-4">
+                        As resoluções e comentários fundamentados foram liberados abaixo em cada uma das questões respondidas.
+                    </p>
+                    <a href="#q1" class="inline-flex items-center gap-2 text-blue-700 font-semibold hover:underline text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        Rolar para ver a Resolução da Questão 01
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 text-center text-stone-500 text-xs py-6 border-t border-stone-200">
+        <div class="max-w-4xl mx-auto px-4">
+            Simulado de Fixação • Engenharia de Software (Banca FAURGS) • Preparatório para Concursos
+        </div>
+    </footer>
+
+    <script>
+        // Dados completos das 10 questões
+        const quizData = [
+            {
+                id: 1,
+                number: "01",
+                topic: "Características e Limitações do Modelo Cascata",
+                statement: `Considere as seguintes afirmações sobre o modelo em Cascata (<em>Waterfall</em>) de desenvolvimento de software no contexto de processos dirigidos a planos.<br><br>
+                <strong>I</strong> – É um exemplo de processo dirigido a planos no qual se deve, em princípio, planejar todas as atividades do processo antes de começar a trabalhar nelas.<br>
+                <strong>II</strong> – É consistente com outros modelos de processos de engenharia, produzindo documentação a cada fase do ciclo, o que torna o processo visível e permite aos gerentes monitorar o progresso segundo o plano.<br>
+                <strong>III</strong> – Sua maior vantagem é a divisão inflexível do projeto em estágios distintos, de forma que os compromissos assumidos no estágio inicial facilitam o atendimento a mudanças de requisitos solicitadas pelos clientes ao longo do desenvolvimento.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> O modelo em Cascata (<em>Waterfall</em>) representa o exemplo clássico de processo dirigido a planos (<em>plan-driven</em>), exigindo que todas as atividades de engenharia (requisitos, análise, projeto, codificação e testes) sejam completamente planejadas e especificadas antes da execução operacional.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> A visibilidade gerencial do modelo tradicional decorre da produção compulsória de documentos ao final de cada fase, o que permite o acompanhamento do progresso por meio de marcos (<em>milestones</em>) pré-fixados no cronograma.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> A divisão inflexível em fases sequenciais é a <strong>maior limitação/desvantagem</strong> do modelo em Cascata, visto que qualquer alteração de requisitos identificada em estágios avançados custa caro e exige retrabalho sistemático.</p>
+                    `
+                }
+            },
+            {
+                id: 2,
+                number: "02",
+                topic: "Modelo Cascata vs. Prototipação",
+                statement: `Há vários modelos de processo de software, sendo que cada um define um fluxo de trabalho específico. O modelo __________, algumas vezes chamado ciclo de vida clássico, é um exemplo de processo dirigido a planos que prevê a execução sequencial de fases. O seu maior problema é a divisão inflexível do projeto em estágios distintos, devendo ser utilizado prioritariamente quando os requisitos são bem compreendidos e pouco suscetíveis a alterações radicais. Por outro lado, o modelo de _________ baseia-se na construção de versões simplificadas do software para auxiliar os interessados a compreender melhor o problema e validar os requisitos quando estes estão obscuros.<br><br>
+                Assinale a alternativa que preenche correta e respectivamente as lacunas do texto acima.`,
+                options: [
+                    { letter: "A", text: "Cascata (waterfall) – Prototipação" },
+                    { letter: "B", text: "Espiral – Prototipação" },
+                    { letter: "C", text: "Espiral – Cascata (waterfall)" },
+                    { letter: "D", text: "Desenvolvimento Baseado em Componentes – Espiral" },
+                    { letter: "E", text: "Cascata (waterfall) – Desenvolvimento Baseado em Componentes" }
+                ],
+                correct: "A",
+                resolution: {
+                    gabarito: "A",
+                    explanation: `
+                        <p>A primeira lacuna refere-se ao <strong>Modelo em Cascata (<em>waterfall</em>)</strong>, também conhecido como ciclo de vida clássico, cujo fluxo sequencial impõe entraves a mudanças de escopo e exige requisitos bem definidos no início do projeto.</p>
+                        <p>A segunda lacuna refere-se à <strong>Prototipação</strong>, técnica na qual uma versão simplificada do software é desenvolvida para experimentação e esclarecimento de requisitos obscuros junto aos usuários.</p>
+                    `
+                }
+            },
+            {
+                id: 3,
+                number: "03",
+                topic: "Paradigma Tradicional vs. Princípios Ágeis",
+                statement: `Considere as seguintes afirmativas sobre as diferenças conceituais entre o ciclo de vida tradicional e os processos ágeis de desenvolvimento de software.<br><br>
+                <strong>I</strong> – Processos ágeis adotam ciclos curtos e iterativos de desenvolvimento, promovendo entregas frequentes e incrementais de software funcional aos usuários.<br>
+                <strong>II</strong> – Diferente dos modelos tradicionais dirigidos a planos, nos processos ágeis o planejamento é realizado de forma gradativa, priorizando a capacidade de resposta a mudanças em relação ao cumprimento rígido de um plano inicial.<br>
+                <strong>III</strong> – O Manifesto Ágil estabelece que a documentação abrangente do projeto deve ser priorizada em relação à colaboração com o cliente, de forma a garantir a rastreabilidade total dos requisitos antes da codificação.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e II." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "C",
+                resolution: {
+                    gabarito: "C",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> As abordagens ágeis substituem entregas únicas e tardias por iterações curtas e incrementais, disponibilizando software funcional periodicamente.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> O planejamento nos processos ágeis é adaptativo e contínuo, valorizando a capacidade de resposta a mudanças em detrimento do seguimento cego de um plano inicial.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> O Manifesto Ágil estabelece o princípio oposto: "Software em funcionamento <strong>mais que</strong> documentação abrangente" e "Colaboração com o cliente <strong>mais que</strong> negociação de contratos". A afirmativa inverte a orientação conceitual ágil ao propor a primazia da documentação detalhada prévia.</p>
+                    `
+                }
+            },
+            {
+                id: 4,
+                number: "04",
+                topic: "Framework Scrum, Práticas Técnicas e Sprints",
+                statement: `Considere as seguintes afirmações sobre o framework Scrum e sua relação com práticas técnicas de Engenharia de Software.<br><br>
+                <strong>I</strong> – O Scrum é um framework de gerenciamento de projetos que não prescreve o uso de práticas específicas de programação, como programação em pares ou desenvolvimento guiado por testes (<em>test-first</em>); por isso, pode ser combinado com abordagens ágeis mais técnicas, como o XP (<em>Extreme Programming</em>).<br>
+                <strong>II</strong> – Um <em>Sprint</em> do Scrum é uma unidade de planejamento na qual o trabalho a ser feito é avaliado e o software é implementado; ao final de um <em>Sprint</em>, a funcionalidade completa e definitiva de todo o sistema pretendido é entregue aos <em>stakeholders</em>.<br>
+                <strong>III</strong> – Toda a equipe participa das reuniões diárias (<em>Daily Scrum</em>), que são conduzidas de forma rápida para manter o foco, nas quais os membros compartilham informações sobre seu progresso, identificam impedimentos e alinham as atividades planejadas.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "C",
+                resolution: {
+                    gabarito: "C",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> O Scrum foca na gestão e governança do projeto, não prescrevendo engenharia de código. Por isso, é muito comum combiná-lo com o XP (<em>Extreme Programming</em>), que fornece práticas operacionais como TDD e programação em pares.</p>
+                        <p><strong>Afirmativa II (Incorreta):</strong> Ao final de cada <em>Sprint</em>, o Scrum prevê a entrega de um <strong>Incremento funcional do produto</strong> (uma parcela utilizável do software), e não a entrega completa e definitiva de todo o sistema previsto para o projeto.</p>
+                        <p><strong>Afirmativa III (Correta):</strong> A <em>Daily Scrum</em> reúne a equipe diariamente para inspecionar o trabalho e sincronizar as atividades, assegurando alinhamento rápido e identificação de bloqueios.</p>
+                    `
+                }
+            },
+            {
+                id: 5,
+                number: "05",
+                topic: "Papéis e Responsabilidades (Accountabilities) no Scrum",
+                statement: `No que tange aos papéis e responsabilidades (<em>accountabilities</em>) definidos no framework Scrum, analise as seguintes assertivas.<br><br>
+                <strong>I</strong> – O Dono do Produto (<em>Product Owner</em>) é a pessoa responsável por maximizar o valor do produto resultante do trabalho do <em>Scrum Team</em>, sendo o único encarregado pela gestão eficaz do <em>Product Backlog</em>.<br>
+                <strong>II</strong> – O <em>Scrum Master</em> é responsável por estabelecer o Scrum conforme definido no Guia do Scrum, atuando como um líder que serve ao time e à organização na remoção de impedimentos ao progresso da equipe.<br>
+                <strong>III</strong> – Os Desenvolvedores (<em>Developers</em>) são os membros do <em>Scrum Team</em> comprometidos a criar qualquer aspecto de um incremento útil a cada <em>Sprint</em>, cabendo ao <em>Scrum Master</em> gerenciar diretamente a atribuição diária de tarefas individuais para cada desenvolvedor.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> O <em>Product Owner</em> (PO) detém a responsabilidade pela gestão do <em>Product Backlog</em> e por garantir que o time entregue o maior valor possível para o negócio.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> O <em>Scrum Master</em> (SM) atua como um líder que serve ao time e à organização, promovendo a adoção correta do Scrum e ajudando a remover impedimentos que afetem a produtividade.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> Os Desenvolvedores formam um time autogerenciável. O <em>Scrum Master</em> não atua como gerente de projetos tradicional, sendo totalmente vedada a atribuição top-down de tarefas operacionais diárias aos desenvolvedores.</p>
+                    `
+                }
+            },
+            {
+                id: 6,
+                number: "06",
+                topic: "Comparativo entre Frameworks Ágeis (Scrum, XP e Kanban)",
+                statement: `Considere as seguintes afirmações sobre os frameworks e métodos ágeis Scrum, XP (<em>Extreme Programming</em>) e Kanban.<br><br>
+                <strong>I</strong> – O Scrum é um método ágil estruturado prioritariamente para o gerenciamento de projetos, o qual não se restringe obrigatoriamente a projetos de desenvolvimento de software.<br>
+                <strong>II</strong> – O XP é um método ágil voltado especificamente para a engenharia de software, incluindo um conjunto de práticas operacionais e técnicas de programação, tais como refatoração contínua, integração contínua e presença constante do cliente junto ao time de desenvolvimento.<br>
+                <strong>III</strong> – Ao contrário do Scrum, que prescreve papéis bem definidos (<em>Product Owner</em>, <em>Scrum Master</em> e Desenvolvedores), o Kanban não estabelece uma lista fixa de papéis obrigatórios, cabendo à equipe e à organização definir a estrutura existente.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: {
+                    gabarito: "E",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> O Scrum é um framework flexível focado no gerenciamento de produtos complexos, amplamente aplicável além do desenvolvimento isolado de software.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> O XP distingue-se por ser voltado diretamente para a engenharia de software, prescrevendo refatoração contínua, integração contínua, testes automatizados e o cliente presente no time (<em>On-site Customer</em>).</p>
+                        <p><strong>Afirmativa III (Correta):</strong> O Kanban foca na gestão visual do fluxo de trabalho e na limitação do trabalho em progresso (<em>WIP</em>), não impondo papéis pré-determinados obrigatoriamente.</p>
+                    `
+                }
+            },
+            {
+                id: 7,
+                number: "07",
+                topic: "Eventos do Scrum: Sprint, Sprint Planning e Cancelamento",
+                statement: `Em relação aos eventos (<em>cerimônias</em>) do Scrum e sua dinâmica operacional, considere as afirmações abaixo.<br><br>
+                <strong>I</strong> – A <em>Sprint</em> é o evento central do Scrum, constituindo um bloco de tempo (<em>timebox</em>) de duração fixa de um mês ou menos, no qual os demais eventos ocorrem e onde um incremento de produto funcional é criado.<br>
+                <strong>II</strong> – O Planejamento da <em>Sprint</em> (<em>Sprint Planning</em>) inicia a <em>Sprint</em> ao definir o trabalho a ser realizado, abordando por que a <em>Sprint</em> é valiosa (Meta da <em>Sprint</em>), o que pode ser feito nesse ciclo e como o trabalho escolhido será realizado.<br>
+                <strong>III</strong> – O cancelamento de uma <em>Sprint</em> pode ocorrer antes do término do seu bloco de tempo e é uma prerrogativa exclusiva do <em>Scrum Master</em>, que deve exercê-la sempre que a equipe de desenvolvimento constatar que não conseguirá concluir todas as tarefas originalmente planejadas.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> A <em>Sprint</em> é o contêiner temporal com duração fixa (timebox de no máximo um mês) onde os incrementos de produto são gerados de forma contínua.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> O <em>Sprint Planning</em> define os três pilares do ciclo: o valor da <em>Sprint</em> (Meta), os itens selecionados do backlog e o plano de execução de engenharia.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> O cancelamento de uma <em>Sprint</em> é de competência <strong>exclusiva do Dono do Produto (<em>Product Owner</em>)</strong>, ocorrendo somente quando a Meta da <em>Sprint</em> perde o sentido para o negócio. Dificuldades técnicas de término de tarefas não ensejam o cancelamento da <em>Sprint</em>.</p>
+                    `
+                }
+            },
+            {
+                id: 8,
+                number: "08",
+                topic: "Objetivos, Duração e Dinâmica da Daily Scrum",
+                statement: `A Reunião Diária (<em>Daily Scrum</em>) é um evento essencial do framework Scrum. A respeito de suas diretrizes e objetivos, analise as afirmações a seguir.<br><br>
+                <strong>I</strong> – O propósito da <em>Daily Scrum</em> é inspecionar o progresso em direção à Meta da <em>Sprint</em> e adaptar o <em>Sprint Backlog</em> conforme necessário, ajustando o próximo trabalho planejado.<br>
+                <strong>II</strong> – Trata-se de um evento de no máximo 15 minutos de duração, projetado para ser realizado todos os dias úteis, mantendo a consistência pelo compartilhamento de local e horário fixos.<br>
+                <strong>III</strong> – A <em>Daily Scrum</em> deve ser utilizada como um fórum técnico aprofundado no qual os problemas de arquitetura e decisões de projeto complexas devem ser debatidos e resolvidos detalhadamente entre todos os presentes durante a reunião.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> A <em>Daily Scrum</em> avalia o progresso diário em direção à Meta da <em>Sprint</em> e permite adaptar o <em>Sprint Backlog</em> em tempo real.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> O evento possui <em>timebox</em> rigoroso de <strong>15 minutos</strong> e deve ser realizado diariamente no mesmo horário e local para reduzir a complexidade organizacional.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> A <em>Daily Scrum</em> não deve se transformar em uma reunião de debate técnico detalhado. Discussões complexas de arquitetura ou resolução de problemas específicos devem ocorrer imediatamente <strong>após</strong> o término da <em>Daily</em>, envolvendo apenas os membros interessados.</p>
+                    `
+                }
+            },
+            {
+                id: 9,
+                number: "09",
+                topic: "Encerramento do Ciclo: Sprint Review e Sprint Retrospective",
+                statement: `Considere as seguintes afirmações a respeito dos eventos de encerramento de um ciclo de desenvolvimento no Scrum: a Revisão da <em>Sprint</em> (<em>Sprint Review</em>) e a Retrospectiva da <em>Sprint</em> (<em>Sprint Retrospective</em>).<br><br>
+                <strong>I</strong> – O propósito da <em>Sprint Review</em> é inspecionar o resultado da <em>Sprint</em> (o incremento de produto) e determinar as adaptações futuras no <em>Product Backlog</em>, contando com a participação do <em>Scrum Team</em> e dos <em>stakeholders</em> convidados.<br>
+                <strong>II</strong> – A <em>Sprint Retrospective</em> ocorre após a <em>Sprint Review</em> e encerra a <em>Sprint</em>, consistindo em uma reunião planejada para o <em>Scrum Team</em> inspecionar a si próprio no que tange a pessoas, interações, processos e ferramentas, visando a identificar melhorias de eficiência e qualidade para o próximo ciclo.<br>
+                <strong>III</strong> – A <em>Sprint Retrospective</em> é conduzida por auditores externos à equipe com o objetivo formal de atribuir notas de desempenho individual aos programadores e definir punições operacionais para metas não atingidas.`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>Afirmativa I (Correta):</strong> A <em>Sprint Review</em> valida o incremento desenvolvido perante os <em>stakeholders</em>, colhendo feedback direto para reordenar ou adaptar o <em>Product Backlog</em>.</p>
+                        <p><strong>Afirmativa II (Correta):</strong> A <em>Sprint Retrospective</em> é o momento em que o <em>Scrum Team</em> avalia seus próprios processos, ferramentas, relacionamentos e ambiente, planejando melhorias operacionais para a <em>Sprint</em> seguinte.</p>
+                        <p><strong>Afirmativa III (Incorreta):</strong> A Retrospectiva é um evento colaborativo, interno e seguro do próprio time. Ela não envolve auditores externos e não possui caráter punitivo ou de avaliação formal de desempenho individual.</p>
+                    `
+                }
+            },
+            {
+                id: 10,
+                number: "10",
+                topic: "Empirismo Ágil vs. Previsibilidade do Modelo Tradicional",
+                statement: `No que tange à abordagem empírica do Scrum em contraposição aos modelos tradicionais e previsíveis da Engenharia de Software (como o modelo em Cascata), assinale a alternativa correta.`,
+                options: [
+                    { letter: "A", text: "O modelo em Cascata baseia-se na adaptação contínua e na entrega de incrementos semanais aos clientes, aceitando mudanças de escopo a qualquer momento sem impacto em prazos ou custos." },
+                    { letter: "B", text: "O framework Scrum apoia-se nos pilares do empirismo — transparência, inspeção e adaptação —, gerenciando a incerteza do desenvolvimento de software por meio de ciclos iterativos e feedback constante." },
+                    { letter: "C", text: "No modelo em Cascata, a fase de testes ocorre de forma paralela e contínua durante todo o processo de levantamento de requisitos e análise de sistemas." },
+                    { letter: "D", text: "O Product Backlog no Scrum é um documento fixo e imutável assinado no início do projeto, sendo vedada qualquer inserção ou reordenação de itens após o início da primeira Sprint." },
+                    { letter: "E", text: "Tanto a abordagem tradicional quanto o framework Scrum exigem que o software esteja totalmente codificado e aprovado antes que qualquer protótipo ou funcionalidade parcial possa ser apresentado aos interessados." }
+                ],
+                correct: "B",
+                resolution: {
+                    gabarito: "B",
+                    explanation: `
+                        <p><strong>A) Incorreta:</strong> O modelo Cascata não adota entregas semanais nem aceita alterações contínuas de escopo, pois seu fluxo rígido inviabiliza mudanças tardias sem alto impacto financeiro.</p>
+                        <p><strong>B) Correta:</strong> A fundamentação teórica do Scrum baseia-se no controle empírico de processos, apoiado nos três pilares constitutivos: <strong>Transparência</strong>, <strong>Inspeção</strong> e <strong>Adaptação</strong>.</p>
+                        <p><strong>C) Incorreta:</strong> No modelo Cascata, as fases ocorrem em sequência, sendo a etapa de testes posicionada ao final do desenvolvimento.</p>
+                        <p><strong>D) Incorreta:</strong> O <em>Product Backlog</em> é um artefato emergente e dinâmico, constantemente ajustado, refinado e reordenado conforme o produto evolui.</p>
+                        <p><strong>E) Incorreta:</strong> Abordagens ágeis preconizam a apresentação contínua e antecipada de incrementos parciais de software aos clientes para validação do produto.</p>
+                    `
+                }
+            }
+        ];
+
+        let userAnswers = {};
+        let quizSubmitted = false;
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q) => {
+                const qCard = document.createElement('article');
+                qCard.id = `q${q.id}`;
+                qCard.className = 'bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm transition-all duration-200';
+
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    optionsHTML += `
+                        <label class="option-label block rounded-xl border border-stone-200 p-4 relative transition-all" id="label-q${q.id}-${opt.letter}">
+                            <div class="flex items-start gap-3">
+                                <input type="radio" 
+                                       name="question-${q.id}" 
+                                       value="${opt.letter}" 
+                                       class="option-radio mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-stone-300" 
+                                       onchange="handleSelectAnswer(${q.id}, '${opt.letter}')">
+                                <div class="option-content text-stone-800 text-sm sm:text-base">
+                                    <span class="font-bold text-stone-900 mr-1">${opt.letter})</span> ${opt.text}
+                                </div>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
+                        <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-stone-100 text-stone-700">
+                            Questão ${q.number}
+                        </span>
+                        <span class="text-xs text-stone-500 font-medium">
+                            ${q.topic}
+                        </span>
+                    </div>
+
+                    <div class="question-statement text-stone-800 text-base sm:text-lg mb-6 leading-relaxed">
+                        ${q.statement}
+                    </div>
+
+                    <div class="space-y-3 mb-4">
+                        ${optionsHTML}
+                    </div>
+
+                    <!-- Seção de Resolução e Comentário (Escondida até finalizar) -->
+                    <div id="resolution-q${q.id}" class="hidden mt-6 pt-6 border-t border-stone-200 bg-stone-50 rounded-xl p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span id="badge-q${q.id}" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider"></span>
+                            <span class="text-xs font-semibold text-stone-600">Gabarito Oficial: <strong>(${q.resolution.gabarito})</strong></span>
+                        </div>
+                        <div class="text-stone-700 text-sm leading-relaxed space-y-2">
+                            <h4 class="font-bold text-stone-900 border-b border-stone-200 pb-1 mb-2">Resolução Comentada & Fundamentação Teórica:</h4>
+                            ${q.resolution.explanation}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(qCard);
+            });
+        }
+
+        function handleSelectAnswer(questionId, letter) {
+            userAnswers[questionId] = letter;
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percentage = (answeredCount / quizData.length) * 100;
+            
+            document.getElementById('progress-text').innerText = `${answeredCount} de ${quizData.length} Respondidas`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        document.getElementById('quiz-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            quizSubmitted = true;
+            let score = 0;
+            const answerKeyGrid = document.getElementById('answer-key-grid');
+            answerKeyGrid.innerHTML = '';
+
+            quizData.forEach((q) => {
+                const userAns = userAnswers[q.id];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) score++;
+
+                // Exibir a caixa de resolução
+                const resDiv = document.getElementById(`resolution-q${q.id}`);
+                const badge = document.getElementById(`badge-q${q.id}`);
+                resDiv.classList.remove('hidden');
+
+                if (isCorrect) {
+                    badge.className = "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    badge.innerText = "Você Acertou";
+                } else if (userAns) {
+                    badge.className = "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300";
+                    badge.innerText = `Sua opção: (${userAns}) • Incorreta`;
+                } else {
+                    badge.className = "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300";
+                    badge.innerText = "Não Respondida";
+                }
+
+                // Destacar opções no formulário
+                q.options.forEach(opt => {
+                    const label = document.getElementById(`label-q${q.id}-${opt.letter}`);
+                    if (!label) return;
+
+                    // Desabilitar radios
+                    const radio = label.querySelector('input');
+                    if (radio) radio.disabled = true;
+
+                    if (opt.letter === q.correct) {
+                        label.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-medium');
+                    } else if (opt.letter === userAns && !isCorrect) {
+                        label.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900', 'line-through');
+                    }
+                });
+
+                // Adicionar ao gabarito rápido
+                const gridItem = document.createElement('div');
+                gridItem.className = `p-2 rounded-lg border text-xs font-bold ${
+                    isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 
+                    userAns ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-stone-100 border-stone-300 text-stone-600'
+                }`;
+                gridItem.innerHTML = `Q${q.number}<br><span class="text-sm font-extrabold">${q.correct}</span>`;
+                answerKeyGrid.appendChild(gridItem);
+            });
+
+            // Exibir Painel de Resultados
+            const resultsSection = document.getElementById('results-section');
+            const scoreText = document.getElementById('score-text');
+            const scorePercentage = document.getElementById('score-percentage');
+            const scoreBadge = document.getElementById('score-badge');
+
+            const percent = Math.round((score / quizData.length) * 100);
+            
+            scoreText.innerText = `Você acertou ${score} de ${quizData.length} questões`;
+            scorePercentage.innerText = `Aproveitamento total: ${percent}%`;
+
+            if (percent >= 70) {
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2 bg-emerald-100 text-emerald-800";
+                scoreBadge.innerText = "Excelente Desempenho!";
+            } else if (percent >= 50) {
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2 bg-blue-100 text-blue-800";
+                scoreBadge.innerText = "Bom Desempenho!";
+            } else {
+                scoreBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2 bg-amber-100 text-amber-800";
+                scoreBadge.innerText = "Revisão Recomendada";
+            }
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function resetQuiz() {
+            if (quizSubmitted && !confirm('Deseja realmente reiniciar o simulado e refazer as questões?')) {
+                return;
+            }
+            userAnswers = {};
+            quizSubmitted = false;
+            
+            document.getElementById('quiz-form').reset();
+            document.getElementById('results-section').classList.add('hidden');
+            
+            updateProgressBar();
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Inicializar simulado ao carregar
+        window.onload = function() {
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>

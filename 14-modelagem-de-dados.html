@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Memorização Completo DER | IFSC - Banca FAURGS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        .highlight-yellow {
+            background-color: #fef08a;
+            color: #713f12;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-green {
+            background-color: #dcfce7;
+            color: #14532d;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-blue {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-amber {
+            background-color: #fef3c7;
+            color: #78350f;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-purple {
+            background-color: #f3e8ff;
+            color: #581c87;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        /* Garantia absoluta contra scroll horizontal em tabelas */
+        .no-scroll-table {
+            width: 100%;
+            table-layout: fixed;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .no-scroll-table th, .no-scroll-table td {
+            white-space: normal !important;
+            word-break: break-word;
+            hyphens: auto;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Fixed Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border border-emerald-300">
+                    IFSC • FAURGS
+                </span>
+                <h1 class="text-xs sm:text-sm md:text-base font-bold text-slate-900 truncate">
+                    Guia Definitivo DER (Carlos A. Heuser)
+                </h1>
+            </div>
+            <a href="#questoes-section" class="inline-flex items-center text-xs md:text-sm font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-all">
+                <i class="fa-solid fa-pen-to-square mr-1.5"></i> Questões
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 md:py-8 flex-grow w-full space-y-8">
+
+        <!-- Audio Player Section -->
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="flex items-center space-x-2 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-headphones-simple"></i>
+                        <span>Estudo em Áudio MP3</span>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold text-slate-900">
+                        Acompanhamento da Aula em Áudio
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-600">
+                        Digite o nome do seu arquivo MP3 armazenado no mesmo diretório para ouvir durante a leitura.
+                    </p>
+                </div>
+
+                <!-- Input para Configuração do Nome do Arquivo MP3 -->
+                <div class="flex items-center space-x-2 bg-white p-1.5 rounded-xl border border-slate-300 shadow-inner w-full md:w-auto">
+                    <span class="text-xs text-slate-500 pl-2 font-mono"><i class="fa-solid fa-file-audio text-slate-400 mr-1"></i></span>
+                    <input type="text" id="audio-file-input" value="audio14.mp3" class="text-xs font-mono text-slate-800 bg-transparent border-none focus:ring-0 focus:outline-none w-full md:w-48" placeholder="nome_do_arquivo.mp3" title="Digite o nome do arquivo MP3">
+                    <button id="btn-load-audio" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap">
+                        Carregar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reproductor de Áudio HTML5 Customizado -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                <audio id="main-audio-player" class="hidden">
+                    <source id="audio-source" src="audio14.mp3" type="audio/mpeg">
+                    Seu navegador não suporta reprodução de áudio.
+                </audio>
+
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Play / Pause Button -->
+                    <button id="btn-play-pause" class="w-12 h-12 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-transform active:scale-95 shadow-md shrink-0">
+                        <i class="fa-solid fa-play text-lg ml-0.5" id="play-icon"></i>
+                    </button>
+
+                    <!-- Timeline Progress Bar -->
+                    <div class="flex-grow space-y-1">
+                        <div class="flex justify-between text-xs text-slate-500 font-mono">
+                            <span id="current-time">00:00</span>
+                            <span id="total-duration">00:00</span>
+                        </div>
+                        <input type="range" id="seek-slider" max="100" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                    </div>
+
+                    <!-- Speed Toggle & Volume -->
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <button id="btn-speed" class="px-2.5 py-1 text-xs font-bold font-mono bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md border border-slate-300 transition-colors" title="Acelerar Velocidade">
+                            1.0x
+                        </button>
+                        <button id="btn-mute" class="p-2 text-slate-600 hover:text-slate-900 transition-colors" title="Mutar/Ativar som">
+                            <i class="fa-solid fa-volume-high text-sm" id="volume-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guia Principal Header -->
+        <div class="border-b-2 border-emerald-600 pb-4">
+            <div class="flex flex-wrap items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider mb-2">
+                <span>Concurso Magistério EBTT</span>
+                <span>•</span>
+                <span>Professor de Informática</span>
+                <span>•</span>
+                <span class="text-emerald-700 font-bold">FAURGS / IFSC</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Resumo de Alta Densidade: Modelagem de Dados e DER
+            </h1>
+            <p class="text-sm md:text-base text-slate-700 leading-relaxed">
+                Conteúdo completo baseado rigorosamente na literatura de <strong class="text-slate-900 underline">Carlos Alberto Heuser (<em>Projeto de Banco de Dados</em>)</strong>. Tudo que você precisa para gabaritar questões de modelagem conceitual e lógica na FAURGS.
+            </p>
+        </div>
+
+        <!-- SECTION 1: Ficha Técnica e Fundamentos -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">1</span>
+                <h2 class="text-xl font-bold text-slate-900">Fundamentos da Modelagem Conceitual (MER vs. DER)</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl">
+                        <h3 class="font-bold text-emerald-900 text-base mb-2 flex items-center">
+                            <i class="fa-solid fa-brain text-emerald-600 mr-2"></i> MER (Modelo Entidade-Relacionamento)
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            É o <span class="highlight-green">modelo conceitual abstrato</span>. Uma ferramenta conceitual e teórica para descrever os dados de um domínio independentemente de qualquer tecnologia de SGBD ou hardware.
+                        </p>
+                    </div>
+
+                    <div class="p-4 bg-blue-50/50 border border-blue-200 rounded-xl">
+                        <h3 class="font-bold text-blue-900 text-base mb-2 flex items-center">
+                            <i class="fa-solid fa-diagram-project text-blue-600 mr-2"></i> DER (Diagrama Entidade-Relacionamento)
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            É a <span class="highlight-blue">representação gráfica</span> e formal do MER através de símbolos padronizados (retângulos, losangos, elipses/linhas e conectores).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center">
+                        <i class="fa-solid fa-layer-group text-emerald-600 mr-2"></i> Regra de Ouro da FAURGS sobre Abstração Conceitual
+                    </h3>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs md:text-sm text-slate-700">
+                        <li>
+                            <strong class="text-slate-900">O que EXISTE no DER:</strong> Entidades, Atributos (Atômico, Composto, Multivalorado, Derivado), Identificadores Conceituais, Relacionamentos e Cardinalidades `(Min, Max)`.
+                        </li>
+                        <li>
+                            <strong class="text-slate-900">O que NÃO EXISTE no DER:</strong> <span class="highlight-amber">Tabelas, Colunas, Tipos de Dados (VARCHAR, INT), Chave Primária (PK), Chave Estrangeira (FK), Índices, Triggers e Restrições de SGBD</span>.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Entidades e Identificadores -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">2</span>
+                <h2 class="text-xl font-bold text-slate-900">Entidades e Mecânica dos Identificadores</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Entidade Forte -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900 text-sm">Entidade Forte (Regular)</span>
+                            <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-mono">[Retângulo Simples]</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-700">
+                            Possui existência autônoma no mundo real e dispõe de <span class="highlight-green">atributos suficientes para constituir seu próprio identificador</span> sem depender de outra entidade.
+                        </p>
+                    </div>
+
+                    <!-- Entidade Fraca -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900 text-sm">Entidade Fraca (Dependente)</span>
+                            <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-mono">[Retângulo Duplo]</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-700">
+                            Não possui autonomia de existência. Necessita obrigatoriamente de uma <span class="highlight-amber">Entidade Proprietária (Pai)</span> ligada via um <span class="highlight-blue">Relacionamento de Identificação</span>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Detalhes de Identificadores segundo Heuser -->
+                <div class="bg-emerald-50/70 border border-emerald-300 rounded-xl p-4 space-y-3 text-xs md:text-sm text-slate-800">
+                    <h3 class="font-bold text-emerald-900 text-sm flex items-center">
+                        <i class="fa-solid fa-key text-emerald-700 mr-2"></i> As Duas Leis do Identificador Conceitual (Heuser)
+                    </h3>
+                    <div class="space-y-2">
+                        <p>
+                            <strong class="text-slate-900">1. Princípio da Minimalidade:</strong> O identificador é um conjunto minimal de atributos. Se você remover qualquer atributo dele, ele perde a capacidade de identificar unicamente a instância.
+                        </p>
+                        <p>
+                            <strong class="text-slate-900">2. Unicidade de Sinalização no Grafismo:</strong> Mesmo que uma entidade possua vários identificadores candidatos no mundo real (ex: CPF, RG e Matrícula), o projetista DEVE <span class="highlight-yellow">marcar/sublinhar APENAS UM identificador principal</span> no DER.
+                        </p>
+                        <p class="pt-1 border-t border-emerald-200">
+                            <strong class="text-slate-900">3. Composição do Identificador da Entidade Fraca:</strong> O identificador único de uma entidade fraca é <span class="highlight-purple">sempre composto pela união do Identificador da Entidade Proprietária + Discriminador (Chave Parcial da Entidade Fraca)</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Tipologia de Atributos -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">3</span>
+                <h2 class="text-xl font-bold text-slate-900">Tipologia Completa de Atributos</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs md:text-sm">
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Simples / Atômico</span>
+                        <p class="text-slate-700">Não possui divisões internas com significado autônomo no sistema (ex.: <code class="bg-slate-200 px-1 rounded text-slate-900">CPF</code>, <code class="bg-slate-200 px-1 rounded text-slate-900">Data_Nascimento</code>).</p>
+                    </div>
+
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Composto</span>
+                        <p class="text-slate-700">Composto por subatributos com sentido próprio (ex.: <code class="bg-slate-200 px-1 rounded text-slate-900">Endereço</code> &rarr; Rua, Número, Bairro, CEP).</p>
+                    </div>
+
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Monovalorado</span>
+                        <p class="text-slate-700">Armazena exatamente um único valor para cada instância (ex.: <code class="bg-slate-200 px-1 rounded text-slate-900">Nome</code>).</p>
+                    </div>
+
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Multivalorado</span>
+                        <p class="text-slate-700">Pode ter múltiplos valores associados à mesma instância (ex.: <code class="bg-slate-200 px-1 rounded text-slate-900">Telefones</code>). <span class="highlight-amber">Gera nova tabela no Relacional</span>.</p>
+                    </div>
+
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Derivado (Calculado)</span>
+                        <p class="text-slate-700">Calculado a partir de outros atributos (ex.: <code class="bg-slate-200 px-1 rounded text-slate-900">Idade</code> calculada a partir da Data de Nascimento). <span class="highlight-blue">Linha tracejada</span>.</p>
+                    </div>
+
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100/80 transition-colors">
+                        <span class="font-bold text-slate-900 block mb-1">Opcional vs. Mandatório</span>
+                        <p class="text-slate-700">Atributo Opcional admite valor nulo (<code class="bg-slate-200 px-1 rounded text-slate-900">NULL</code>) no modelo lógico. Mandatório é obrigatório.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Notação Posicional de Heuser e Cardinalidades -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">4</span>
+                <h2 class="text-xl font-bold text-slate-900">Notação de Heuser e Regra Posicional de Cardinalidade</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                <!-- Alerta Central de Leitura Cruzada -->
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl space-y-2">
+                    <div class="flex items-center space-x-2 text-amber-900 font-bold text-sm md:text-base">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg"></i>
+                        <span>A REGRA DA POSIÇÃO CRUZADA (PEGADINHA #1 DA FAURGS)</span>
+                    </div>
+                    <p class="text-xs md:text-sm text-amber-950 leading-relaxed">
+                        Na notação oficial de Carlos Alberto Heuser, o par de cardinalidade <strong class="underline">(min, max)</strong> anotado junto ao retângulo de uma <span class="highlight-yellow">Entidade B</span> especifica quantos elementos de B podem se relacionar com <span class="highlight-green">UMA ÚNICA instância da Entidade A</span>.
+                    </p>
+                </div>
+
+                <!-- Diagrama Exemplo de Leitura -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center space-y-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Esquema do DER na Notação de Heuser</span>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-xs md:text-sm py-3 bg-white p-3 rounded-lg border border-slate-300 shadow-inner">
+                        <span class="px-2.5 py-1.5 bg-slate-100 border border-slate-400 font-bold rounded text-slate-900 shadow-sm">[EMPREGADO]</span>
+                        <span class="text-slate-400">────</span>
+                        <span class="px-2 py-1 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded font-bold shadow-sm">(1,1)</span>
+                        <span class="text-slate-400">────</span>
+                        <span class="px-2.5 py-1 bg-amber-100 border border-amber-300 font-bold text-amber-950 rounded shadow-sm">&lt;LOTAÇÃO&gt;</span>
+                        <span class="text-slate-400">────</span>
+                        <span class="px-2 py-1 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded font-bold shadow-sm">(1,N)</span>
+                        <span class="text-slate-400">────</span>
+                        <span class="px-2.5 py-1.5 bg-slate-100 border border-slate-400 font-bold rounded text-slate-900 shadow-sm">[DEPARTAMENTO]</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left text-xs md:text-sm pt-2">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1 text-xs uppercase text-emerald-700">Leitura do Par (1,1) [ao lado de Empregado]:</span>
+                            <p class="text-slate-700">
+                                Refere-se ao <strong class="text-slate-900">DEPARTAMENTO</strong>: "Um departamento possui no mínimo 1 e no máximo 1... não! Cuidado! Significa: Um EMPREGADO está alocado em no mínimo 1 e no máximo 1 Departamento."
+                            </p>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1 text-xs uppercase text-emerald-700">Leitura do Par (1,N) [ao lado de Departamento]:</span>
+                            <p class="text-slate-700">
+                                Refere-se ao <strong class="text-slate-900">EMPREGADO na visão do Departamento</strong>: "Um DEPARTAMENTO possui no mínimo 1 e no máximo N (vários) Empregados."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumo Mínima e Máxima -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">Cardinalidade Mínima (0 ou 1)</h4>
+                        <p class="text-xs text-slate-700">
+                            • <strong class="text-slate-900">Min = 0:</strong> Participação Opcional / Parcial.<br>
+                            • <strong class="text-slate-900">Min = 1:</strong> Participação Mandatory / Obrigatória / Total.
+                        </p>
+                    </div>
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">Cardinalidade Máxima (1 ou N)</h4>
+                        <p class="text-xs text-slate-700">
+                            • <strong class="text-slate-900">Max = 1:</strong> Relacionamento Monovalorado.<br>
+                            • <strong class="text-slate-900">Max = N:</strong> Relacionamento Multivalorado (Múltiplos registros).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Entidades Associativas e Especialização/Generalização -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">5</span>
+                <h2 class="text-xl font-bold text-slate-900">Entidades Associativas e Especialização/Generalização</h2>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                <!-- Entidade Associativa -->
+                <div class="space-y-2 border-b border-slate-100 pb-4">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center">
+                        <i class="fa-solid fa-vector-square text-emerald-600 mr-2"></i> Entidade Associativa
+                    </h3>
+                    <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                        Surge da necessidade de associar uma entidade a um relacionamento <span class="highlight-amber">N:N já existente</span>. No MER de Heuser, <strong class="text-slate-900">é terminantemente proibido ligar um losango diretamente a outro losango</strong>. Portanto, o relacionamento N:N é promovido a uma Entidade Associativa (desenhada como um retângulo envolvendo o losango original ou como uma entidade acoplada ao relacionamento).
+                    </p>
+                </div>
+
+                <!-- Especialização e Generalização -->
+                <div class="space-y-3">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center">
+                        <i class="fa-solid fa-sitemap text-emerald-600 mr-2"></i> Especialização / Generalização (Herança no DER)
+                    </h3>
+                    <p class="text-xs md:text-sm text-slate-700">
+                        Permite que subgrupos de uma entidade (Superclasse) herdem seus atributos e identificador, definindo atributos específicos nas subclasses (ex.: <code class="bg-slate-100 px-1 rounded text-slate-900">PESSOA</code> &rarr; <code class="bg-slate-100 px-1 rounded text-slate-900">PESSOA_FÍSICA</code> e <code class="bg-slate-100 px-1 rounded text-slate-900">PESSOA_JURÍDICA</code>).
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <strong class="text-slate-900 block mb-1">Total vs. Parcial</strong>
+                            <span class="text-slate-700">• <strong class="text-slate-900">Total:</strong> Toda instância da superclasse DEVE pertencer a pelo menos uma subclasse.<br>• <strong class="text-slate-900">Parcial:</strong> Podem existir instâncias apenas na superclasse.</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <strong class="text-slate-900 block mb-1">Disjunta vs. Sobreposta</strong>
+                            <span class="text-slate-700">• <strong class="text-slate-900">Disjunta (Exclusiva):</strong> Instância pertence a NO MÁXIMO uma subclasse.<br>• <strong class="text-slate-900">Sobreposta:</strong> Instância pode pertencer a múltiplas subclasses simultaneamente.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: Algoritmo Completo de Mapeamento DER para Lógico/Relacional -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">6</span>
+                <h2 class="text-xl font-bold text-slate-900">Algoritmo Mapeamento Conceitual &rarr; Relacional</h2>
+            </div>
+
+            <p class="text-xs md:text-sm text-slate-600">
+                Tabela de regras de conversão 100% responsiva (sem scroll horizontal).
+            </p>
+
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <table class="no-scroll-table text-xs md:text-sm text-left text-slate-800">
+                    <thead class="bg-slate-100 border-b border-slate-200 text-slate-900 font-bold">
+                        <tr>
+                            <th class="p-2.5 md:p-3 w-1/4">Elemento DER</th>
+                            <th class="p-2.5 md:p-3 w-1/4">Estrutura Relacional</th>
+                            <th class="p-2.5 md:p-3 w-2/4">Regra Prática e Mapeamento</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Entidade Forte</td>
+                            <td class="p-2.5 md:p-3">Tabela Própria</td>
+                            <td class="p-2.5 md:p-3">Vira tabela com seus atributos simples. O identificador assinalado se transforma na <strong class="text-emerald-700">Chave Primária (PK)</strong>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Entidade Fraca</td>
+                            <td class="p-2.5 md:p-3">Tabela Própria</td>
+                            <td class="p-2.5 md:p-3">Vira tabela com <span class="highlight-blue">PK Composta = (PK da Proprietária + Discriminador)</span>. A PK da proprietária entra também como FK.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Atributo Multivalorado</td>
+                            <td class="p-2.5 md:p-3">Tabela Própria</td>
+                            <td class="p-2.5 md:p-3"><span class="highlight-amber">Cria obrigatoriamente nova tabela</span> contendo a FK da tabela de origem + o próprio valor do atributo.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Relacionamento 1:1</td>
+                            <td class="p-2.5 md:p-3">Chave Estrangeira (FK)</td>
+                            <td class="p-2.5 md:p-3">Inclusão da PK de uma tabela como FK na outra. Se houver lado com cardinalidade mínima = 1, a FK vai preferencialmente para o <span class="highlight-green">lado obrigatório (Mín=1)</span> para evitar NULLs.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Relacionamento 1:N</td>
+                            <td class="p-2.5 md:p-3">Chave Estrangeira (FK)</td>
+                            <td class="p-2.5 md:p-3">A PK da entidade do lado "1" é migrada como <span class="highlight-yellow">FK para a tabela do lado "N"</span>. Atributos do relacionamento também vão para a tabela do lado "N".</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Relacionamento N:N</td>
+                            <td class="p-2.5 md:p-3">Tabela Intermediária (Junção)</td>
+                            <td class="p-2.5 md:p-3"><span class="highlight-amber">SEMPRE gera nova tabela</span>. Sua PK é a união das PKs das duas entidades participantes (cada uma atuando como FK).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 md:p-3 font-semibold text-slate-900">Especialização / Generalização</td>
+                            <td class="p-2.5 md:p-3">3 Estratégias Possíveis</td>
+                            <td class="p-2.5 md:p-3">
+                                1. <strong class="text-slate-900">Tabela Única:</strong> Junta tudo com coluna discriminadora.<br>
+                                2. <strong class="text-slate-900">Tabela por Subclasse:</strong> Apenas tabelas filhas com atributos da mãe.<br>
+                                3. <strong class="text-slate-900">Tabela Mãe + Tabelas Filhas:</strong> Ligadas por PK/FK idêntica.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 7: Checklist Anti-Pegadinhas da Banca FAURGS -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">7</span>
+                <h2 class="text-xl font-bold text-slate-900">Checklist Anti-Pegadinhas da Banca FAURGS</h2>
+            </div>
+
+            <p class="text-xs md:text-sm text-slate-600">
+                Marque os itens à medida que fixar cada pegadinha recorrente nas provas de Professor de Informática EBTT.
+            </p>
+
+            <div class="space-y-3">
+                <!-- Pegadinha 1 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="peg-1" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <label for="peg-1" class="cursor-pointer space-y-1 block">
+                            <div class="text-sm font-bold text-slate-900">
+                                1. Inversão na Leitura de Cardinalidade na Notação Posicional de Heuser
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-700">
+                                <span class="text-red-700 font-semibold">Armadilha da Banca:</span> A questão pede a cardinalidade da Entidade A e induz o candidato a ler os valores anotados logo ao lado da Entidade A.
+                            </p>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium">
+                                <span class="text-emerald-700 font-semibold">Regra de Ouro:</span> Na notação de Heuser, a cardinalidade que especifica a participação de A está escrita no <span class="highlight-yellow">lado oposto do diagrama (junto à Entidade B)</span>.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 2 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="peg-2" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <label for="peg-2" class="cursor-pointer space-y-1 block">
+                            <div class="text-sm font-bold text-slate-900">
+                                2. Obrigatoriedade de Tabela Intermediária em Relacionamentos N:N
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-700">
+                                <span class="text-red-700 font-semibold">Armadilha da Banca:</span> Dizer que se a cardinalidade mínima de um dos lados for `0` (ex.: `0,N`), a criação da tabela intermediária torna-se opcional no modelo relacional.
+                            </p>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium">
+                                <span class="text-emerald-700 font-semibold">Regra de Ouro:</span> <span class="highlight-amber">FALSO.</span> Sempre que a cardinalidade máxima for N de ambos os lados (N:N), a criação da tabela de junção é <span class="highlight-yellow">estritamente OBRIGATÓRIA</span>, independentemente das cardinalidades mínimas (`0` ou `1`).
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 3 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="peg-3" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <label for="peg-3" class="cursor-pointer space-y-1 block">
+                            <div class="text-sm font-bold text-slate-900">
+                                3. Mistura Incorreta de Vocabulário Entre Níveis Conceitual e Lógico
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-700">
+                                <span class="text-red-700 font-semibold">Armadilha da Banca:</span> Afirmar que "no Diagrama Entidade-Relacionamento (DER), o projetista especifica Chaves Primárias (PK), Chaves Estrangeiras (FK) e tipos VARCHAR".
+                            </p>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium">
+                                <span class="text-emerald-700 font-semibold">Regra de Ouro:</span> <span class="highlight-amber">FALSO.</span> No DER (Projeto Conceitual), definem-se apenas <span class="highlight-green">Entidades, Atributos e Identificadores</span>. Conceitos como PK, FK, Tipos de Dados e Tabelas pertencem exclusivamente ao Projeto Lógico / Relacional.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 4 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="peg-4" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <label for="peg-4" class="cursor-pointer space-y-1 block">
+                            <div class="text-sm font-bold text-slate-900">
+                                4. Relacionamentos Redundantes / Ciclos Desnecessários no DER
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-700">
+                                <span class="text-red-700 font-semibold">Armadilha da Banca:</span> Apresentar um ciclo onde Entidade A se conecta com B, B se conecta com C, e existe um terceiro relacionamento direto A &rarr; C que apenas repete a mesma associação sem agregar novos fatos.
+                            </p>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium">
+                                <span class="text-emerald-700 font-semibold">Regra de Ouro:</span> Se a relação A &rarr; C puder ser deduzida sem ambiguidade pelo caminho A &rarr; B &rarr; C, a ligação direta A &rarr; C é <span class="highlight-yellow">redundante e deve ser eliminada do DER</span>.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pegadinha 5 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="peg-5" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <label for="peg-5" class="cursor-pointer space-y-1 block">
+                            <div class="text-sm font-bold text-slate-900">
+                                5. Conectar Relacionamento Diretamente a Outro Relacionamento
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-700">
+                                <span class="text-red-700 font-semibold">Armadilha da Banca:</span> Propor uma linha que liga um losango (relacionamento) diretamente a outro losango no diagrama.
+                            </p>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium">
+                                <span class="text-emerald-700 font-semibold">Regra de Ouro:</span> No MER de Heuser, relacionamentos conectam-se EXCLUSIVAMENTE a Entidades. Para ligar algo a um relacionamento N:N, este deve ser convertido em uma <span class="highlight-blue">Entidade Associativa</span>.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: Action Button -->
+        <section id="questoes-section" class="pt-6 border-t border-slate-200 text-center">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 space-y-4 max-w-xl mx-auto shadow-sm">
+                <div class="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center mx-auto shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">
+                    Hora de Praticar com Questões!
+                </h3>
+                <p class="text-sm text-slate-600">
+                    Acesse a página de questões para aplicar estas regras e testar seus conhecimentos no formato da Banca FAURGS.
+                </p>
+                <a href="questoes14.html" class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95 space-x-2">
+                    <span>Ir para questoes.html</span>
+                    <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4 space-y-1">
+            <p>Guia de Estudo e Memorização Completo • Concurso Professor de Informática IFSC (Banca FAURGS)</p>
+            <p>Referência Bibliográfica Oficial: Carlos Alberto Heuser (<em>Projeto de Banco de Dados</em>).</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referências dos Elementos do Player de Áudio
+            const audioPlayer = document.getElementById('main-audio-player');
+            const audioSource = document.getElementById('audio-source');
+            const audioInput = document.getElementById('audio-file-input');
+            const btnLoadAudio = document.getElementById('btn-load-audio');
+            const btnPlayPause = document.getElementById('btn-play-pause');
+            const playIcon = document.getElementById('play-icon');
+            const seekSlider = document.getElementById('seek-slider');
+            const currentTimeEl = document.getElementById('current-time');
+            const totalDurationEl = document.getElementById('total-duration');
+            const btnSpeed = document.getElementById('btn-speed');
+            const btnMute = document.getElementById('btn-mute');
+            const volumeIcon = document.getElementById('volume-icon');
+
+            // Velocidades de Reprodução Selecionáveis
+            const speeds = [1.0, 1.25, 1.5, 2.0];
+            let currentSpeedIndex = 0;
+
+            // Função para Formatar Tempo em Segundos (MM:SS)
+            function formatTime(seconds) {
+                if (isNaN(seconds)) return "00:00";
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+
+            // Carregar Novo Arquivo de Áudio MP3
+            btnLoadAudio.addEventListener('click', function() {
+                const fileName = audioInput.value.trim();
+                if (fileName) {
+                    audioSource.src = fileName;
+                    audioPlayer.load();
+                    playIcon.className = "fa-solid fa-play text-lg ml-0.5";
+                }
+            });
+
+            // Alternar Play / Pause
+            btnPlayPause.addEventListener('click', function() {
+                if (audioPlayer.paused) {
+                    audioPlayer.play().then(() => {
+                        playIcon.className = "fa-solid fa-pause text-lg";
+                    }).catch(err => {
+                        console.log("Status de carregamento de áudio:", err);
+                        // Feedback amigável no lugar de alert()
+                        const fileName = audioInput.value.trim();
+                        alert("O arquivo de áudio '" + fileName + "' não foi encontrado. Certifique-se de salvar o arquivo MP3 no mesmo diretório deste HTML.");
+                    });
+                } else {
+                    audioPlayer.pause();
+                    playIcon.className = "fa-solid fa-play text-lg ml-0.5";
+                }
+            });
+
+            // Atualizar Barra de Progresso e Tempos
+            audioPlayer.addEventListener('timeupdate', function() {
+                if (!isNaN(audioPlayer.duration)) {
+                    const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                    seekSlider.value = progress;
+                    currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+                    totalDurationEl.textContent = formatTime(audioPlayer.duration);
+                }
+            });
+
+            // Busca Manual via Slider Timeline
+            seekSlider.addEventListener('input', function() {
+                if (!isNaN(audioPlayer.duration)) {
+                    const seekTo = (seekSlider.value / 100) * audioPlayer.duration;
+                    audioPlayer.currentTime = seekTo;
+                }
+            });
+
+            // Atualizar Duração Total quando os Metadados são Carregados
+            audioPlayer.addEventListener('loadedmetadata', function() {
+                totalDurationEl.textContent = formatTime(audioPlayer.duration);
+            });
+
+            // Alternar Velocidade de Reprodução
+            btnSpeed.addEventListener('click', function() {
+                currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
+                const speed = speeds[currentSpeedIndex];
+                audioPlayer.playbackRate = speed;
+                btnSpeed.textContent = speed.toFixed(1) + 'x';
+            });
+
+            // Alternar Mute / Som
+            btnMute.addEventListener('click', function() {
+                audioPlayer.muted = !audioPlayer.muted;
+                if (audioPlayer.muted) {
+                    volumeIcon.className = "fa-solid fa-volume-xmark text-sm text-red-500";
+                } else {
+                    volumeIcon.className = "fa-solid fa-volume-high text-sm";
+                }
+            });
+
+            // Resetar Ícone e Timeline ao Finalizar
+            audioPlayer.addEventListener('ended', function() {
+                playIcon.className = "fa-solid fa-play text-lg ml-0.5";
+                seekSlider.value = 0;
+            });
+        });
+    </script>
+</body>
+</html>

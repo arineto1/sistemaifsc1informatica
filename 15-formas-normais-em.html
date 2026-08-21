@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normalização de Bancos de Dados | Concurso IFSC - FAURGS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom print and highlight styles for enhanced reading */
+        mark {
+            background-color: #fef08a; /* Yellow-200 */
+            color: #854d0e; /* Yellow-900 */
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .mark-emerald {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .mark-sky {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-yellow-200 selection:text-slate-900">
+
+    <!-- AUDIO PLAYER TOP BAR -->
+    <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm py-3 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="p-2 bg-emerald-100 text-emerald-800 rounded-lg shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Audioaula Resumo FAURGS</h2>
+                    <p class="text-xs text-slate-500">Reprodutor de Áudio Integrado</p>
+                </div>
+            </div>
+
+            <!-- Audio Player Controls and Input -->
+            <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto shrink-0">
+                <div class="flex items-center gap-1.5 w-full sm:w-auto bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                    <label for="audioFileName" class="text-xs font-semibold text-slate-600 pl-1 shrink-0">Arquivo:</label>
+                    <input type="text" id="audioFileName" value="audio15.mp3" placeholder="nome-do-arquivo.mp3" 
+                        class="text-xs bg-white text-slate-800 border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-48 font-mono">
+                    <button onclick="updateAudioSource()" title="Carregar novo áudio" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1 rounded transition-colors font-medium shrink-0">
+                        Carregar
+                    </button>
+                </div>
+                
+                <audio id="mainAudioPlayer" controls class="w-full sm:w-64 h-10 rounded-lg">
+                    <source id="audioSource" src="audio15.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 flex-grow w-full">
+
+        <!-- HEADER BANNER -->
+        <section class="border-b border-slate-200 pb-6 mb-8">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Concurso IFSC</span>
+                <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Banca FAURGS</span>
+                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Professor EBTT de Informática</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                Normalização de Bancos de Dados: Guia Definitivo
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+                Resumo estratégico e direcionado sobre a <mark class="mark-emerald">1FN</mark>, <mark class="mark-sky">2FN</mark> e <mark>3FN</mark> com base nos conceitos literais, tabelas de decisão e 'peguinhas' clássicos cobrados pela banca FAURGS.
+            </p>
+        </section>
+
+        <!-- QUICK NAV LINKS -->
+        <nav class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-8">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Sumário Rápido de Estudos:</h3>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                <a href="#literalidade" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">1. Frases de Ouro FAURGS</a>
+                <a href="#teoria-chaves" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">2. Chaves & Fecho ($X^+$)</a>
+                <a href="#armstrong" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">3. Regras de Armstrong</a>
+                <a href="#conceitos" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">4. Formas Normais (1FN a FNBC)</a>
+                <a href="#decomposicao" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">5. Propriedades da Decomposição</a>
+                <a href="#algoritmo-decisao" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">6. Decisão em 30s na Prova</a>
+                <a href="#matriz" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">7. Matriz de Memorização</a>
+                <a href="#anomalias" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">8. Anomalias Operacionais</a>
+                <a href="#peguinhas" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">9. Pegadinhas da Banca</a>
+                <a href="#passoapasso" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">10. Estudo de Caso Prático</a>
+            </div>
+        </nav>
+
+        <!-- SECTION 1: LITERALIDADE FAURGS -->
+        <section id="literalidade" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-amber-500 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    1. Frases de Ouro da Banca FAURGS (Literalidade para Gabaritar)
+                </h2>
+            </div>
+
+            <p class="text-slate-600 mb-4 leading-relaxed">
+                A banca FAURGS mantém um padrão conceitual muito estrito e recorrente em suas questões objetivas. Memorizar as afirmativas exatas abaixo garante acertos imediatos por eliminação:
+            </p>
+
+            <div class="space-y-4">
+                <!-- 1FN Card -->
+                <div class="p-4 sm:p-5 bg-white border-l-4 border-emerald-500 border-y border-r border-slate-200 rounded-r-xl shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded">Primeira Forma Normal (1FN)</span>
+                        <span class="text-xs text-slate-400 font-mono">Conceito Chave</span>
+                    </div>
+                    <blockquote class="text-base text-slate-900 font-medium leading-relaxed italic mb-2">
+                        "Uma relação está na Primeira Forma Normal (1FN) quando <mark class="mark-emerald">não contém tabelas aninhadas</mark>."
+                    </blockquote>
+                    <p class="text-sm text-slate-600">
+                        <strong>Exigência Obrigatória:</strong> A 1FN exige obrigatoriamente a <mark>atomicidade dos atributos</mark> — o que significa a eliminação completa de atributos multivalorados, atributos compostos ou grupos repetidores.
+                    </p>
+                </div>
+
+                <!-- 2FN Card -->
+                <div class="p-4 sm:p-5 bg-white border-l-4 border-sky-500 border-y border-r border-slate-200 rounded-r-xl shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded">Segunda Forma Normal (2FN)</span>
+                        <span class="text-xs text-slate-400 font-mono">Conceito Chave</span>
+                    </div>
+                    <blockquote class="text-base text-slate-900 font-medium leading-relaxed italic mb-2">
+                        "Uma relação está na Segunda Forma Normal (2FN) quando, além de estar na Primeira Forma Normal, <mark class="mark-sky">não contém dependências parciais</mark>."
+                    </blockquote>
+                    <p class="text-sm text-slate-600">
+                        <strong>Exigência Obrigatória:</strong> Todos os atributos não-primos devem depender <mark>totalmente e diretamente de cada chave candidata</mark> em sua totalidade (e não apenas de um pedaço da chave).
+                    </p>
+                </div>
+
+                <!-- 3FN Card -->
+                <div class="p-4 sm:p-5 bg-white border-l-4 border-amber-500 border-y border-r border-slate-200 rounded-r-xl shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded">Terceira Forma Normal (3FN)</span>
+                        <span class="text-xs text-slate-400 font-mono">Conceito Chave</span>
+                    </div>
+                    <blockquote class="text-base text-slate-900 font-medium leading-relaxed italic mb-2">
+                        "Uma relação está na Terceira Forma Normal (3FN) se, além de estar na Segunda Forma Normal, <mark>não possui dependências funcionais transitivas ou indiretas</mark>."
+                    </blockquote>
+                    <p class="text-sm text-slate-600">
+                        <strong>Exigência Obrigatória:</strong> Nenhum atributo não-primo pode determinar outro atributo não-primo (ou seja, elimina-se a relação <code class="bg-slate-100 text-slate-800 px-1 py-0.5 rounded font-mono text-xs">A → B</code> e <code class="bg-slate-100 text-slate-800 px-1 py-0.5 rounded font-mono text-xs">B → C</code>).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TEORIA FORMAL DE CHAVES E FECHO DE ATRIBUTOS -->
+        <section id="teoria-chaves" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-indigo-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    2. Teoria Formal de Chaves e Fecho de Atributos ($X^+$)
+                </h2>
+            </div>
+
+            <p class="text-slate-600 mb-4 text-sm leading-relaxed">
+                A FAURGS cobra explicitamente a diferenciação entre tipos de chaves e o cálculo do fecho de atributos para determinação de chaves candidatas.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-1 text-sm">Superchave vs. Chave Candidata</h3>
+                    <ul class="text-xs space-y-2 text-slate-700">
+                        <li>• <strong class="text-slate-900">Superchave:</strong> Qualquer conjunto de atributos que identifica unicamente cada tupla na relação. Pode conter atributos redundantes/desnecessários.</li>
+                        <li>• <strong class="text-slate-900">Chave Candidata:</strong> Uma <mark>superchave mínima</mark>. Não possui nenhum subconjunto próprio que também seja superchave.</li>
+                        <li>• <strong class="text-slate-900">Chave Primária ($PK$):</strong> A chave candidata escolhida pelo projetista para identificar formalmente as tuplas.</li>
+                        <li>• <strong class="text-slate-900">Chave Alternativa:</strong> Qualquer chave candidata que não foi escolhida como chave primária.</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-1 text-sm">Cálculo do Fecho de Atributos ($X^+$)</h3>
+                    <p class="text-xs text-slate-700 mb-2 leading-relaxed">
+                        O fecho de um conjunto de atributos $X$, denotado por <mark class="mark-sky">$X^+$</mark>, é o conjunto de todos os atributos funcionalmente determinados por $X$ dada uma lista de DF.
+                    </p>
+                    <div class="bg-white p-2.5 rounded border border-slate-200 font-mono text-xs text-slate-800">
+                        <strong>Regra Prática de Prova:</strong><br>
+                        Se $X^+$ contiver <mark>TODOS os atributos da relação $R$</mark>, então $X$ é uma <strong>Superchave</strong>. Se nenhum subconjunto de $X$ conseguir gerar todos os atributos, $X$ é uma <strong>Chave Candidata</strong>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: REGRAS DE INFERÊNCIA DE ARMSTRONG -->
+        <section id="armstrong" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-teal-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    3. Axiomas e Regras de Inferência de Armstrong
+                </h2>
+            </div>
+
+            <p class="text-slate-600 mb-4 text-sm leading-relaxed">
+                As regras de inferência são utilizadas para deduzir novas dependências funcionais válidas a partir de um conjunto inicial $F$:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div class="p-3 bg-teal-50/50 border border-teal-200 rounded-xl">
+                    <span class="text-xs font-bold text-teal-800 uppercase tracking-wide block mb-1">Axioma 1: Reflexividade</span>
+                    <p class="text-xs text-slate-700">Se $Y \subseteq X$, então <mark class="mark-emerald">$X \rightarrow Y$</mark>.<br><em>(Ex: $CPF, Nome \rightarrow CPF$)</em></p>
+                </div>
+                <div class="p-3 bg-teal-50/50 border border-teal-200 rounded-xl">
+                    <span class="text-xs font-bold text-teal-800 uppercase tracking-wide block mb-1">Axioma 2: Aumento</span>
+                    <p class="text-xs text-slate-700">Se $X \rightarrow Y$, então <mark class="mark-emerald">$XZ \rightarrow YZ$</mark> para qualquer $Z$.</p>
+                </div>
+                <div class="p-3 bg-teal-50/50 border border-teal-200 rounded-xl">
+                    <span class="text-xs font-bold text-teal-800 uppercase tracking-wide block mb-1">Axioma 3: Transitividade</span>
+                    <p class="text-xs text-slate-700">Se $X \rightarrow Y$ e $Y \rightarrow Z$, então <mark class="mark-emerald">$X \rightarrow Z$</mark>.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wide block mb-1">Regra Secundária: União</span>
+                    <p class="text-xs text-slate-700">Se $X \rightarrow Y$ e $X \rightarrow Z$, então <mark>$X \rightarrow YZ$</mark>.</p>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wide block mb-1">Regra Secundária: Decomposição</span>
+                    <p class="text-xs text-slate-700">Se $X \rightarrow YZ$, então <mark>$X \rightarrow Y$</mark> e <mark>$X \rightarrow Z$</mark>.</p>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wide block mb-1">Regra Secundária: Pseudotransitividade</span>
+                    <p class="text-xs text-slate-700">Se $X \rightarrow Y$ e $WY \rightarrow Z$, então <mark>$WX \rightarrow Z$</mark>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: CONCEITOS E DEPENDÊNCIAS (AGORA INCLUINDO FNBC) -->
+        <section id="conceitos" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-slate-700 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    4. Formas Normais: Da 1FN à Forma Normal de Boyce-Codd (FNBC)
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Primo vs Não Primo -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 text-sm uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Atributo Primo vs. Não-Primo
+                    </h3>
+                    <ul class="text-sm space-y-2 text-slate-700">
+                        <li>• <strong>Atributo Primo:</strong> É aquele que faz parte de <mark>pelo menos uma chave candidata</mark> da relação.</li>
+                        <li>• <strong>Atributo Não-Primo:</strong> É qualquer atributo que <mark>não pertence a nenhuma chave candidata</mark>.</li>
+                    </ul>
+                </div>
+
+                <!-- DF Total -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 text-sm uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        Dependência Funcional Total
+                    </h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Ocorre quando um atributo <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">Y</code> depende de <mark>todo o conjunto de atributos</mark> da chave primária <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">X</code>, e não de uma subparte ou fração dela.
+                    </p>
+                </div>
+
+                <!-- DF Parcial -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 text-sm uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Dependência Parcial (Violador da 2FN)
+                    </h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Acontece quando um atributo não-primo depende de <mark>apenas uma parte de uma chave primária composta</mark>. Exemplo: numa chave <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">(CPF, ID_CURSO)</code>, o <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">Nome_Aluno</code> depende apenas do <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">CPF</code>.
+                    </p>
+                </div>
+
+                <!-- DF Transitiva -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <h3 class="font-bold text-slate-900 mb-2 text-sm uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                        Dependência Transitiva / Indireta (Violador da 3FN)
+                    </h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Ocorre quando um atributo não-primo determina outro atributo não-primo (<mark>X → Y</mark> e <mark>Y → Z</mark>). O atributo <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">Z</code> depende indiretamente da chave <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">X</code> através do atributo intermediário <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs text-slate-800">Y</code>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- BCNF / FNBC Specific Card -->
+            <div class="p-4 sm:p-5 bg-purple-50 border-l-4 border-purple-600 border-y border-r border-purple-200 rounded-r-xl">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-purple-900 bg-purple-200 px-2.5 py-0.5 rounded uppercase">Forma Normal de Boyce-Codd (FNBC / BCNF)</span>
+                    <span class="text-xs text-purple-700 font-mono">Mais estrita que a 3FN</span>
+                </div>
+                <blockquote class="text-base text-purple-950 font-medium leading-relaxed italic mb-2">
+                    "Uma relação está na FNBC se, para toda dependência funcional não-trivial $X \rightarrow Y$, o determinante <mark class="mark-emerald">$X$ é obrigatoriamente uma Superchave</mark>."
+                </blockquote>
+                <p class="text-xs text-purple-900 leading-relaxed">
+                    <strong>Diferença crucial entre 3FN e FNBC:</strong> A 3FN permite $X \rightarrow Y$ se $X$ for superchave OU se $Y$ for um atributo primo. A FNBC <strong>elimina essa exceção para $Y$ primo</strong>! Toda violação da FNBC ocorre quando um atributo não-chave determina parte de uma chave candidata.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PROPRIEDADES DA DECOMPOSIÇÃO -->
+        <section id="decomposicao" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-pink-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    5. Propriedades Obrigatórias da Decomposição Normalizada
+                </h2>
+            </div>
+
+            <p class="text-slate-600 mb-4 text-sm leading-relaxed">
+                Ao decompor uma relação não normalizada $R$ em sub-relações $(R_1, R_2, \dots, R_n)$, duas propriedades teóricas devem ser avaliadas:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-xs rounded font-mono">Garantia 100%</span>
+                        1. Junção sem Perdas (Lossless Join)
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                        Garante que, ao recompor a tabela original via <code class="bg-slate-100 px-1 py-0.5 rounded">NATURAL JOIN</code>, <mark>nenhuma informação seja perdida</mark> e NENHUMA tupla falsa (espúria) seja gerada.
+                    </p>
+                    <div class="text-xs font-mono bg-slate-50 p-2 rounded border border-slate-200 text-slate-800">
+                        Regra de Teste para $R_1$ e $R_2$:<br>
+                        $(R_1 \cap R_2) \rightarrow R_1$ &nbsp;OU&nbsp; $(R_1 \cap R_2) \rightarrow R_2$<br>
+                        <em>A intersecção deve ser chave de pelo menos uma das partes.</em>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded font-mono">Nem sempre possível na FNBC</span>
+                        2. Preservação de Dependências
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                        Garante que todas as dependências funcionais de $F$ possam ser verificadas individualmente nas sub-tabelas, sem necessidade de realizar operações caras de junção.
+                    </p>
+                    <div class="text-xs font-mono bg-slate-50 p-2 rounded border border-slate-200 text-slate-800">
+                        <strong>Nota de Prova:</strong> É sempre possível decompor até a 3FN garantindo Junção sem Perdas E Preservação de DF. Na FNBC, a preservação de DF nem sempre é garantida!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: ALGORITMO DE DECISÃO EM 30 SEGUNDOS PARA A PROVA -->
+        <section id="algoritmo-decisao" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-cyan-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    6. Algoritmo de Decisão de 30 Segundos para Questões FAURGS
+                </h2>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 text-xs sm:text-sm">
+                <div class="flex items-start gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                    <span class="font-extrabold text-cyan-800 bg-cyan-100 px-2 py-1 rounded">PASSO 1</span>
+                    <div>
+                        <strong class="text-slate-900 block">Existem atributos multivalorados, compostos ou tabelas aninhadas?</strong>
+                        <p class="text-slate-600">SIM $\rightarrow$ A relação está em <mark class="bg-red-100 text-red-800">UNF (Não-normalizada)</mark>.<br>NÃO $\rightarrow$ A relação já está garantidamente na <mark class="mark-emerald">1FN</mark>. Avance para o Passo 2.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                    <span class="font-extrabold text-cyan-800 bg-cyan-100 px-2 py-1 rounded">PASSO 2</span>
+                    <div>
+                        <strong class="text-slate-900 block">A chave primária é SIMPLES (constituída por apenas 1 atributo)?</strong>
+                        <p class="text-slate-600">
+                            SIM $\rightarrow$ Pula o teste de dependência parcial! <mark class="mark-sky">A relação JÁ ESTÁ na 2FN</mark>. Avance direto para o Passo 3.<br>
+                            NÃO (Chave Composta) $\rightarrow$ Verifique se algum atributo não-primo depende de APENAS UM PEDAÇO da chave. Se SIM, parou na 1FN. Se NÃO, está na <mark class="mark-sky">2FN</mark>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                    <span class="font-extrabold text-cyan-800 bg-cyan-100 px-2 py-1 rounded">PASSO 3</span>
+                    <div>
+                        <strong class="text-slate-900 block">Existe algum atributo NÃO-PRIMO determinando outro atributo NÃO-PRIMO ($A \rightarrow B$)?</strong>
+                        <p class="text-slate-600">
+                            SIM $\rightarrow$ Há dependência transitiva! Parou na <mark class="mark-sky">2FN</mark>.<br>
+                            NÃO $\rightarrow$ A relação está na <mark class="mark-emerald">3FN</mark>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                    <span class="font-extrabold text-cyan-800 bg-cyan-100 px-2 py-1 rounded">PASSO 4</span>
+                    <div>
+                        <strong class="text-slate-900 block">Existe alguma dependência $X \rightarrow Y$ onde $X$ NÃO é superchave, mas $Y$ é parte de outra chave?</strong>
+                        <p class="text-slate-600">
+                            SIM $\rightarrow$ Está na 3FN, mas <mark class="bg-amber-100 text-amber-900 font-bold px-1 rounded">NÃO ESTÁ na FNBC</mark>.<br>
+                            NÃO $\rightarrow$ A relação atinge a <mark class="bg-purple-100 text-purple-900 font-bold px-1 rounded">FNBC</mark>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: MATRIZ DE MEMORIZAÇÃO (NO SCROLL TABLE) -->
+        <section id="matriz" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-emerald-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    7. Matriz de Memorização Rápida para a Prova
+                </h2>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+                Tabela construída com quebra automática de texto para leitura fluida em telas mobile e desktop sem necessidade de rolar para os lados.
+            </p>
+
+            <!-- Table Container without horizontal scrollbar (Fully Responsive Wrapping Table) -->
+            <div class="w-full border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                <table class="w-full text-left border-collapse table-fixed">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-800 text-xs sm:text-sm">
+                            <th class="p-2 sm:p-3 font-bold w-1/6 border-r border-slate-200">Forma Normal</th>
+                            <th class="p-2 sm:p-3 font-bold w-1/4 border-r border-slate-200">Requisito Prévio</th>
+                            <th class="p-2 sm:p-3 font-bold w-1/4 border-r border-slate-200">Problema Eliminado</th>
+                            <th class="p-2 sm:p-3 font-bold w-1/3">Regra Prática de Prova</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-700">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-2 sm:p-3 font-bold text-emerald-800 bg-emerald-50/50 border-r border-slate-200 align-top">
+                                1FN
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Tabela em estado não normalizado (UNF).
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Grupos repetidores e <mark class="mark-emerald">tabelas aninhadas</mark>.
+                            </td>
+                            <td class="p-2 sm:p-3 align-top break-words">
+                                Garantir que cada célula possua um <mark>único valor atômico</mark>.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-2 sm:p-3 font-bold text-sky-800 bg-sky-50/50 border-r border-slate-200 align-top">
+                                2FN
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Estar obrigatoriamente na <mark class="mark-emerald">1FN</mark>.
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                <mark class="mark-sky">Dependência parcial</mark> de chave primária composta.
+                            </td>
+                            <td class="p-2 sm:p-3 align-top break-words">
+                                Se a chave for <strong>simples</strong> (único atributo), a tabela <mark>já está na 2FN</mark>.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-2 sm:p-3 font-bold text-amber-800 bg-amber-50/50 border-r border-slate-200 align-top">
+                                3FN
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Estar obrigatoriamente na <mark class="mark-sky">2FN</mark>.
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Dependência <mark>transitiva ou indireta</mark> entre atributos não-chaves.
+                            </td>
+                            <td class="p-2 sm:p-3 align-top break-words">
+                                Atributo não-chave <strong>nunca</strong> pode determinar outro atributo não-chave.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-2 sm:p-3 font-bold text-purple-800 bg-purple-50/50 border-r border-slate-200 align-top">
+                                FNBC
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Estar obrigatoriamente na <mark class="mark-emerald">3FN</mark>.
+                            </td>
+                            <td class="p-2 sm:p-3 border-r border-slate-200 align-top break-words">
+                                Determinantes $X$ que não são superchaves (mesmo que $Y$ seja primo).
+                            </td>
+                            <td class="p-2 sm:p-3 align-top break-words">
+                                <strong>Todo determinante $X$</strong> em $X \rightarrow Y$ deve ser obrigatoriamente uma <mark>superchave</mark>.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 8: ANOMALIAS OPERACIONAIS -->
+        <section id="anomalias" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-red-500 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    4. Anomalias Operacionais em Bases Não Normalizadas
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 border border-slate-200 rounded-xl bg-white shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-center gap-2 mb-2 text-slate-900 font-bold text-sm">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs">1</span>
+                        Anomalia de Inserção
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Impossibilidade de cadastrar um registro sem que outra informação não correlacionada precise ser inserida obrigatoriamente. <br>
+                        <em>Exemplo:</em> Não conseguir cadastrar um novo projeto sem antes vincular um funcionário a ele.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 rounded-xl bg-white shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-center gap-2 mb-2 text-slate-900 font-bold text-sm">
+                        <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center text-xs">2</span>
+                        Anomalia de Exclusão
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        A remoção de um único registro acarreta a <mark>perda não intencional</mark> de outras informações essenciais. <br>
+                        <em>Exemplo:</em> Ao apagar o único aluno de uma turma, apaga-se também todo o cadastro do curso.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 rounded-xl bg-white shadow-sm hover:border-slate-300 transition-colors">
+                    <div class="flex items-center gap-2 mb-2 text-slate-900 font-bold text-sm">
+                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs">3</span>
+                        Anomalia de Alteração
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Ocorre risco de <mark>inconsistência temporal</mark> na base de dados ao precisar atualizar o mesmo dado repetido em múltiplos registros simultaneamente.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PEGADINHAS E REGRAS DA FAURGS -->
+        <section id="peguinhas" class="mb-10 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-purple-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    5. Checklist de Resolução Rápida (Pegadinhas da FAURGS)
+                </h2>
+            </div>
+
+            <div class="space-y-3">
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                    <span class="text-purple-700 font-bold text-lg leading-none">✓</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">1. Regra da Chave Simples na 2FN:</h4>
+                        <p class="text-sm text-slate-700">
+                            Se a chave primária da relação for composta por <mark>um único atributo (chave simples)</mark>, o esquema <strong>automaticamente JÁ ESTÁ NA 2FN</strong> (pois é matematicamente impossível haver dependência parcial). Se houver dependência entre atributos não-chave, a violação será <mark>diretamente na 3FN</mark>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                    <span class="text-purple-700 font-bold text-lg leading-none">✓</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">2. O Gatilho Verbal "Tabelas Aninhadas":</h4>
+                        <p class="text-sm text-slate-700">
+                            Ao encontrar a expressão <mark class="mark-emerald">"tabelas aninhadas"</mark> no enunciado de uma questão da FAURGS, faça a associação imediata com o conceito de <mark class="mark-emerald">1FN</mark> (Primeira Forma Normal).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                    <span class="text-purple-700 font-bold text-lg leading-none">✓</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">3. O Gatilho Verbal "Dependência Indireta":</h4>
+                        <p class="text-sm text-slate-700">
+                            Ao ler a expressão <mark class="mark-sky">"dependência indireta"</mark> na prova, a FAURGS está se referindo categoricamente à <mark>dependência transitiva</mark> da <mark>3FN</mark>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                    <span class="text-purple-700 font-bold text-lg leading-none">✓</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">4. Estruturas N:M com Chave Composta:</h4>
+                        <p class="text-sm text-slate-700">
+                            Tabelas de relacionamento associativo com chave primária composta como <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs">(id_aluno, id_disciplina)</code> que tragam campos descritivos como <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs">nome_aluno</code> ou <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded font-mono text-xs">nome_disciplina</code> <mark>violam gravemente a 2FN</mark> por dependência parcial!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: EXEMPLO PRÁTICO STEP BY STEP -->
+        <section id="passoapasso" class="mb-12 scroll-mt-20">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-blue-600 rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                    6. Estudo de Caso Prático: Do Estado Bruto (UNF) até a 3FN
+                </h2>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-6 space-y-6">
+                <!-- UNF -->
+                <div>
+                    <h3 class="text-xs font-extrabold text-red-700 uppercase tracking-wider mb-2">0. Estado Bruto (Não-Normalizado / UNF)</h3>
+                    <p class="text-xs font-mono bg-white p-3 rounded border border-slate-200 text-slate-800 break-words">
+                        PEDIDO(<u>NumPedido</u>, DataPedido, CodCliente, NomeCliente, TelefoneCliente, [CodItem, NomeItem, Qtd, PrecoUnit])
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">Contém grupos repetidores entre colchetes (múltiplos itens por pedido).</p>
+                </div>
+
+                <!-- 1FN -->
+                <div>
+                    <h3 class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider mb-2">1. Aplicação da 1FN (Garantindo Atomicidade)</h3>
+                    <p class="text-xs text-slate-600 mb-2">Elimina-se a tabela aninhada criando uma chave composta:</p>
+                    <p class="text-xs font-mono bg-white p-3 rounded border border-slate-200 text-slate-800 break-words">
+                        ITEM_PEDIDO(<u>NumPedido, CodItem</u>, DataPedido, CodCliente, NomeCliente, TelefoneCliente, NomeItem, Qtd, PrecoUnit)
+                    </p>
+                </div>
+
+                <!-- 2FN -->
+                <div>
+                    <h3 class="text-xs font-extrabold text-sky-700 uppercase tracking-wider mb-2">2. Aplicação da 2FN (Eliminando Dependências Parciais)</h3>
+                    <p class="text-xs text-slate-600 mb-2">Atributos que dependem só do <code class="bg-white border border-slate-200 px-1 py-0.5 rounded">NumPedido</code> ou só do <code class="bg-white border border-slate-200 px-1 py-0.5 rounded">CodItem</code> são separados em tabelas próprias:</p>
+                    <ul class="text-xs font-mono bg-white p-3 rounded border border-slate-200 text-slate-800 space-y-1 break-words">
+                        <li>PEDIDO(<u>NumPedido</u>, DataPedido, CodCliente, NomeCliente, TelefoneCliente)</li>
+                        <li>PRODUTO(<u>CodItem</u>, NomeItem, PrecoUnit)</li>
+                        <li>ITEM_PEDIDO(<u>NumPedido, CodItem</u>, Qtd)</li>
+                    </ul>
+                </div>
+
+                <!-- 3FN -->
+                <div>
+                    <h3 class="text-xs font-extrabold text-amber-700 uppercase tracking-wider mb-2">3. Aplicação da 3FN (Eliminando Dependências Transitivas)</h3>
+                    <p class="text-xs text-slate-600 mb-2">Na tabela PEDIDO, o <code class="bg-white border border-slate-200 px-1 py-0.5 rounded">NomeCliente</code> depende do <code class="bg-white border border-slate-200 px-1 py-0.5 rounded">CodCliente</code> (não-chave determina não-chave). Isola-se o CLIENTE:</p>
+                    <ul class="text-xs font-mono bg-white p-3 rounded border border-slate-200 text-slate-800 space-y-1 break-words">
+                        <li class="font-bold text-amber-800">CLIENTE(<u>CodCliente</u>, NomeCliente, TelefoneCliente)</li>
+                        <li>PEDIDO(<u>NumPedido</u>, DataPedido, CodCliente*)</li>
+                        <li>PRODUTO(<u>CodItem</u>, NomeItem, PrecoUnit)</li>
+                        <li>ITEM_PEDIDO(<u>NumPedido, CodItem</u>, Qtd)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM ACTION BUTTON -->
+        <section class="mt-12 pt-8 border-t border-slate-200 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">Pronto para testar seus conhecimentos?</h3>
+                <p class="text-slate-600 text-sm mb-6">
+                    Acesse o módulo de questões para fixar os conceitos literais da FAURGS e praticar com resoluções comentadas.
+                </p>
+                
+                <a href="questoes15.html" 
+                   class="inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
+                    <span>Acessar Questões de Concurso</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12">
+        <p>Material Didático para o Concurso de Professor EBTT de Informática — IFSC / Banca FAURGS</p>
+    </footer>
+
+    <!-- JAVASCRIPT FOR AUDIO SOURCE UPDATE -->
+    <script>
+        function updateAudioSource() {
+            const inputVal = document.getElementById('audioFileName').value.trim();
+            const player = document.getElementById('mainAudioPlayer');
+            const source = document.getElementById('audioSource');
+
+            if (inputVal) {
+                source.src = inputVal;
+                player.load();
+                player.play().catch(function(error) {
+                    console.log('Autoplay não iniciado ou arquivo não encontrado localmente:', error);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

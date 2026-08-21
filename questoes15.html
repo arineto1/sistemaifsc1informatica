@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado FAURGS - Formas Normais em Banco de Dados</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f4f7fb',
+                            100: '#e8eff7',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        paper: '#FAF8F5',
+                        card: '#FFFFFF',
+                        ink: '#1C1917',
+                        inkLight: '#44403C'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            background-color: #FAF8F5;
+            color: #1C1917;
+            font-family: 'Inter', sans-serif;
+        }
+        .code-block {
+            background-color: #F3F4F6;
+            border-left: 4px solid #3B82F6;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-ink antialiased leading-relaxed pb-16">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand-600">Simulado Interativo</span>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-900">Formas Normais (FAURGS)</h1>
+            </div>
+            <div id="quiz-status-badge" class="bg-stone-100 text-stone-700 px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-2">
+                <span id="answered-count">0</span> de <span id="total-count">10</span> respondidas
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-stone-100 h-1.5">
+            <div id="progress-bar" class="bg-brand-600 h-1.5 w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Info Banner -->
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-4 sm:p-5 mb-8 text-stone-800 text-sm sm:text-base leading-relaxed">
+            <h2 class="font-bold text-amber-900 text-lg mb-1 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                Instruções da Prova
+            </h2>
+            <p>Selecione uma alternativa para cada uma das 10 questões abaixo. Ao finalizar, clique no botão no fim da página para conferir seu desempenho com o gabarito e as <strong>resoluções detalhadas</strong> diretamente em cada questão.</p>
+        </div>
+
+        <!-- Result Overview Container (Hidden initially) -->
+        <div id="results-summary" class="hidden bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 mb-10 shadow-sm text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-stone-500">Resultado do Simulado</span>
+            <h2 class="text-3xl font-extrabold text-stone-900 mt-1 mb-3">Sua Pontuação</h2>
+            
+            <div class="inline-flex items-center justify-center w-32 h-32 rounded-full border-4 border-brand-600 bg-brand-50 mb-4">
+                <span id="score-text" class="text-3xl font-black text-brand-700">0/10</span>
+            </div>
+            
+            <p id="feedback-message" class="text-lg font-medium text-stone-700 mb-6"></p>
+            
+            <div class="flex justify-center gap-4">
+                <button onclick="resetQuiz()" class="bg-stone-800 hover:bg-stone-900 text-white font-medium px-6 py-2.5 rounded-lg transition-colors duration-200">
+                    Refazer Simulado
+                </button>
+            </div>
+        </div>
+
+        <!-- Questions List Container -->
+        <div id="questions-container" class="space-y-8">
+            <!-- Questions injected via JS -->
+        </div>
+
+        <!-- Submit Quiz Controls -->
+        <div class="mt-10 mb-12 text-center bg-white p-6 border border-stone-200 rounded-2xl shadow-sm">
+            <p id="submit-warning" class="text-amber-700 font-medium mb-3 hidden">
+                ⚠️ Existem questões não respondidas. Responda todas para finalizar.
+            </p>
+            <button id="submit-btn" onclick="submitQuiz()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg px-10 py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg w-full sm:w-auto">
+                Finalizar e Ver Gabarito
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // Full Question Bank Dataset verbatim from original source document
+        const quizData = [
+            {
+                id: 1,
+                source: "FAURGS – Adaptada / UFCSPA",
+                title: "Conceitos Fundamentais das Formas Normais",
+                stem: "Sobre os conceitos fundamentais de normalização em bancos de dados relacionais, considere as seguintes afirmações:<br><br>" +
+                      "<strong>I.</strong> Uma relação encontra-se na Primeira Forma Normal (1FN) quando não contém tabelas aninhadas, exigindo que todos os atributos possuam apenas valores atômicos e indivisíveis.<br>" +
+                      "<strong>II.</strong> Uma relação encontra-se na Segunda Forma Normal (2FN) quando, além de estar na Primeira Forma Normal, todos os atributos não chave possuem dependência funcional total em relação à chave primária, ou seja, não contém dependências parciais.<br>" +
+                      "<strong>III.</strong> Uma relação encontra-se na Terceira Forma Normal (3FN) se, além de estar na Segunda Forma Normal, não possui dependências funcionais transitivas ou indiretas entre atributos não chave.<br><br>" +
+                      "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas I e II." },
+                    { key: "C", text: "Apenas I e III." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Assertiva I (Correta):</strong> A Primeira Forma Normal (1FN) estabelece a regra da atomicidade dos dados. Uma relação encontra-se na 1FN se não possuir grupos repetitivos, vetores, listas ou tabelas aninhadas em uma mesma célula. Todos os valores devem pertencer a domínios escalares indivisíveis.<br>" +
+                            "• <strong>Assertiva II (Correta):</strong> A Segunda Forma Normal (2FN) requer que a relação já atenda aos requisitos da 1FN e não apresente dependências funcionais parciais. Isso significa que todo atributo não chave deve depender da totalidade da chave primária (dependência funcional total), e não apenas de uma parte dela.<br>" +
+                            "• <strong>Assertiva III (Correta):</strong> A Terceira Forma Normal (3FN) requer que a relação atenda à 2FN e não apresente dependências funcionais transitivas. Em termos formais, não deve haver situação em que um atributo não chave X determine outro atributo não chave Y (X → Y), gerando dependência indireta a partir da chave primária."
+            },
+            {
+                id: 2,
+                source: "FAURGS – Estilo Inédito",
+                title: "Análise de Tabela de Alocação de Projetos",
+                stem: "Considere a tabela relacional <code>AlocacaoProjeto</code>, projetada para registrar o número de horas que cada empregado trabalha em determinados projetos de uma empresa:<br><br>" +
+                      "<div class='code-block p-3 rounded my-2 text-stone-800'>AlocacaoProjeto (CPF_Empregado, Cod_Projeto, NomeEmpregado, NomeProjeto, HorasTrabalhadas)</div>" +
+                      "A chave primária composta da relação é definida por <code>(CPF_Empregado, Cod_Projeto)</code>. Observam-se as seguintes dependências funcionais no esquema:<br>" +
+                      "• <code>(CPF_Empregado, Cod_Projeto) → HorasTrabalhadas</code><br>" +
+                      "• <code>CPF_Empregado → NomeEmpregado</code><br>" +
+                      "• <code>Cod_Projeto → NomeProjeto</code><br><br>" +
+                      "Analisando as dependências funcionais apresentadas e a teoria das formas normais, assinale a alternativa correta quanto ao nível de normalização da tabela <code>AlocacaoProjeto</code>.",
+                options: [
+                    { key: "A", text: "A tabela encontra-se na 3FN, pois todos os atributos dependem direta ou indiretamente do par de chaves primárias." },
+                    { key: "B", text: "A tabela encontra-se na 2FN, mas descumpre a 3FN devido à presença de uma dependência funcional transitiva entre NomeEmpregado e NomeProjeto." },
+                    { key: "C", text: "A tabela encontra-se apenas na 1FN, pois viola a 2FN ao apresentar dependências funcionais parciais de atributos não chave em relação a componentes da chave primária composta." },
+                    { key: "D", text: "A tabela não alcança nem a 1FN, uma vez que a presença de uma chave primária composta impede a atomização dos atributos." },
+                    { key: "E", text: "A tabela está na Forma Normal de Boyce-Codd (FNBC), visto que os determinantes CPF_Empregado e Cod_Projeto integram a chave primária." }
+                ],
+                correct: "C",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• A chave primária da tabela <code>AlocacaoProjeto</code> é a chave composta <code>(CPF_Empregado, Cod_Projeto)</code>.<br>" +
+                            "• As dependências funcionais declaradas demonstram que:<br>" +
+                            "  - <code>CPF_Empregado → NomeEmpregado</code>: O atributo não chave <code>NomeEmpregado</code> depende apenas de <code>CPF_Empregado</code>, que é uma parte da chave primária. Trata-se de uma dependência parcial.<br>" +
+                            "  - <code>Cod_Projeto → NomeProjeto</code>: O atributo não chave <code>NomeProjeto</code> depende apenas de <code>Cod_Projeto</code>, que é outra parte da chave primária. Trata-se de outra dependência parcial.<br>" +
+                            "• A presença de dependências funcionais parciais viola a Segunda Forma Normal (2FN). Como todos os atributos contêm valores atômicos, a relação está limitada à 1FN."
+            },
+            {
+                id: 3,
+                source: "FAURGS – Adaptada / TJ-RS",
+                title: "Dependências Transitivas e Decomposição",
+                stem: "Em um sistema relacional de gestão de pessoal, possui-se a tabela <code>Empregado</code>, cujo esquema e dependências funcionais são definidos como segue:<br><br>" +
+                      "<div class='code-block p-3 rounded my-2 text-stone-800'>" +
+                      "Esquema: <strong>Empregado (Matricula, Nome, CodCargo, DescricaoCargo, SalarioBase)</strong><br>" +
+                      "Chave Primária: <strong>Matricula</strong><br>" +
+                      "Dependências Funcionais:<br>" +
+                      "• Matricula → Nome, CodCargo<br>" +
+                      "• CodCargo → DescricaoCargo, SalarioBase</div><br>" +
+                      "Considere as seguintes assertivas sobre o processo de normalização desse esquema:<br><br>" +
+                      "<strong>I.</strong> A relação <code>Empregado</code> está na 1FN e atende aos requisitos da 2FN, pois a chave primária é simples (formada por um único atributo) e, portanto, não é possível haver dependências parciais.<br>" +
+                      "<strong>II.</strong> A relação <code>Empregado</code> não atende à 3FN, pois existe uma dependência funcional transitiva na qual os atributos não chave <code>DescricaoCargo</code> e <code>SalarioBase</code> são determinados por <code>CodCargo</code>, que também é um atributo não chave.<br>" +
+                      "<strong>III.</strong> Para reconduzir a estrutura à 3FN sem perda de informações, a relação deve ser decomposta em duas novas tabelas: <code>Empregado (Matricula, Nome, CodCargo)</code> e <code>Cargo (CodCargo, DescricaoCargo, SalarioBase)</code>.<br><br>" +
+                      "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas II." },
+                    { key: "C", text: "Apenas I e III." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Assertiva I (Correta):</strong> Como a chave primária é simples (<code>Matricula</code>), torna-se impossível que um atributo dependa de apenas uma parte da chave. Consequentemente, não existem dependências parciais, o que garante que a relação esteja na 2FN.<br>" +
+                            "• <strong>Assertiva II (Correta):</strong> A dependência funcional <code>CodCargo → DescricaoCargo, SalarioBase</code> envolve dois conjuntos de atributos que não pertencem à chave primária. Como <code>Matricula → CodCargo</code>, estabelece-se a cadeia transitiva <code>Matricula → CodCargo → (DescricaoCargo, SalarioBase)</code>, o que viola a 3FN.<br>" +
+                            "• <strong>Assertiva III (Correta):</strong> A decomposição padrão para eliminar a dependência transitiva separa o determinante transitivo e seus dependentes em uma tabela própria (<code>Cargo</code>), mantendo o determinante como chave estrangeira na tabela original (<code>Empregado</code>). Isso elimina a redundância mantendo a integridade e sem perda de dados."
+            },
+            {
+                id: 4,
+                source: "FAURGS – Estilo Inédito",
+                title: "Atomicidade e Valores Multivalorados na 1FN",
+                stem: "Durante a fase de análise de requisitos para a modelagem lógica de um banco de dados hospitalar, um analista identificou a necessidade de armazenar dados na tabela <code>Paciente(ID_Paciente, Nome, Telefones, Endereco)</code>.<br><br>" +
+                      "Verificou-se que o atributo <code>Telefones</code> armazena, em um único campo de texto de uma mesma linha, dois ou três números de contato separados por vírgula (ex.: <code>\"51999998888, 5133332222\"</code>). Além disso, o atributo <code>Endereco</code> é composto pela junção de rua, número e CEP em uma única string sem formato padrão.<br><br>" +
+                      "Sob a ótica da Primeira Forma Normal (1FN), assinale a alternativa correta.",
+                options: [
+                    { key: "A", text: "O atributo Telefones viola a 1FN por constituir um atributo multivalorado armazenado de forma não atômica, exigindo reestruturação para garantir que cada célula contenha um único valor escalar." },
+                    { key: "B", text: "A tabela está na 1FN, pois qualquer SGBD relacional trata cadeias de caracteres (strings) como valores atômicos, independentemente do uso de vírgulas internas." },
+                    { key: "C", text: "A presença do atributo Telefones não afeta a 1FN, afetando unicamente a 2FN por impedir a criação de chaves estrangeiras apropriadas." },
+                    { key: "D", text: "A tabela atende à 1FN e à 2FN, mas descumpre a 3FN por apresentar dependência transitiva entre os números de telefone concatenados." },
+                    { key: "E", text: "Para corrigir a violação da 1FN, basta transformar o atributo Telefones na chave primária da relação Paciente." }
+                ],
+                correct: "A",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• A Primeira Forma Normal (1FN) exige obrigatoriamente a atomicidade dos atributos.<br>" +
+                            "• Armazenar múltiplos valores (como dois números de telefone separados por vírgula) em uma única célula de texto rompe a propriedade de valor atômico escalar e caracteriza o atributo como multivalorado.<br>" +
+                            "• Para corrigir essa violação sob a 1FN, deve-se reestruturar o esquema criando uma relação 1:N com uma tabela separada <code>TelefonePaciente(ID_Paciente, Telefone)</code> ou linhas adicionais para cada telefone."
+            },
+            {
+                id: 5,
+                source: "FAURGS – Estilo Inédito",
+                title: "Propriedade Lógica das Chaves Simples",
+                stem: "Considere a seguinte afirmação teórica no contexto da normalização de dados relacionais:<br><br>" +
+                      "<em>\"Toda relação que esteja na Primeira Forma Normal (1FN) e cuja chave primária seja constituída por um único atributo (chave simples) estará, obrigatoriamente, na Segunda Forma Normal (2FN).\"</em><br><br>" +
+                      "Analisando a veracidade e o fundamento lógico dessa afirmação, assinale a alternativa correta.",
+                options: [
+                    { key: "A", text: "A afirmação é verdadeira, pois dependências funcionais parciais exigem, por definição, uma chave primária composta da qual um atributo não chave dependa apenas de uma parte." },
+                    { key: "B", text: "A afirmação é falsa, pois uma relação com chave primária simples ainda pode conter dependências parciais direcionadas a atributos secundários." },
+                    { key: "C", text: "A afirmação é verdadeira, contanto que a tabela não contenha atributos com permissão para valores nulos (NULL)." },
+                    { key: "D", text: "A afirmação é falsa, porque a 2FN exige expressamente a inexistência de dependências transitivas, independentemente da estrutura da chave primária." },
+                    { key: "E", text: "A afirmação é verdadeira somente se a relação estiver modelada em um SGBD NoSQL orientado a colunas." }
+                ],
+                correct: "A",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• Uma dependência funcional parcial ocorre quando um atributo não chave depende de um subconjunto próprio de uma chave candidata composta.<br>" +
+                            "• Se uma relação possui uma chave primária formada por um único atributo (chave simples) e nenhuma outra chave candidata composta é definida, torna-se impossível haver um subconjunto próprio da chave.<br>" +
+                            "• Por ausência de precondição estrutural para dependências parciais, qualquer tabela na 1FN com chave primária simples encontra-se automaticamente na 2FN."
+            },
+            {
+                id: 6,
+                source: "FAURGS – Adaptada / UFRGS",
+                title: "Decomposição Lossless Join na 3FN",
+                stem: "Dada uma relação <i>R</i> contendo os atributos <code>(A, B, C, D)</code> e o seguinte conjunto de dependências funcionais <i>F</i>:<br><br>" +
+                      "• <code>A → B, C, D</code><br>" +
+                      "• <code>B → C</code><br><br>" +
+                      "Considere as assertivas abaixo relativas às propriedades formais dessa relação e ao seu processo de decomposição:<br><br>" +
+                      "<strong>I.</strong> O atributo <i>A</i> é uma chave candidata (e primária) da relação <i>R</i>.<br>" +
+                      "<strong>II.</strong> A relação <i>R</i> viola a Terceira Forma Normal (3FN), pois existe a dependência transitiva <code>A → B → C</code>, onde um atributo não chave (<i>C</i>) depende de outro atributo não chave (<i>B</i>).<br>" +
+                      "<strong>III.</strong> A decomposição de <i>R</i> nas relações <i>R₁ (A, B, D)</i> e <i>R₂ (B, C)</i> elimina a dependência transitiva, resulta em um esquema na 3FN e preserva a junção sem perda de informação (<i>lossless join</i>).<br><br>" +
+                      "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas I e II." },
+                    { key: "C", text: "Apenas II e III." },
+                    { key: "D", text: "Apenas I e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Assertiva I (Correta):</strong> Como <code>A → B, C, D</code>, o atributo <i>A</i> determina funcionalmente todos os demais atributos do esquema, constituindo a chave primária de <i>R</i>.<br>" +
+                            "• <strong>Assertiva II (Correta):</strong> O atributo <i>B</i> não é chave, mas determina <i>C</i> (<code>B → C</code>). A cadeia de dependências <code>A → B</code> e <code>B → C</code> configura uma dependência funcional transitiva, violando a 3FN.<br>" +
+                            "• <strong>Assertiva III (Correta):</strong> Decompondo a relação <i>R(A, B, C, D)</i> em <i>R₁(A, B, D)</i> e <i>R₂(B, C)</i>, a dependência <code>B → C</code> fica isolada em <i>R₂</i> (onde <i>B</i> atua como chave). Em <i>R₁</i>, a dependência direta de <i>A</i> sobre os demais atributos persiste. Como a intersecção <i>R₁ ∩ R₂ = {B}</i> é chave de <i>R₂</i>, a decomposição garante a propriedade de junção sem perda de informação (<i>lossless join</i>) e conduz o esquema à 3FN."
+            },
+            {
+                id: 7,
+                source: "FAURGS – Estilo Inédito",
+                title: "Objetivos e Mnemônico da Normalização",
+                stem: "A normalização de bancos de dados é um procedimento formal aplicável ao projeto de esquemas relacionais. A respeito dos objetivos do processo de normalização e dos problemas evitados pela aplicação estrita das formas normais (1FN, 2FN e 3FN), considere as afirmações a seguir:<br><br>" +
+                      "<strong>I.</strong> A finalidade precípua da normalização é garantir a integridade dos dados, reduzindo a redundância e prevenindo anomalias de inserção, exclusão e alteração.<br>" +
+                      "<strong>II.</strong> Uma tabela que violar a 2FN estará sujeita a anomalias de atualização, uma vez que as informações associadas a apenas uma parte da chave primária composta precisarão ser repetidas para múltiplos registros.<br>" +
+                      "<strong>III.</strong> O enunciado intuitivo de que 'todo atributo não chave deve depender da chave, de toda a chave e de nada mais além da chave' resume, respectivamente, os preceitos centrais da 1FN, 2FN e 3FN.<br><br>" +
+                      "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas I e II." },
+                    { key: "C", text: "Apenas I e III." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Assertiva I (Correta):</strong> O principal objetivo do processo de normalização em bancos de dados relacionais é assegurar a integridade dos dados, reduzindo redundâncias desnecessárias e eliminando anomalias estruturais de inserção, exclusão e alteração.<br>" +
+                            "• <strong>Assertiva II (Correta):</strong> Em tabelas com dependências parciais (que violam a 2FN), alterar um dado associado a apenas uma parte da chave primária exige a atualização de múltiplos registros repetidos, ocasionando potenciais anomalias de alteração e inconsistências no banco de dados.<br>" +
+                            "• <strong>Assertiva III (Correta):</strong> O enunciado 'todo atributo não chave deve depender da chave (1FN), de toda a chave (2FN) e de nada mais além da chave (3FN)' expressa didaticamente a síntese da teoria da normalização relacional."
+            },
+            {
+                id: 8,
+                source: "FAURGS – Estilo Inédito",
+                title: "Diagnóstico Completo de Tabela de Vendas",
+                stem: "Uma empresa comercial possui uma tabela de registros operacionais com a seguinte estrutura relacional:<br><br>" +
+                      "<div class='code-block p-3 rounded my-2 text-stone-800'>Vendas (ID_Venda, ID_Produto, ID_Cliente, DataVenda, Quantidade, PrecoUnitario, ValorTotal, NomeCliente)</div>" +
+                      "Nesta tabela, a chave primária é composta por <code>(ID_Venda, ID_Produto)</code>. São identificadas as seguintes dependências funcionais:<br>" +
+                      "• <code>(ID_Venda, ID_Produto) → Quantidade, PrecoUnitario, ValorTotal</code><br>" +
+                      "• <code>ID_Venda → ID_Cliente, DataVenda</code><br>" +
+                      "• <code>ID_Cliente → NomeCliente</code><br><br>" +
+                      "Assinale a alternativa que descreve de forma correta e precisa o estado de normalização da tabela <code>Vendas</code>.",
+                options: [
+                    { key: "A", text: "A relação encontra-se na 3FN, pois todos os campos dependem logicamente da transação de venda realizada." },
+                    { key: "B", text: "A relação encontra-se na 2FN, mas descumpre a 3FN devido à dependência transitiva entre ID_Cliente e NomeCliente." },
+                    { key: "C", text: "A relação descumpre a 2FN (por apresentar dependências parciais relativas a ID_Venda) e descumpre a 3FN (por apresentar dependência transitiva entre ID_Cliente e NomeCliente)." },
+                    { key: "D", text: "A relação descumpre a 1FN, haja vista que o atributo ValorTotal é um campo derivado do cálculo entre Quantidade e PrecoUnitario." },
+                    { key: "E", text: "A relação encontra-se na Forma Normal de Boyce-Codd (FNBC), pois não apresenta atributos multivalorados em sua composição." }
+                ],
+                correct: "C",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "A tabela <code>Vendas</code> apresenta duas violações estruturais simultâneas:<br>" +
+                            "1. <strong>Violação da 2FN:</strong> Os atributos <code>ID_Cliente</code> e <code>DataVenda</code> dependem funcionalmente apenas de <code>ID_Venda</code> (<code>ID_Venda → ID_Cliente, DataVenda</code>), que é uma parte da chave primária composta <code>(ID_Venda, ID_Produto)</code>. Isso caracteriza dependência parcial.<br>" +
+                            "2. <strong>Violação da 3FN:</strong> O atributo <code>NomeCliente</code> depende de <code>ID_Cliente</code> (<code>ID_Cliente → NomeCliente</code>), sendo ambos atributos não integrantes da chave primária. Isso caracteriza dependência transitiva.<br>" +
+                            "Dessa forma, a relação descumpre a 2FN e também descumpre a 3FN."
+            },
+            {
+                id: 9,
+                source: "FAURGS – Estilo Inédito",
+                title: "Regras de Transição entre Formas Normais",
+                stem: "A teoria de projeto de banco de dados relacional estabelece uma hierarquia cumulativa entre as Formas Normais. A respeito das regras de transição e do encadeamento formal entre 1FN, 2FN e 3FN, assinale a alternativa correta.",
+                options: [
+                    { key: "A", text: "É possível que uma relação esteja na 2FN sem satisfazer os requisitos da 1FN, caso os atributos multivalorados estejam contidos na chave primária." },
+                    { key: "B", text: "A transição da 1FN para a 2FN exige exclusivamente a remoção de dependências transitivas, enquanto a transição da 2FN para a 3FN exige a remoção de dependências parciais." },
+                    { key: "C", text: "Para que uma relação esteja na 3FN, ela deve estar na 2FN e, adicionalmente, nenhum atributo não chave pode depender funcionalmente de outro atributo não chave." },
+                    { key: "D", text: "A eliminação de grupos repetitivos e tabelas aninhadas é uma operação típica executada durante a transição da 2FN para a 3FN." },
+                    { key: "E", text: "Uma dependência parcial ocorre quando um atributo não chave determina funcionalmente um atributo integrante da chave primária simples." }
+                ],
+                correct: "C",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• As Formas Normais possuem caráter cumulativo e hierárquico. Uma relação só pode atingir determinado nível N se satisfizer integralmente todas as exigências do nível N-1.<br>" +
+                            "• A 3FN é alcançada quando a relação está na 2FN e não possui dependências funcionais transitivas, o que significa que nenhum atributo não chave pode depender funcionalmente de outro atributo não chave.<br>" +
+                            "• A transição da 1FN para a 2FN foca na eliminação de dependências parciais, enquanto a transição para a 3FN trata da eliminação de dependências transitivas."
+            },
+            {
+                id: 10,
+                source: "FAURGS – Estilo Inédito",
+                title: "Mapeamento entre Conceitos e Definições",
+                stem: "Associe as Formas Normais apresentadas na Coluna 1 às suas respetivas definições teóricas descritas na Coluna 2.<br><br>" +
+                      "<strong>Coluna 1: Forma Normal</strong><br>" +
+                      "1. Primeira Forma Normal (1FN)<br>" +
+                      "2. Segunda Forma Normal (2FN)<br>" +
+                      "3. Terceira Forma Normal (3FN)<br><br>" +
+                      "<strong>Coluna 2: Definição Teórica</strong><br>" +
+                      "( &nbsp; ) Exige que a relação esteja na forma normal antecedente e que nenhum atributo não chave possua dependência funcional transitiva (indireta) em relação à chave primária.<br>" +
+                      "( &nbsp; ) Exige que todos os atributos da relação contenham apenas valores atômicos e indivisíveis, vedando a inclusão de atributos multivalorados, compostos ou tabelas aninhadas.<br>" +
+                      "( &nbsp; ) Exige que a relação esteja na forma normal antecedente e que todos os atributos não chave possuam dependência funcional total em relação à chave primária, eliminando dependências parciais.<br><br>" +
+                      "A sequência correta de preenchimento dos parênteses, de cima para baixo, é:",
+                options: [
+                    { key: "A", text: "3 – 1 – 2." },
+                    { key: "B", text: "1 – 2 – 3." },
+                    { key: "C", text: "2 – 3 – 1." },
+                    { key: "D", text: "3 – 2 – 1." },
+                    { key: "E", text: "2 – 1 – 3." }
+                ],
+                correct: "A",
+                resolution: "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>1º Parêntese → ( 3 ) Terceira Forma Normal (3FN):</strong> Exige que a relação esteja na forma normal antecedente (2FN) e que nenhum atributo não chave possua dependência funcional transitiva (indireta) em relação à chave primária.<br>" +
+                            "• <strong>2º Parêntese → ( 1 ) Primeira Forma Normal (1FN):</strong> Exige que todos os atributos da relação contenham apenas valores atômicos e indivisíveis, vedando atributos multivalorados ou tabelas aninhadas.<br>" +
+                            "• <strong>3º Parêntese → ( 2 ) Segunda Forma Normal (2FN):</strong> Exige que a relação esteja na 1FN e que todos os atributos não chave possuam dependência funcional total em relação à chave primária, eliminando dependências parciais."
+            }
+        ];
+
+        // User answers state (questionId -> selectedKey)
+        const userAnswers = {};
+        let isSubmitted = false;
+
+        // Render questions to DOM
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, index) => {
+                const qCard = document.createElement('div');
+                qCard.id = `q-card-${q.id}`;
+                qCard.className = "bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm transition-all duration-200";
+
+                let optionsHtml = '';
+                q.options.forEach(opt => {
+                    optionsHtml += `
+                        <label id="opt-label-${q.id}-${opt.key}" 
+                               onclick="selectOption(${q.id}, '${opt.key}')" 
+                               class="flex items-start p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 hover:border-stone-300 cursor-pointer transition-all duration-150">
+                            <input type="radio" 
+                                   name="q-${q.id}" 
+                                   value="${opt.key}" 
+                                   class="mt-1 h-4 w-4 text-brand-600 focus:ring-brand-500 border-stone-300"
+                                   ${userAnswers[q.id] === opt.key ? 'checked' : ''}>
+                            <div class="ml-3 text-stone-800 text-sm sm:text-base">
+                                <span class="font-bold mr-1.5">(${opt.key})</span> ${opt.text}
+                            </div>
+                        </label>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-semibold px-2.5 py-1 bg-stone-100 text-stone-600 rounded-md">${q.source}</span>
+                        <span class="text-xs font-medium text-stone-400">Questão ${index + 1} de ${quizData.length}</span>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-stone-900 mb-3">${q.title}</h3>
+                    
+                    <div class="text-stone-800 text-sm sm:text-base mb-6 leading-relaxed">
+                        ${q.stem}
+                    </div>
+
+                    <div id="options-group-${q.id}" class="space-y-3 mb-4">
+                        ${optionsHtml}
+                    </div>
+
+                    <!-- Resolution Box (Injected after submit) -->
+                    <div id="resolution-${q.id}" class="hidden mt-6 pt-5 border-t border-stone-200">
+                        <div class="p-4 sm:p-5 rounded-xl text-sm sm:text-base leading-relaxed bg-stone-50 border border-stone-200 text-stone-800">
+                            <div class="font-bold text-stone-900 mb-2 flex items-center gap-1.5">
+                                <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Resolução e Gabarito
+                            </div>
+                            <div>${q.resolution}</div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(qCard);
+            });
+
+            updateProgress();
+        }
+
+        // Selection handler
+        function selectOption(qId, key) {
+            if (isSubmitted) return; // Freeze selections once submitted
+
+            userAnswers[qId] = key;
+            
+            // Update visual states for this question's options
+            const question = quizData.find(q => q.id === qId);
+            question.options.forEach(opt => {
+                const label = document.getElementById(`opt-label-${qId}-${opt.key}`);
+                const radio = label.querySelector('input');
+                
+                if (opt.key === key) {
+                    label.className = "flex items-start p-3.5 rounded-xl border border-brand-600 bg-brand-50/50 cursor-pointer transition-all duration-150 ring-2 ring-brand-600/20";
+                    radio.checked = true;
+                } else {
+                    label.className = "flex items-start p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 hover:border-stone-300 cursor-pointer transition-all duration-150";
+                    radio.checked = false;
+                }
+            });
+
+            updateProgress();
+        }
+
+        // Update progress counters
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const totalCount = quizData.length;
+            
+            document.getElementById('answered-count').innerText = answeredCount;
+            document.getElementById('total-count').innerText = totalCount;
+            
+            const pct = (answeredCount / totalCount) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            if (answeredCount === totalCount) {
+                document.getElementById('submit-warning').classList.add('hidden');
+            }
+        }
+
+        // Submit Quiz Function
+        function submitQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < quizData.length) {
+                document.getElementById('submit-warning').classList.remove('hidden');
+                // Scroll warning into view if needed
+                document.getElementById('submit-warning').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            isSubmitted = true;
+            document.getElementById('submit-warning').classList.add('hidden');
+
+            let score = 0;
+
+            quizData.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const isCorrect = userChoice === q.correct;
+                
+                if (isCorrect) score++;
+
+                const qCard = document.getElementById(`q-card-${q.id}`);
+                
+                // Highlight choices
+                q.options.forEach(opt => {
+                    const label = document.getElementById(`opt-label-${q.id}-${opt.key}`);
+                    const radio = label.querySelector('input');
+                    radio.disabled = true;
+                    label.onclick = null;
+                    label.style.cursor = 'default';
+
+                    if (opt.key === q.correct) {
+                        // Correct option styling
+                        label.className = "flex items-start p-3.5 rounded-xl border border-emerald-500 bg-emerald-50/70 text-emerald-950 font-medium";
+                    } else if (opt.key === userChoice && !isCorrect) {
+                        // Wrong user choice styling
+                        label.className = "flex items-start p-3.5 rounded-xl border border-rose-400 bg-rose-50 text-rose-950 line-through opacity-80";
+                    } else {
+                        // Neutral unselected options
+                        label.className = "flex items-start p-3.5 rounded-xl border border-stone-200 opacity-50";
+                    }
+                });
+
+                // Display card border state
+                if (isCorrect) {
+                    qCard.classList.add('border-emerald-300', 'ring-1', 'ring-emerald-200');
+                } else {
+                    qCard.classList.add('border-rose-300', 'ring-1', 'ring-rose-200');
+                }
+
+                // Show detailed resolution below question
+                const resDiv = document.getElementById(`resolution-${q.id}`);
+                resDiv.classList.remove('hidden');
+            });
+
+            // Display top summary score
+            const resultsSummary = document.getElementById('results-summary');
+            document.getElementById('score-text').innerText = `${score}/${quizData.length}`;
+            
+            const pctScore = (score / quizData.length) * 100;
+            const feedbackMsg = document.getElementById('feedback-message');
+            
+            if (pctScore === 100) {
+                feedbackMsg.innerText = "Excelente! Você demonstrou domínio completo sobre as Formas Normais (1FN, 2FN e 3FN).";
+            } else if (pctScore >= 70) {
+                feedbackMsg.innerText = "Ótimo resultado! Você tem bom conhecimento do assunto. Confira as resoluções detalhadas abaixo para sanar dúvidas.";
+            } else {
+                feedbackMsg.innerText = "Bom esforço! Aproveite as resoluções completas abaixo para revisar as regras de dependência funcional e atomicidade.";
+            }
+
+            resultsSummary.classList.remove('hidden');
+            
+            // Disable Submit Button
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Simulado Concluído";
+            submitBtn.className = "bg-stone-300 text-stone-600 font-bold text-lg px-10 py-3.5 rounded-xl cursor-not-allowed w-full sm:w-auto";
+
+            // Scroll to summary section smoothly
+            resultsSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Reset Quiz State
+        function resetQuiz() {
+            for (let key in userAnswers) delete userAnswers[key];
+            isSubmitted = false;
+
+            document.getElementById('results-summary').classList.add('hidden');
+            
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Finalizar e Ver Gabarito";
+            submitBtn.className = "bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg px-10 py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg w-full sm:w-auto";
+
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on Load
+        window.onload = function() {
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>

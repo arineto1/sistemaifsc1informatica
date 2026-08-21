@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado FAURGS - Busca e Ordenação de Dados</title>
+  
+  <!-- KaTeX para renderização perfeita de equações matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    /* Reset e Variáveis de Cores (Paleta Suave para Leitura Longa) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-main: #212529;
+      --text-muted: #5a626a;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --correct-text: #14532d;
+      --incorrect-bg: #fee2e2;
+      --incorrect-border: #ef4444;
+      --incorrect-text: #7f1d1d;
+      --badge-bg: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.7;
+      padding: 24px 16px 60px 16px;
+      font-size: 17px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Cabeçalho */
+    header {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #dbeafe;
+      color: #1e40af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Barra de Progresso Flutuante/Fixa */
+    .progress-bar-container {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .progress-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex-grow: 1;
+      height: 10px;
+      background-color: #e2e8f0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Cards das Questões */
+    .question-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .question-number {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .question-statement {
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      white-space: pre-line;
+      color: #1e293b;
+    }
+
+    /* Opções de Resposta */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: #fff;
+      user-select: none;
+    }
+
+    .option-item:hover {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .option-item input[type="radio"] {
+      margin-top: 4px;
+      margin-right: 14px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .option-label {
+      cursor: pointer;
+      flex-grow: 1;
+      font-size: 1rem;
+    }
+
+    /* Ações e Botão */
+    .action-container {
+      text-align: center;
+      margin: 36px 0;
+    }
+
+    .btn-submit {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 16px 36px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    /* Painel de Resultados */
+    .results-panel {
+      display: none;
+      background-color: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    .results-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    .results-feedback {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    /* Estilos pós-envio para as opções */
+    .option-item.correct-answer {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text) !important;
+      font-weight: 600;
+    }
+
+    .option-item.user-wrong {
+      background-color: var(--incorrect-bg) !important;
+      border-color: var(--incorrect-border) !important;
+      color: var(--incorrect-text) !important;
+      text-decoration: line-through;
+    }
+
+    /* Seção de Resolução Detalhada */
+    .resolution-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 8px;
+      background-color: #f1f5f9;
+      border-left: 5px solid var(--primary);
+      font-size: 0.98rem;
+    }
+
+    .resolution-box h4 {
+      margin-bottom: 8px;
+      color: #0f172a;
+      font-size: 1.05rem;
+    }
+
+    /* Tabela Comparativa nos Resultados */
+    .summary-table-container {
+      display: none;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-top: 32px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .summary-table-container h3 {
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 10px;
+        font-size: 16px;
+      }
+      .question-card, header, .results-panel {
+        padding: 20px;
+      }
+      .results-score {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- Cabeçalho -->
+    <header>
+      <span class="badge">Banca FAURGS</span>
+      <h1>Simulado: Busca e Ordenação de Dados</h1>
+      <p>10 questões completas sobre complexidade, algoritmos de busca (Linear, Binária) e métodos de ordenação (Bubble, Insertion, Selection, Merge, Quick).</p>
+    </header>
+
+    <!-- Barra de Progresso Flutuante -->
+    <div class="progress-bar-container" id="progressBar">
+      <span class="progress-text" id="progressText">0 de 10 respondidas</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Painel de Resultados (Oculto inicialmente) -->
+    <div class="results-panel" id="resultsPanel">
+      <h2>Resultado do Simulado</h2>
+      <div class="results-score" id="resultsScore">0 / 10</div>
+      <p class="results-feedback" id="resultsFeedback"></p>
+      <button class="btn-submit" onclick="scrollToFirstResolution()">Revisar Resoluções Abaixo</button>
+    </div>
+
+    <!-- Form/Container de Questões -->
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+
+      <div class="action-container" id="actionContainer">
+        <button type="button" class="btn-submit" onclick="submitQuiz()">Finalizar Quiz e Ver Desempenho</button>
+      </div>
+    </form>
+
+    <!-- Tabela Resumo (Exibida pós-envio) -->
+    <div class="summary-table-container" id="summaryTableContainer">
+      <h3>Resumo de Complexidades e Propriedades</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Algoritmo</th>
+            <th>Melhor Caso</th>
+            <th>Caso Médio</th>
+            <th>Pior Caso</th>
+            <th>Espaço Aux.</th>
+            <th>Estabilidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Busca Linear</strong></td>
+            <td>$O(1)$</td>
+            <td>$O(n)$</td>
+            <td>$O(n)$</td>
+            <td>$O(1)$</td>
+            <td>Não se aplica</td>
+          </tr>
+          <tr>
+            <td><strong>Busca Binária</strong></td>
+            <td>$O(1)$</td>
+            <td>$O(\log n)$</td>
+            <td>$O(\log n)$</td>
+            <td>$O(1)$</td>
+            <td>Não se aplica</td>
+          </tr>
+          <tr>
+            <td><strong>Bubble Sort</strong></td>
+            <td>$O(n)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(1)$</td>
+            <td>Estável</td>
+          </tr>
+          <tr>
+            <td><strong>Insertion Sort</strong></td>
+            <td>$O(n)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(1)$</td>
+            <td>Estável</td>
+          </tr>
+          <tr>
+            <td><strong>Selection Sort</strong></td>
+            <td>$O(n^2)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(1)$</td>
+            <td>Não Estável</td>
+          </tr>
+          <tr>
+            <td><strong>Merge Sort</strong></td>
+            <td>$O(n \log n)$</td>
+            <td>$O(n \log n)$</td>
+            <td>$O(n \log n)$</td>
+            <td>$O(n)$</td>
+            <td>Estável</td>
+          </tr>
+          <tr>
+            <td><strong>Quick Sort</strong></td>
+            <td>$O(n \log n)$</td>
+            <td>$O(n \log n)$</td>
+            <td>$O(n^2)$</td>
+            <td>$O(\log n)$</td>
+            <td>Não Estável</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    // Estrutura de dados completa contendo todas as questões e resoluções do documento
+    const quizData = [
+      {
+        id: 1,
+        statement: "Considere as seguintes afirmações sobre os algoritmos de Busca Linear e Busca Binária empregados sobre estruturas de dados em memória principal:\n\nI - A Busca Binária exige que a estrutura de dados esteja previamente ordenada, apresentando uma complexidade de tempo no pior caso descrita por $O(\\log n)$.\nII - A Busca Linear pode ser aplicada sobre vetores não ordenados e possui complexidade temporal de pior caso igual a $O(n)$.\nIII - Em uma lista encadeada simples, a Busca Binária mantém a sua eficiência operacional de $O(\\log n)$ devido à facilidade de navegação entre os nós via ponteiros.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "Apenas I." },
+          { letter: "B", text: "Apenas II." },
+          { letter: "C", text: "Apenas I e II." },
+          { letter: "D", text: "Apenas II e III." },
+          { letter: "E", text: "I, II e III." }
+        ],
+        correct: "C",
+        resolution: "<strong>Gabarito: C</strong><br><br>A afirmação I é correta, pois a Busca Binária exige a pré-ordenação dos dados para aplicar a divisão e conquista sobre o espaço de busca, atingindo um limite superior de $O(\\log n)$.<br>A afirmação II é verdadeira, pois a Busca Linear inspeciona cada posição sequencialmente, operando sobre coleções desordenadas em $O(n)$.<br>A afirmação III é incorreta porque a Busca Binária necessita de acesso aleatório às posições em tempo constante $O(1)$ para calcular a posição média ($\\text{meio} = (\\text{inicio} + \\text{fim})/2$). Em listas encadeadas simples, a navegação até o elemento central requer percurso sequencial $O(n)$, o que eleva a complexidade global da busca para $O(n)$ e invalida a vantagem do algoritmo.<br>Portanto, apenas I e II estão corretas."
+      },
+      {
+        id: 2,
+        statement: "Um algoritmo de ordenação executa os seguintes passos fundamentais: (I) escolhe um elemento da lista denominado pivô; (II) rearranja a lista de forma que todos os elementos anteriores ao pivô sejam menores do que ele e os elementos posteriores sejam maiores; (III) aplica recursivamente esse procedimento às sublistas resultantes.\n\nAssinale a alternativa que indica o nome desse algoritmo e a sua complexidade de tempo no pior caso de execução, respectivamente.",
+        options: [
+          { letter: "A", text: "Merge Sort — $O(n \\log n)$" },
+          { letter: "B", text: "Quick Sort — $O(n^2)$" },
+          { letter: "C", text: "Insertion Sort — $O(n^2)$" },
+          { letter: "D", text: "Quick Sort — $O(n \\log n)$" },
+          { letter: "E", text: "Selection Sort — $O(n^2)$" }
+        ],
+        correct: "B",
+        resolution: "<strong>Gabarito: B</strong><br><br>O enunciado descreve o funcionamento do algoritmo Quick Sort, idealizado por C. A. R. Hoare, fundamentado no particionamento recursivo do arranjo ao redor de um elemento pivô.<br>Embora apresente desempenho médio extremamente eficiente de $O(n \\log n)$, a escolha inadequada do pivô (como selecionar o maior ou menor elemento em todas as etapas) degrada o particionamento, resultando em $n$ chamadas recursivas sobre subproblemas de tamanho $n-1$. Essa condição gera uma complexidade de pior caso de $O(n^2)$."
+      },
+      {
+        id: 3,
+        statement: "Assinale a alternativa que preenche corretamente as lacunas do texto abaixo, na ordem em que aparecem.\n\nO algoritmo ________ efetua $O(n^2)$ comparações independentemente do estado inicial de ordenação do vetor, pois necessita percorrer o restante da estrutura para identificar o menor elemento a cada iteração. Por outro lado, o algoritmo ________ apresenta desempenho de $O(n)$ no seu melhor caso, que ocorre quando o vetor de entrada já se encontra totalmente ordenado.",
+        options: [
+          { letter: "A", text: "Selection Sort — Insertion Sort" },
+          { letter: "B", text: "Bubble Sort — Selection Sort" },
+          { letter: "C", text: "Insertion Sort — Quick Sort" },
+          { letter: "D", text: "Selection Sort — Merge Sort" },
+          { letter: "E", text: "Bubble Sort — Insertion Sort" }
+        ],
+        correct: "A",
+        resolution: "<strong>Gabarito: A</strong><br><br>O Selection Sort realiza a varredura completa da porção não ordenada do vetor para identificar o menor elemento restante, repetindo esse processo para todas as posições. O número de comparações executadas pelo Selection Sort é invariante e dado pela soma da progressão aritmética $\\frac{n(n-1)}{2}$, mantendo complexidade $O(n^2)$ no melhor, médio e pior caso.<br>O Insertion Sort, por sua vez, compara o elemento corrente com os elementos já ordenados à sua esquerda. Quando o vetor já se encontra completamente ordenado, o algoritmo realiza apenas uma comparação por elemento para confirmar sua posição, resultando em um limite de $n-1$ comparações e uma complexidade de melhor caso de $O(n)$."
+      },
+      {
+        id: 4,
+        statement: "Considere as afirmações abaixo em relação aos métodos de ordenação Merge Sort e Quick Sort:\n\nI - O Merge Sort é fundamentado no paradigma de Divisão e Conquista e garante complexidade $O(n \\log n)$ em todos os casos (pior, médio e melhor caso).\nII - O Merge Sort é um algoritmo in-place (in loco), não demandando memória suplementar para a realização da fusão dos subarranjos.\nIII - O Quick Sort, em sua implementação clássica, não é um método estável, podendo alterar a ordem relativa de elementos com chaves de valores iguais.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "Apenas I." },
+          { letter: "B", text: "Apenas III." },
+          { letter: "C", text: "Apenas I e II." },
+          { letter: "D", text: "Apenas I e III." },
+          { letter: "E", text: "I, II e III." }
+        ],
+        correct: "D",
+        resolution: "<strong>Gabarito: D</strong><br><br>A afirmação I é verdadeira, pois o Merge Sort divide recursivamente o arranjo em metades idênticas e as intercala, mantendo a altura da árvore de execução em $\\log_2 n$ e o trabalho de fusão por nível em $O(n)$, o que garante $O(n \\log n)$ em todos os cenários de entrada.<br>A afirmação II é falsa, pois o processo tradicional de intercalação exige um arranjo temporário auxiliar de tamanho $O(n)$, não sendo um algoritmo in-place.<br>A afirmação III é verdadeira, pois o particionamento do Quick Sort realiza trocas entre elementos não adjacentes, podendo alterar a ordem relativa inicial de registros com chaves equivalentes.<br>Portanto, estão corretas I e III."
+      },
+      {
+        id: 5,
+        statement: "Uma tabela contendo exatamente $1.048.576$ ($2^{20}$) registros encontra-se armazenada em vetor e devidamente ordenada por seu código identificador. Deseja-se localizar um registro específico utilizando o algoritmo de Busca Binária.\n\nQual é o número máximo de comparações (pior caso) que o algoritmo realizará até encontrar o registro ou concluir que ele não está presente na tabela?",
+        options: [
+          { letter: "A", text: "10" },
+          { letter: "B", text: "20" },
+          { letter: "C", text: "21" },
+          { letter: "D", text: "1.048.576" },
+          { letter: "E", text: "524.288" }
+        ],
+        correct: "C",
+        resolution: "<strong>Gabarito: C</strong><br><br>A Busca Binária reduz o espaço de busca pela metade a cada comparação efetuada. Para um conjunto de tamanho $N = 1.048.576 = 2^{20}$, a quantidade máxima de divisões até que restaure um único elemento é calculada pelo logaritmo na base 2:<br>$$\\log_2(2^{20}) = 20$$<br>No pior caso, após 20 divisões da estrutura, atinge-se um subarranjo unitário. A confirmação da presença ou ausência da chave nesse último elemento requer a $21^{\\text{a}}$ comparação, estabelecendo a fórmula geral $\\lfloor \\log_2 N \\rfloor + 1$. Assim, o número máximo de comparações é 21."
+      },
+      {
+        id: 6,
+        statement: "A estabilidade em métodos de ordenação é a propriedade que garante que elementos com chaves iguais mantenham suas posições relativas originais após a execução do algoritmo.\n\nAssinale a alternativa que contempla apenas métodos de ordenação nativamente ESTÁVEIS em suas implementações padrão.",
+        options: [
+          { letter: "A", text: "Quick Sort, Merge Sort e Bubble Sort." },
+          { letter: "B", text: "Insertion Sort, Selection Sort e Quick Sort." },
+          { letter: "C", text: "Bubble Sort, Insertion Sort e Merge Sort." },
+          { letter: "D", text: "Selection Sort, Merge Sort e Bubble Sort." },
+          { letter: "E", text: "Quick Sort, Selection Sort e Insertion Sort." }
+        ],
+        correct: "C",
+        resolution: "<strong>Gabarito: C</strong><br><br>A estabilidade é preservada quando um algoritmo não altera a posição relativa de chaves idênticas.<br>No Bubble Sort, as trocas ocorrem exclusivamente entre vizinhos adjacentes quando há estrita superioridade ($A[i] > A[i+1]$).<br>No Insertion Sort, o elemento é movido para trás apenas se for estritamente menor que o valor comparado.<br>No Merge Sort, em cenários de empate durante a fusão, a preferência é mantida para o elemento procedente do subarranjo da esquerda.<br>Por outro lado, o Selection Sort e o Quick Sort realizam trocas de longa distância no vetor, violando a estabilidade.<br>A alternativa C contempla apenas métodos estáveis."
+      },
+      {
+        id: 7,
+        statement: "Considere o vetor de números inteiros $V = [38, 15, 23, 2, 9]$ a ser ordenado em ordem crescente utilizando o algoritmo Selection Sort (Ordenação por Seleção).\n\nAssinale a alternativa que apresenta o estado do vetor $V$ imediatamente após a conclusão da segunda iteração completa do laço principal (externo) do algoritmo.",
+        options: [
+          { letter: "A", text: "$[2, 9, 23, 38, 15]$" },
+          { letter: "B", text: "$[2, 15, 23, 38, 9]$" },
+          { letter: "C", text: "$[2, 9, 15, 23, 38]$" },
+          { letter: "D", text: "$[15, 23, 2, 9, 38]$" },
+          { letter: "E", text: "$[2, 9, 23, 15, 38]$" }
+        ],
+        correct: "A",
+        resolution: "<strong>Gabarito: A</strong><br><br>O algoritmo Selection Sort opera identificando o menor valor do subvetor não ordenado e trocando-o com o elemento da posição corrente.<br>• Estado inicial: $V = [38, 15, 23, 2, 9]$.<br>• Primeira iteração ($i=0$): O menor valor entre os índices 0 e 4 é 2 (índice 3). É efetuada a troca do elemento do índice 0 ($38$) com o do índice 3 ($2$). O vetor passa a ser $[2, 15, 23, 38, 9]$.<br>• Segunda iteração ($i=1$): O menor valor no subarranjo não ordenado do índice 1 ao 4 ($[15, 23, 38, 9]$) é 9 (índice 4). É efetuada a troca do elemento do índice 1 ($15$) com o do índice 4 ($9$). O vetor resultante é $[2, 9, 23, 38, 15]$."
+      },
+      {
+        id: 8,
+        statement: "O desempenho do algoritmo Quick Sort está atrelado ao processo de escolha do elemento pivô.\n\nEm relação ao comportamento desse algoritmo, a degradação da complexidade temporal para o seu pior caso, $O(n^2)$, ocorre quando a escolha do pivô é sistematicamente o primeiro elemento de cada subarranjo e o vetor de entrada está:",
+        options: [
+          { letter: "A", text: "Completamente aleatório e desordenado de forma uniforme." },
+          { letter: "B", text: "Já ordenado em ordem crescente ou decrescente." },
+          { letter: "C", text: "Com tamanho correspondente a uma potência de 2." },
+          { letter: "D", text: "Preenchido exclusivamente com números pares." },
+          { letter: "E", text: "Alocado em uma estrutura de pilha sequencial." }
+        ],
+        correct: "B",
+        resolution: "<strong>Gabarito: B</strong><br><br>Se a política de seleção do pivô do Quick Sort consiste em adotar o primeiro elemento do subarranjo, a existência de um vetor previamente ordenado (crescente ou decrescente) faz com que o pivô seja sempre o elemento extremo (mínimo ou máximo). Essa condição gera partições desbalanceadas contendo $0$ elementos de um lado e $n-1$ do outro.<br>A árvore de chamadas recursivas degenera em uma estrutura linear com profundidade $n$, acumulando $n + (n-1) + \\dots + 1 = \\frac{n(n+1)}{2}$ operações, o que caracteriza a complexidade de pior caso $O(n^2)$."
+      },
+      {
+        id: 9,
+        statement: "Assinale a alternativa que preenche corretamente as lacunas do trecho abaixo, na ordem em que aparecem.\n\nPara um vetor não ordenado de $n$ elementos, a localização de uma chave requer o uso da Busca ________, cuja complexidade no pior caso é ________. Se o vetor for submetido a uma ordenação prévia, torna-se possível aplicar a Busca ________, cuja complexidade de tempo no pior caso passa a ser ________.",
+        options: [
+          { letter: "A", text: "Binária — $O(\\log n)$ — Linear — $O(n)$" },
+          { letter: "B", text: "Linear — $O(n)$ — Binária — $O(\\log n)$" },
+          { letter: "C", text: "Linear — $O(n^2)$ — Binária — $O(n \\log n)$" },
+          { letter: "D", text: "Binária — $O(n)$ — Linear — $O(\\log n)$" },
+          { letter: "E", text: "Linear — $O(\\log n)$ — Binária — $O(n)$" }
+        ],
+        correct: "B",
+        resolution: "<strong>Gabarito: B</strong><br><br>A verificação de chaves em um conjunto não ordenado obriga a inspeção exaustiva de cada posição via Busca Linear, cuja ordem de complexidade temporal no pior caso é $O(n)$.<br>Quando os elementos estão organizados ordenadamente, permite-se o emprego da Busca Binária, a qual realiza o descarte sistemático de metade do conjunto a cada passo, resultando em uma complexidade de pior caso expressa por $O(\\log n)$.<br>A ordem correta de preenchimento é: Linear — $O(n)$ — Binária — $O(\\log n)$."
+      },
+      {
+        id: 10,
+        statement: "Considere as afirmações abaixo a respeito do algoritmo Insertion Sort (Ordenação por Inserção):\n\nI - Apresenta desempenho eficiente para conjuntos de dados reduzidos ou vetores que já se encontram quase totalmente ordenados.\nII - O número de movimentações de elementos no pior caso (vetor inversamente ordenado) é de ordem $O(n^2)$.\nIII - O algoritmo divide recursivamente o vetor em duas metades antes de efetuar as trocas de elementos.\n\nQuais estão corretas?",
+        options: [
+          { letter: "A", text: "Apenas I." },
+          { letter: "B", text: "Apenas II." },
+          { letter: "C", text: "Apenas I e II." },
+          { letter: "D", text: "Apenas II e III." },
+          { letter: "E", text: "I, II e III." }
+        ],
+        correct: "C",
+        resolution: "<strong>Gabarito: C</strong><br><br>A afirmação I está correta, visto que o Insertion Sort apresenta baixíssimo custo computacional overhead e opera em tempo linear $O(n)$ em sequências quase ordenadas.<br>A afirmação II está correta, pois em um arranjo invertido, cada elemento $i$ exige $i$ deslocamentos para a esquerda, somando $\\frac{n(n-1)}{2}$ movimentações, o que configura $O(n^2)$.<br>A afirmação III é incorreta, pois a divisão recursiva em metades é uma característica de algoritmos baseados em Divisão e Conquista, como o Merge Sort, ao passo que o Insertion Sort é um método iterativo incremental direto.<br>Estão corretas apenas I e II."
+      }
+    ];
+
+    let userAnswers = {};
+    let isSubmitted = false;
+
+    // Renderiza o quiz dinamicamente ao carregar
+    function renderQuiz() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      quizData.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${q.id}`;
+
+        let optionsHTML = '';
+        q.options.forEach(opt => {
+          optionsHTML += `
+            <label class="option-item" id="opt-label-${q.id}-${opt.letter}">
+              <input type="radio" 
+                     name="question-${q.id}" 
+                     value="${opt.letter}" 
+                     onchange="onSelectOption(${q.id}, '${opt.letter}')" 
+                     ${isSubmitted ? 'disabled' : ''}>
+              <span class="option-label"><strong>${opt.letter})</strong> ${opt.text}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="question-number">Questão ${q.id} de 10</span>
+          </div>
+          <div class="question-statement">${q.statement}</div>
+          <div class="options-list">${optionsHTML}</div>
+          <div class="resolution-box" id="resolution-${q.id}">
+            <h4>Resolução Detalhada:</h4>
+            <div>${q.resolution}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    // Registra escolha do usuário
+    function onSelectOption(qId, letter) {
+      if (isSubmitted) return;
+      userAnswers[qId] = letter;
+      updateProgress();
+    }
+
+    // Atualiza barra de progresso
+    function updateProgress() {
+      const count = Object.keys(userAnswers).length;
+      document.getElementById('progressText').textContent = `${count} de 10 respondidas`;
+      document.getElementById('progressFill').style.width = `${(count / 10) * 100}%`;
+    }
+
+    // Processa envio do quiz
+    function submitQuiz() {
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < 10) {
+        const confirmSubmit = confirm(`Você respondeu ${answeredCount} de 10 questões. Deseja finalizar assim mesmo?`);
+        if (!confirmSubmit) return;
+      }
+
+      isSubmitted = true;
+      let score = 0;
+
+      // Desabilita inputs e aplica estilo de acerto/erro
+      quizData.forEach(q => {
+        const selected = userAnswers[q.id];
+        const resBox = document.getElementById(`resolution-${q.id}`);
+        
+        // Exibe bloco de resolução
+        if (resBox) resBox.style.display = 'block';
+
+        q.options.forEach(opt => {
+          const label = document.getElementById(`opt-label-${q.id}-${opt.letter}`);
+          const radio = label.querySelector('input');
+          if (radio) radio.disabled = true;
+
+          if (opt.letter === q.correct) {
+            label.classList.add('correct-answer');
+          } else if (selected === opt.letter && selected !== q.correct) {
+            label.classList.add('user-wrong');
+          }
+        });
+
+        if (selected === q.correct) {
+          score++;
+        }
+      });
+
+      // Exibe painel de resultados
+      const resultsPanel = document.getElementById('resultsPanel');
+      const resultsScore = document.getElementById('resultsScore');
+      const resultsFeedback = document.getElementById('resultsFeedback');
+      
+      resultsScore.textContent = `${score} / 10`;
+      
+      if (score === 10) {
+        resultsFeedback.textContent = "Excelente! Você demonstrou domínio total do conteúdo da FAURGS.";
+      } else if (score >= 7) {
+        resultsFeedback.textContent = "Ótimo desempenho! A maioria das questões foi assimilada perfeitamente.";
+      } else if (score >= 5) {
+        resultsFeedback.textContent = "Bom trabalho! Revise os pontos atenciosamente nas resoluções abaixo.";
+      } else {
+        resultsFeedback.textContent = "Vale a pena revisar a teoria de complexidade e métodos de ordenação.";
+      }
+
+      resultsPanel.style.display = 'block';
+      document.getElementById('summaryTableContainer').style.display = 'block';
+      document.getElementById('actionContainer').style.display = 'none';
+
+      // Re-renderiza LaTeX no conteúdo injetado
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body);
+      }
+
+      // Rola suavizado até o topo do resultado
+      resultsPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToFirstResolution() {
+      const firstCard = document.getElementById('q-card-1');
+      if (firstCard) {
+        firstCard.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

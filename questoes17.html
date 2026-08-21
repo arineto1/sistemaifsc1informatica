@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz FAURGS - Transações e Propriedades ACID</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                        },
+                        readingBg: '#f8fafc',
+                        cardBg: '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f4f6f8;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .question-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-label {
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-input:checked + .option-content {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1e3a8a;
+        }
+
+        .option-input:checked + .option-content .option-badge {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        code, pre {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .correct-answer-card {
+            border-left: 4px solid #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .incorrect-answer-card {
+            border-left: 4px solid #ef4444;
+            background-color: #fef2f2;
+        }
+
+        /* Suavização de Rolagem */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-readingBg text-slate-800 pb-16">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 sm:px-6 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-600">
+                    <span class="px-2 py-0.5 bg-brand-50 border border-brand-100 rounded text-brand-700">Simulado FAURGS</span>
+                    <span>Bancos de Dados</span>
+                </div>
+                <h1 class="text-xl font-bold text-slate-900 mt-0.5">Transações e Propriedades ACID</h1>
+            </div>
+
+            <!-- Contador / Progresso -->
+            <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl">
+                <div class="text-right">
+                    <span class="text-xs text-slate-500 block font-medium">Respondidas</span>
+                    <span id="progress-text" class="text-sm font-bold text-slate-800">0 / 10</span>
+                </div>
+                <div class="w-12 bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-brand-600 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 mt-8">
+        
+        <!-- Instruções -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-brand-600"></i>
+                Instruções do Simulado
+            </h2>
+            <p class="text-slate-600 text-sm leading-relaxed">
+                Este simulado contém exatamente as <strong>10 questões inéditas no padrão FAURGS</strong> sobre Transações, ACID, COMMIT e ROLLBACK.
+                Selecione uma alternativa para cada questão. Ao clicar em <strong>"Finalizar Quiz e Ver Resultado"</strong>, o sistema corrigirá suas respostas e exibirá na mesma página o seu percentual de acertos com o gabarito comentado detalhado.
+            </p>
+        </section>
+
+        <form id="quiz-form">
+            <div id="questions-container" class="space-y-8">
+                <!-- As questões serão injetadas via JavaScript -->
+            </div>
+
+            <!-- Botão de Envio -->
+            <div class="mt-10 mb-12 text-center">
+                <button type="submit" id="submit-btn" class="w-full sm:w-auto px-8 py-4 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-base rounded-xl shadow-lg shadow-brand-500/20 transition-all flex items-center justify-center gap-3 mx-auto cursor-pointer">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Finalizar Quiz e Ver Resultado
+                </button>
+            </div>
+        </form>
+
+        <!-- Seção de Resultado e Gabarito Comentado (Oculta até ser acionada) -->
+        <section id="results-section" class="hidden space-y-8 pt-6 border-t-2 border-slate-200">
+            <!-- Card de Desempenho -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-md text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-50 text-brand-600 mb-4 text-2xl" id="score-icon">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Resultado do Simulado</h2>
+                <p class="text-slate-500 text-sm mb-6">Confira abaixo o seu desempenho final e a resolução comentada de cada questão.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto mb-6">
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                        <span class="text-xs text-slate-500 block uppercase font-semibold">Acertos</span>
+                        <span id="score-count" class="text-2xl font-black text-slate-800">0 / 10</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                        <span class="text-xs text-slate-500 block uppercase font-semibold">Aproveitamento</span>
+                        <span id="score-percentage" class="text-2xl font-black text-brand-600">0%</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                        <span class="text-xs text-slate-500 block uppercase font-semibold">Status</span>
+                        <span id="score-status" class="text-sm font-bold text-slate-700 block mt-1">-</span>
+                    </div>
+                </div>
+
+                <button type="button" id="restart-btn" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-lg transition-colors inline-flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Refazer Simulado
+                </button>
+            </div>
+
+            <!-- Cabeçalho das Resoluções Comentadas -->
+            <div class="flex items-center justify-between pt-4">
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-brand-600"></i>
+                    Gabarito e Resoluções Detalhadas
+                </h3>
+            </div>
+
+            <!-- Lista de Resoluções com Feedback das Respostas -->
+            <div id="resolutions-container" class="space-y-8">
+                <!-- As resoluções comentadas serão geradas dinamicamente aqui -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Principal -->
+    <script>
+        const questionsData = [
+            {
+                id: 1,
+                title: "Questão 1",
+                topic: "Definições conceituais do acrônimo ACID",
+                statement: `Considere as seguintes afirmações sobre os conceitos fundamentais que regem o processamento de transações em Sistemas Gerenciadores de Bancos de Dados (SGBD) e as propriedades conhecidas pelo acrônimo ACID:<br><br>
+                <strong>I.</strong> A Atomicidade garante que todas as operações constituintes da transação sejam executadas com sucesso no banco de dados ou que nenhuma das suas alterações seja refletida, implementando a premissa do "tudo ou nada".<br>
+                <strong>II.</strong> A Consistência assegura que uma transação conduza o banco de dados de um estado válido a outro estado igualmente válido, preservando todas as regras e restrições de integridade definidas no esquema.<br>
+                <strong>III.</strong> O Isolamento determina que a execução concorrente de múltiplas transações produza resultados equivalentes a algum encadeamento serial, evitando que estados intermediários não confirmados sejam indevidamente visíveis a outros processos.<br>
+                <strong>IV.</strong> A Durabilidade garante que, uma vez emitido e confirmado o comando COMMIT, os efeitos das modificações realizadas pela transação persistirão de forma permanente no armazenamento não volátil, resistindo a eventuais falhas subsequentes do sistema.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I e II." },
+                    { letter: "B", text: "Apenas III e IV." },
+                    { letter: "C", text: "Apenas I, II e III." },
+                    { letter: "D", text: "Apenas II, III e IV." },
+                    { letter: "E", text: "I, II, III e IV." }
+                ],
+                correct: "E",
+                explanation: `<strong>Gabarito: E</strong><br><br>
+                A análise detalhada de cada item ratifica a totalidade do gabarito:
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                    <li><strong>A afirmativa I</strong> conceitua com precisão a Atomicidade, o princípio do "tudo ou nada" que garante que nenhuma alteração parcial seja mantida se o processo transacional for interrompido.</li>
+                    <li><strong>A afirmativa II</strong> aborda a Consistência, que preserva a validade do banco de dados ao fazer a transição entre estados, exigindo que todas as restrições de chave, tipo e regras DDL sejam satisfeitas.</li>
+                    <li><strong>A afirmativa III</strong> expressa o conceito de Isolamento, assegurando que os efeitos de transações paralelas sejam isolados uns dos outros até a sua efetivação.</li>
+                    <li><strong>A afirmativa IV</strong> expõe a Durabilidade, propriedade responsável por garantir que, uma vez confirmado o comando COMMIT, os dados persistam mesmo diante de um desligamento inesperado ou falha grave de energia.</li>
+                </ul>
+                <p class="mt-2">Portanto, todas as afirmações I, II, III e IV estão corretas, tornando a alternativa <strong>E</strong> a resposta exata.</p>`
+            },
+            {
+                id: 2,
+                title: "Questão 2",
+                topic: "Mecanismo de Durabilidade e instrução COMMIT",
+                statement: `Em Sistemas Gerenciadores de Bancos de Dados Relacionais, a propriedade de ________ garante que, após a confirmação bem-sucedida de uma transação por meio da execução do comando ________, as alterações efetuadas tornam-se permanentes e imutáveis frente a falhas de energia ou travamentos do sistema operacional.<br><br>
+                Assinale a alternativa que preenche corretamente as lacunas do enunciado acima, na ordem em que aparecem.`,
+                options: [
+                    { letter: "A", text: "Consistência – ROLLBACK" },
+                    { letter: "B", text: "Durabilidade – COMMIT" },
+                    { letter: "C", text: "Atomicidade – SAVEPOINT" },
+                    { letter: "D", text: "Isolamento – COMMIT" },
+                    { letter: "E", text: "Durabilidade – ROLLBACK" }
+                ],
+                correct: "B",
+                explanation: `<strong>Gabarito: B</strong><br><br>
+                A lacuna inicial exige o termo referente à propriedade responsável pela permanência dos dados e resiliência contra falhas do sistema operacional após o processamento. Essa propriedade é a <strong>Durabilidade</strong>.<br><br>
+                A segunda lacuna demanda o nome da instrução DTL que encerra formalmente a transação aplicante, efetivando a gravação definitiva. Essa instrução é o <strong>COMMIT</strong>.<br><br>
+                A combinação ordinal exata é expressa na alternativa <strong>B</strong>.`
+            },
+            {
+                id: 3,
+                title: "Questão 3",
+                topic: "Controle de transações: COMMIT, ROLLBACK, AUTOCOMMIT e SAVEPOINT",
+                statement: `Analise as afirmações abaixo referentes aos comandos de controle transacional e modos de operação em ambientes de banco de dados:<br><br>
+                <strong>I.</strong> O comando COMMIT finaliza uma transação com sucesso, tornando definitivas todas as modificações nos dados efetuadas durante o bloco transacional.<br>
+                <strong>II.</strong> O comando ROLLBACK encerra a transação desfazendo todas as modificações realizadas desde o início do bloco ou até um ponto intermediário previamente estabelecido.<br>
+                <strong>III.</strong> O modo AUTOCOMMIT, quando ativado no SGBD, exige a emissão explícita do comando BEGIN TRANSACTION antes de cada instrução DML para efetivar a gravação no disco.<br>
+                <strong>IV.</strong> O comando ROLLBACK TO SAVEPOINT descarta integralmente a transação e força o fechamento imediato da sessão com o SGBD.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I e II." },
+                    { letter: "B", text: "Apenas I e III." },
+                    { letter: "C", text: "Apenas II e IV." },
+                    { letter: "D", text: "Apenas I, II e III." },
+                    { letter: "E", text: "I, II, III e IV." }
+                ],
+                correct: "A",
+                explanation: `<strong>Gabarito: A</strong><br><br>
+                A análise individual das proposições revela que:
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                    <li>As afirmações <strong>I e II</strong> descrevem perfeitamente o funcionamento do COMMIT (confirmação com êxito) e do ROLLBACK (reversão das instruções aplicadas).</li>
+                    <li>A afirmação <strong>III está incorreta</strong> porque o modo AUTOCOMMIT ativa a confirmação implícita e automática para cada comando DML individualmente executado, tornando desnecessária a declaração manual de um bloco <code>BEGIN TRANSACTION</code> para efetivar alterações no banco.</li>
+                    <li>A afirmação <strong>IV está incorreta</strong> porque o comando <code>ROLLBACK TO SAVEPOINT</code> realiza uma reversão parcial da transação até a marcação especificada, sem abortar a sessão nem encerrar o bloco transacional principal, permitindo que instruções subsequentes sejam processadas e confirmadas.</li>
+                </ul>
+                <p class="mt-2">Com as afirmações I e II corretas, a alternativa <strong>A</strong> é a opção adequada.</p>`
+            },
+            {
+                id: 4,
+                title: "Questão 4",
+                topic: "Anomalias de Concorrência e Níveis de Isolamento",
+                statement: `Diversos problemas e anomalias podem surgir quando transações são executadas de maneira concorrente e sem o devido nível de isolamento. Considere os cenários descritos a seguir:<br><br>
+                <strong>1.</strong> A transação $T_1$ modifica um registro na tabela. Em seguida, a transação $T_2$ lê esse registro modificado. Posteriormente, a transação $T_1$ falha e executa um ROLLBACK.<br>
+                <strong>2.</strong> A transação $T_1$ efetua a leitura de um registro. Em seguida, a transação $T_2$ altera o valor desse mesmo registro e executa o COMMIT. Quando a transação $T_1$ reexecuta a leitura do mesmo registro na mesma transação, obtém um valor diferente do anterior.<br>
+                <strong>3.</strong> A transação $T_1$ executa uma consulta que retorna um conjunto de linhas com base em um critério de busca. A transação $T_2$ insere novas linhas que atendem a esse critério e confirma com COMMIT. A transação $T_1$ repete a consulta e obtém registros adicionais que não existiam na primeira leitura.<br><br>
+                Assinale a alternativa que indica, correta e respectivamente, a denominação dessas três violações de isolamento.`,
+                options: [
+                    { letter: "A", text: "Leitura de sujeira (Dirty read) – Leitura não repetível – Leitura fantasma." },
+                    { letter: "B", text: "Leitura fantasma – Leitura de sujeira – Leitura não repetível." },
+                    { letter: "C", text: "Leitura não repetível – Leitura fantasma – Leitura de sujeira." },
+                    { letter: "D", text: "Leitura de sujeira – Leitura fantasma – Leitura não repetível." },
+                    { letter: "E", text: "Leitura fantasma – Leitura não repetível – Leitura de sujeira." }
+                ],
+                correct: "A",
+                explanation: `<strong>Gabarito: A</strong><br><br>
+                Os três cenários correspondem classicamente às três principais anomalias do controle de concorrência previstas na teoria relacional:
+                <ol class="list-decimal pl-5 mt-2 space-y-1">
+                    <li>O primeiro cenário reflete a <strong>Leitura de Sujeira (Dirty Read)</strong>, ocorrendo quando dados lidos de uma transação ativa são posteriormente desfeitos via ROLLBACK.</li>
+                    <li>O segundo cenário representa a <strong>Leitura Não Repetível (Non-repeatable Read)</strong>, que ocorre quando uma mesma consulta em uma transação retorna valores de colunas distintos em leituras consecutivas porque outra transação alterou os dados e efetuou o COMMIT nesse intervalo.</li>
+                    <li>O terceiro cenário ilustra a <strong>Leitura Fantasma (Phantom Read)</strong>, anomalia em que a reexecução de uma consulta baseada em um predicado de busca retorna um conjunto de linhas ampliado devido à inserção e confirmação de novas tuplas por outra transação.</li>
+                </ol>
+                <p class="mt-2">A sequência correta é Leitura de sujeira – Leitura não repetível – Leitura fantasma, constante na alternativa <strong>A</strong>.</p>`
+            },
+            {
+                id: 5,
+                title: "Questão 5",
+                topic: "Técnicas de Atualização (Adiada/Imediata) e Algoritmos UNDO/REDO",
+                statement: `A recuperação de falhas não catastróficas em SGBDs depende de estratégias de atualização física do banco de dados e de registros mantidos no log de sistema. Considere as seguintes afirmações sobre as técnicas de recuperação e gerenciamento de transações:<br><br>
+                <strong>I.</strong> A técnica de atualização adiada (<em>deferred update</em>) posterga qualquer modificação física nas páginas de dados do disco até o momento em que a transação atinge o seu ponto de confirmação (COMMIT).<br>
+                <strong>II.</strong> Na técnica de atualização imediata (<em>immediate update</em>), as operações DML podem atualizar o banco de dados no disco antes do término da transação, exigindo a escrita prévia das imagens de alteração no log para permitir operações de UNDO caso ocorra um ROLLBACK.<br>
+                <strong>III.</strong> A estratégia de gerenciamento de memória buffer conhecida como <em>steal/no-force</em> necessita que o subsistema de recuperação dê suporte às operações de UNDO e de REDO.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e II." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                explanation: `<strong>Gabarito: E</strong><br><br>
+                A verificação das estratégias de recuperação em SGBDs demonstra que:
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                    <li>A afirmação <strong>I está correta</strong>, pois a atualização adiada posterga a gravação física no disco rígido até que o ponto de confirmação (COMMIT) seja atingido.</li>
+                    <li>A afirmação <strong>II está correta</strong>, uma vez que a atualização imediata grava dados alterados no disco antes da conclusão da transação, o que demanda obrigatoriamente manter a imagem anterior no log de sistema para viabilizar eventual procedimento de UNDO.</li>
+                    <li>A afirmação <strong>III está correta</strong>, dado que a política de gerenciamento de buffers <em>steal/no-force</em> permite que páginas não confirmadas fiquem registradas no disco (exigindo UNDO) e não força a escrita em disco no instante exato do COMMIT (exigindo REDO).</li>
+                </ul>
+                <p class="mt-2">A totalidade dos itens está correta, confirmando a alternativa <strong>E</strong>.</p>`
+            },
+            {
+                id: 6,
+                title: "Questão 6",
+                topic: "Conceituação teórica de regras ACID e controle de concorrência",
+                statement: `As propriedades transacionais garantem a estabilidade estrutural das bases de dados. No que tange aos aspectos conceituais de gerência de transações em SGBDs relacionais, assinale a alternativa que apresenta uma afirmativa <strong>INCORRETA</strong>.`,
+                options: [
+                    { letter: "A", text: "A propriedade da Atomicidade assegura que transações parcialmente executadas não deixem resíduos no estado permanente do banco de dados após a ocorrência de uma falha ou ROLLBACK." },
+                    { letter: "B", text: "A propriedade da Consistência requer obrigatoriamente que todas as tabelas afetadas por uma transação sejam bloqueadas em modo exclusivo desde o início do bloco até a emissão do COMMIT." },
+                    { letter: "C", text: "A propriedade do Isolamento visa mitigar anomalias de execução concorrente, tais como a perda de atualizações e a leitura de dados não confirmados." },
+                    { letter: "D", text: "A propriedade da Durabilidade garante que os dados confirmados via COMMIT permaneçam gravados no disco, mesmo em cenários de colapso de energia do servidor de banco de dados." },
+                    { letter: "E", text: "Savepoints funcionam como marcadores intermediários no fluxo transacional, permitindo a reversão parcial das operações sem anular todo o trabalho realizado na transação até aquele instante." }
+                ],
+                correct: "B",
+                explanation: `<strong>Gabarito: B</strong><br><br>
+                A alternativa <strong>B</strong> é a única incorreta.<br><br>
+                A propriedade da Consistência assegura que a transação satisfaça todas as regras semânticas do esquema. Ela não impõe o bloqueio exclusivo de tabelas inteiras. Os SGBDs modernos atingem o isolamento e a consistência por meio de bloqueios em nível de linha, protocolos de marca temporal ou multiversão (MVCC), garantindo a integridade sem a necessidade de paralisar o acesso à tabela inteira.<br><br>
+                Todas as demais alternativas trazem afirmações verdadeiras sobre a teoria transacional.`
+            },
+            {
+                id: 7,
+                title: "Questão 7",
+                topic: "Rastreamento de Script SQL com SAVEPOINT e ROLLBACK parcial",
+                statement: `Considere a execução de um script SQL em uma sessão de banco de dados relacional com o modo de confirmação automática (<em>autocommit</em>) desativado. A tabela <code>CONTA_CORRENTE</code> possui as colunas <code>id_conta</code> (chave primária) e <code>saldo</code> (numérico):<br><br>
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl my-3 text-sm font-mono overflow-x-auto border border-slate-700">
+<span class="text-blue-400">BEGIN TRANSACTION</span>;
+<span class="text-purple-400">UPDATE</span> CONTA_CORRENTE <span class="text-purple-400">SET</span> saldo = saldo - 200.00 <span class="text-purple-400">WHERE</span> id_conta = 10;
+<span class="text-blue-400">SAVEPOINT</span> ponto_A;
+<span class="text-purple-400">UPDATE</span> CONTA_CORRENTE <span class="text-purple-400">SET</span> saldo = saldo + 200.00 <span class="text-purple-400">WHERE</span> id_conta = 20;
+<span class="text-blue-400">SAVEPOINT</span> ponto_B;
+<span class="text-purple-400">UPDATE</span> CONTA_CORRENTE <span class="text-purple-400">SET</span> saldo = saldo + 50.00 <span class="text-purple-400">WHERE</span> id_conta = 30;
+<span class="text-blue-400">ROLLBACK TO SAVEPOINT</span> ponto_A;
+<span class="text-blue-400">COMMIT</span>;
+                </div>
+                Considerando que as três contas existiam previamente e que o bloco foi executado sem erros de sintaxe ou violação de restrições de integridade, assinale a alternativa que descreve a situação final do banco de dados após o término do script.`,
+                options: [
+                    { letter: "A", text: "As alterações nas contas 10, 20 e 30 foram salvas permanentemente no banco de dados." },
+                    { letter: "B", text: "Nenhuma alteração foi salva, pois a execução do ROLLBACK cancelou integralmente a transação." },
+                    { letter: "C", text: "Apenas o débito de 200.00 na conta 10 foi confirmado; os débitos/créditos das contas 20 e 30 foram totalmente desfeitos." },
+                    { letter: "D", text: "O débito na conta 10 e o crédito na conta 20 foram confirmados; apenas o crédito na conta 30 foi desfeito." },
+                    { letter: "E", text: "A transação permanece aberta no SGBD aguardando um comando final de ROLLBACK, pois SAVEPOINTs impedem o funcionamento do COMMIT." }
+                ],
+                correct: "C",
+                explanation: `<strong>Gabarito: C</strong><br><br>
+                Ao rastrear o bloco transacional:
+                <ol class="list-decimal pl-5 mt-2 space-y-1">
+                    <li>A conta 10 sofre um débito de 200.00.</li>
+                    <li>O marcador <code>ponto_A</code> é criado.</li>
+                    <li>A conta 20 sofre um crédito de 200.00.</li>
+                    <li>O marcador <code>ponto_B</code> é criado.</li>
+                    <li>A conta 30 sofre um crédito de 50.00.</li>
+                    <li>O comando <code>ROLLBACK TO SAVEPOINT ponto_A</code> reverte todas as operações executadas <em>após</em> a definição de <code>ponto_A</code>. Isso anula retroativamente o crédito na conta 30 e o crédito na conta 20.</li>
+                    <li>A instrução <code>COMMIT</code> é processada, confirmando no banco de dados tão somente o débito na conta 10, que havia sido realizado antes da declaração do <code>ponto_A</code>.</li>
+                </ol>
+                <p class="mt-2">Desta forma, apenas o débito na conta 10 é efetivado, corroborando a alternativa <strong>C</strong>.</p>`
+            },
+            {
+                id: 8,
+                title: "Questão 8",
+                topic: "Arquitetura Interna de SGBD: Segmentos de UNDO, LOG e desfecho transacional",
+                statement: `Sobre os mecanismos internos empregados pelos SGBDs para controle e recuperação de transações com o uso dos comandos COMMIT e ROLLBACK, analise as afirmações abaixo:<br><br>
+                <strong>I.</strong> Durante a execução das instruções de uma transação, o SGBD armazena informações sobre o estado anterior dos registros nos segmentos de UNDO (ou <em>rollback segments</em>), viabilizando a restauração dos valores originais se for emitido um ROLLBACK.<br>
+                <strong>II.</strong> Após o recebimento do comando COMMIT, o SGBD efetiva a gravação do registro de confirmação no log de transações, de modo que a transação passa ao estado de confirmada (<em>committed</em>) e não pode mais ser revertida por um comando ROLLBACK posterior.<br>
+                <strong>III.</strong> O comando ROLLBACK pode ser disparado de forma implícita pelo próprio SGBD quando ocorre um erro crítico durante a execução de uma instrução SQL (como a violação de uma chave primária) ou para resolver uma situação de impasse (<em>deadlock</em>).<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas III." },
+                    { letter: "D", text: "Apenas I e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correct: "E",
+                explanation: `<strong>Gabarito: E</strong><br><br>
+                Analisando a arquitetura interna dos SGBDs relacionais:
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                    <li>A afirmação <strong>I é verdadeira</strong>, pois os segmentos de UNDO (<em>rollback segments</em>) retêm as imagens anteriores dos dados para possibilitar a restauração caso um ROLLBACK seja acionado.</li>
+                    <li>A afirmação <strong>II é verdadeira</strong>, pois a gravação da marca de COMMIT no log torna a transação irreversível, impedindo a posterior execução de ROLLBACK.</li>
+                    <li>A afirmação <strong>III é verdadeira</strong>, pois falhas de integridade ou impasses (<em>deadlocks</em>) levam o motor do SGBD a disparar o ROLLBACK de forma implícita e automática para resguardar a estabilidade da base.</li>
+                </ul>
+                <p class="mt-2">Sendo os três itens verdadeiros, a resposta correta é a alternativa <strong>E</strong>.</p>`
+            },
+            {
+                id: 9,
+                title: "Questão 9",
+                topic: "Níveis de Isolamento ANSI/ISO SQL-92 e prevenção de anomalias",
+                statement: `O padrão ANSI/ISO SQL define quatro níveis formais de isolamento de transações, que variam conforme o nível de restrição impostos ao acesso concorrente. A tabela abaixo associa cada nível de isolamento às anomalias de concorrência que ele impede de ocorrer:<br><br>
+                <div class="overflow-x-auto my-3 border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs sm:text-sm text-left text-slate-700 bg-white">
+                        <thead class="bg-slate-100 font-bold border-b border-slate-200 text-slate-800">
+                            <tr>
+                                <th class="p-3">Nível de Isolamento</th>
+                                <th class="p-3">Leitura Suja (Dirty Read)</th>
+                                <th class="p-3">Leitura Não Repetível (Non-repeatable Read)</th>
+                                <th class="p-3">Leitura Fantasma (Phantom Read)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-900">Read Uncommitted</td>
+                                <td class="p-3 text-red-600 font-medium">Permite</td>
+                                <td class="p-3 text-red-600 font-medium">Permite</td>
+                                <td class="p-3 text-red-600 font-medium">Permite</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-900">Read Committed</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                                <td class="p-3 text-red-600 font-medium">Permite</td>
+                                <td class="p-3 text-red-600 font-medium">Permite</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-900">Repeatable Read</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                                <td class="p-3 text-amber-600 font-medium">Permite (regra ANSI)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-900">Serializable</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                                <td class="p-3 text-emerald-600 font-bold">Impede</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                Com base nas definições normativas dos níveis de isolamento, assinale a alternativa correta.`,
+                options: [
+                    { letter: "A", text: "O nível Read Uncommitted garante a Atomicidade e a Consistência ao proibir a leitura de dados alterados por transações não confirmadas." },
+                    { letter: "B", text: "O nível Read Committed impede a leitura de dados \"sujos\" (não confirmados), garantindo que uma transação veja apenas dados efetivados via COMMIT no momento da leitura." },
+                    { letter: "C", text: "O nível Repeatable Read assegura que duas consultas idênticas em uma mesma transação retornem exatamente o mesmo conjunto de linhas, impedindo a inserção de novos registros (fantasma) por outras transações." },
+                    { letter: "D", text: "O nível Serializable é o único que permite a ocorrência da anomalia de Leitura Suja para otimizar a vazão de processamento do banco de dados." },
+                    { letter: "E", text: "A mudança do nível de isolamento de Read Committed para Serializable reduz o consumo de recursos de bloqueio do SGBD e aumenta a concorrência entre leitores e escritores." }
+                ],
+                correct: "B",
+                explanation: `<strong>Gabarito: B</strong><br><br>
+                Conforme a norma ANSI/ISO SQL-92 para níveis de isolamento:
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                    <li>A alternativa (A) é falsa porque o nível <em>Read Uncommitted</em> permite leituras sujas, comprometendo a consistência visualizada.</li>
+                    <li>A alternativa (B) é <strong>correta</strong>, pois o nível <em>Read Committed</em> proíbe a leitura de dados alterados por transações não confirmadas, exigindo que qualquer alteração tenha sido efetivada com COMMIT para se tornar visível.</li>
+                    <li>A alternativa (C) é falsa porque, no padrão ANSI, o nível <em>Repeatable Read</em> previne alterações em registros existentes, mas ainda permite a ocorrência de Leituras Fantasmas decorrentes de inserções.</li>
+                    <li>A alternativa (D) é falsa porque o nível <em>Serializable</em> impede todas as anomalias, inclusive a Leitura Suja.</li>
+                    <li>A alternativa (E) é falsa porque a elevação do nível para <em>Serializable</em> exige mais bloqueios, reduzindo a concorrência geral do sistema.</li>
+                </ul>
+                <p class="mt-2">A alternativa <strong>B</strong> representa a resposta correta.</p>`
+            },
+            {
+                id: 10,
+                title: "Questão 10",
+                topic: "Mecanismo de Recuperação: Protocolo WAL e garantia da Atomicidade",
+                statement: `Considere o papel da gerência de transações e a relação entre as propriedades ACID e os algoritmos de recuperação baseados no arquivo de log.<br><br>
+                Considere a seguinte asserção e sua justificativa:<br><br>
+                <strong>Asserção I</strong>: A preservação da propriedade da Atomicidade em SGBDs que utilizam a estratégia de atualização imediata com modificações efetuadas no disco exige que o subsistema de recuperação realize o procedimento de UNDO (desfazer) para todas as transações que estavam ativas e não confirmadas no instante de uma falha de sistema.<br><br>
+                <div class="text-center font-bold text-xs uppercase tracking-widest text-slate-400 my-2">PORQUE</div>
+                <strong>Justificativa II</strong>: O protocolo de gravação antecipada no log (<em>Write-Ahead Logging</em> – WAL) estabelece que os registros de log que descrevem a alteração de um item de dados devem ser forçados e gravados em disco não volátil antes que as páginas de dados modificadas correspondentes possam ser gravadas no banco de dados.<br><br>
+                A respeito dessas asserções, assinale a alternativa correta.`,
+                options: [
+                    { letter: "A", text: "As asserções I e II são proposições verdadeiras, e a II é uma justificativa correta da I." },
+                    { letter: "B", text: "As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I." },
+                    { letter: "C", text: "A asserção I é uma proposição verdadeira, e a II é uma proposição falsa." },
+                    { letter: "D", text: "A asserção I é uma proposição falsa, e a II é uma proposição verdadeira." },
+                    { letter: "E", text: "As asserções I e II são proposições falsas." }
+                ],
+                correct: "A",
+                explanation: `<strong>Gabarito: A</strong><br><br>
+                A <strong>Asserção I é verdadeira</strong> porque, na atualização imediata, páginas de dados modificadas são salvas no disco antes da conclusão da transação. Se o sistema falhar, a Atomicidade exige a aplicação de operações de UNDO para reverter do disco as modificações de transações não confirmadas.<br><br>
+                A <strong>Justificativa II também é verdadeira</strong>, detalhando a regra do protocolo <em>Write-Ahead Logging</em> (WAL), que obriga o registro de log a ser persistido em disco não volátil antes que a página de dados correspondente seja gravada no banco.<br><br>
+                Além disso, a Justificativa II é a causa direta que possibilita a realização da Asserção I, pois o desfazimento (UNDO) só é viável porque o SGBD garante que a imagem anterior já foi salva no log no disco via WAL.<br><br>
+                Portanto, a alternativa <strong>A</strong> está correta.`
+            }
+        ];
+
+        const userAnswers = {};
+
+        // Renderizar questões na tela
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card bg-white border border-slate-200 rounded-2xl p-6 sm:p-8';
+                card.id = `question-card-${q.id}`;
+
+                let optionsHtml = '';
+                q.options.forEach(opt => {
+                    optionsHtml += `
+                        <label class="option-label block relative border border-slate-200 rounded-xl p-4 transition-all">
+                            <input type="radio" name="question-${q.id}" value="${opt.letter}" class="option-input sr-only" onchange="selectOption(${q.id}, '${opt.letter}')">
+                            <div class="option-content flex items-start gap-3">
+                                <span class="option-badge flex-shrink-0 w-7 h-7 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center">
+                                    ${opt.letter}
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700 font-normal pt-0.5 leading-relaxed">
+                                    ${opt.text}
+                                </span>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <span class="text-xs font-bold text-brand-600 uppercase tracking-wide px-2.5 py-1 bg-brand-50 border border-brand-100 rounded-md">
+                            ${q.title}
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium">FAURGS</span>
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-800 mb-6 leading-relaxed">
+                        ${q.statement}
+                    </div>
+                    <div class="space-y-3">
+                        ${optionsHtml}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(questionId, letter) {
+            userAnswers[questionId] = letter;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = questionsData.length;
+            const percentage = (answeredCount / total) * 100;
+
+            document.getElementById('progress-text').innerText = `${answeredCount} / ${total}`;
+            document.getElementById('progress-bar-fill').style.width = `${percentage}%`;
+        }
+
+        function handleQuizSubmit(e) {
+            e.preventDefault();
+
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < questionsData.length) {
+                // Notificação amigável sem usar alert()
+                const pendingCard = questionsData.find(q => !userAnswers[q.id]);
+                if (pendingCard) {
+                    const el = document.getElementById(`question-card-${pendingCard.id}`);
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('ring-2', 'ring-amber-500');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-amber-500'), 2000);
+                }
+                return;
+            }
+
+            // Calcular pontuação
+            let correctCount = 0;
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / questionsData.length) * 100);
+
+            // Atualizar UI de Resultados
+            document.getElementById('score-count').innerText = `${correctCount} / ${questionsData.length}`;
+            document.getElementById('score-percentage').innerText = `${percentage}%`;
+
+            const statusEl = document.getElementById('score-status');
+            const iconEl = document.getElementById('score-icon');
+
+            if (percentage >= 80) {
+                statusEl.innerText = "Excelente / Aprovado";
+                statusEl.className = "text-sm font-bold text-emerald-600 block mt-1";
+                iconEl.className = "inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+            } else if (percentage >= 60) {
+                statusEl.innerText = "Bom Desempenho";
+                statusEl.className = "text-sm font-bold text-brand-600 block mt-1";
+                iconEl.className = "inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-50 text-brand-600 mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-award"></i>';
+            } else {
+                statusEl.innerText = "Necessita Revisão";
+                statusEl.className = "text-sm font-bold text-amber-600 block mt-1";
+                iconEl.className = "inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-50 text-amber-600 mb-4 text-2xl";
+                iconEl.innerHTML = '<i class="fa-solid fa-book-bookmark"></i>';
+            }
+
+            renderResolutions();
+
+            // Exibir a seção de resultados
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('hidden');
+
+            // Desabilitar edição no formulário
+            document.querySelectorAll('.option-input').forEach(input => input.disabled = true);
+            document.getElementById('submit-btn').classList.add('hidden');
+
+            // Rolar até a seção de resultados
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderResolutions() {
+            const container = document.getElementById('resolutions-container');
+            container.innerHTML = '';
+
+            questionsData.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const isCorrect = userChoice === q.correct;
+
+                const card = document.createElement('div');
+                card.className = `p-6 sm:p-8 rounded-2xl bg-white border ${isCorrect ? 'correct-answer-card border-emerald-200' : 'incorrect-answer-card border-red-200'} shadow-sm`;
+
+                const selectedOptionObj = q.options.find(o => o.letter === userChoice);
+                const correctOptionObj = q.options.find(o => o.letter === q.correct);
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200/60">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold ${isCorrect ? 'text-emerald-700' : 'text-red-700'}">
+                                ${q.title} - ${isCorrect ? 'ACERTO' : 'ERRO'}
+                            </span>
+                            <span class="text-xs text-slate-500">(${q.topic})</span>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                            ${isCorrect ? '<i class="fa-solid fa-check"></i> Você Acertou' : '<i class="fa-solid fa-xmark"></i> Você Errou'}
+                        </span>
+                    </div>
+
+                    <div class="text-sm text-slate-700 mb-4 leading-relaxed">
+                        ${q.statement}
+                    </div>
+
+                    <!-- Respostas comparadas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm">
+                        <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-100/50 text-emerald-900 border border-emerald-200' : 'bg-red-100/50 text-red-900 border border-red-200'}">
+                            <span class="text-xs uppercase font-bold block opacity-75">Sua Resposta:</span>
+                            <strong>(${userChoice})</strong> ${selectedOptionObj ? selectedOptionObj.text : ''}
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-100/50 text-emerald-900 border border-emerald-200">
+                            <span class="text-xs uppercase font-bold block opacity-75">Resposta Correta:</span>
+                            <strong>(${q.correct})</strong> ${correctOptionObj ? correctOptionObj.text : ''}
+                        </div>
+                    </div>
+
+                    <!-- Texto da Resolução -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2">
+                        <div class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-graduation-cap text-brand-600"></i> Resolução Detalhada:
+                        </div>
+                        ${q.explanation}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function restartQuiz() {
+            // Limpar estado
+            Object.keys(userAnswers).forEach(key => delete userAnswers[key]);
+
+            // Resetar formulário
+            document.getElementById('quiz-form').reset();
+            document.querySelectorAll('.option-input').forEach(input => input.disabled = false);
+            document.getElementById('submit-btn').classList.remove('hidden');
+
+            // Esconder resultados
+            document.getElementById('results-section').classList.add('hidden');
+
+            // Resetar progresso
+            updateProgress();
+
+            // Rolar de volta ao topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event Listeners
+        document.getElementById('quiz-form').addEventListener('submit', handleQuizSubmit);
+        document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+
+        // Inicializar
+        window.onload = function() {
+            renderQuestions();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>

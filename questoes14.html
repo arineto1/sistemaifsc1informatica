@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado FAURGS - Modelagem de Dados (DER)</title>
+  <style>
+    /* Reset & Variáveis para Conforto Visual */
+    :root {
+      --bg-color: #f7f5f0;          /* Fundo tom papel levemente aquecido */
+      --card-bg: #ffffff;           /* Fundo dos cartões em branco puro */
+      --text-main: #2b2927;         /* Escrito em carvão escuro para alto contraste suave */
+      --text-muted: #57534e;       /* Texto secundário */
+      --border-color: #e7e5e0;     /* Bordas sutis */
+      --primary: #1e3a8a;           /* Azul marinho elegante */
+      --primary-hover: #1d4ed8;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --success-text: #166534;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --accent-gold: #b45309;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif, sans-serif;
+      line-height: 1.7;
+      font-size: 1.05rem;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: var(--card-bg);
+      padding: 32px 28px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Barra de Progresso e Placard Sticky */
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Painel de Resultado Superior (Exibido ao finalizar) */
+    #score-summary {
+      display: none;
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    #score-summary h2 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .score-badge {
+      display: inline-block;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 10px 24px;
+      border-radius: 50px;
+      margin: 12px 0;
+    }
+
+    .feedback-message {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Cartão da Questão */
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.correct-card {
+      border: 2px solid var(--success-text);
+    }
+
+    .question-card.incorrect-card {
+      border: 2px solid var(--error-text);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .question-number {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.15rem;
+    }
+
+    .status-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: none;
+    }
+
+    .status-badge.correct {
+      display: inline-block;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-badge.incorrect {
+      display: inline-block;
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .status-badge.unanswered {
+      display: inline-block;
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+    }
+
+    .question-text {
+      margin-bottom: 20px;
+    }
+
+    .statements {
+      background-color: #faf8f5;
+      border-left: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+    }
+
+    .statement-item {
+      margin-bottom: 10px;
+    }
+
+    .statement-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .question-prompt {
+      font-weight: 600;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Opções de Resposta */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #fff;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .option-label:hover {
+      background-color: #f4f2ed;
+      border-color: #cbd5e1;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      margin-right: 14px;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    /* Estilização após responder/submeter */
+    .option-label.selected-correct {
+      background-color: var(--success-bg) !important;
+      border-color: var(--success-text) !important;
+      font-weight: 600;
+    }
+
+    .option-label.selected-incorrect {
+      background-color: var(--error-bg) !important;
+      border-color: var(--error-text) !important;
+      text-decoration: line-through;
+    }
+
+    .option-label.expected-correct {
+      border-color: var(--success-text) !important;
+      background-color: #f0fdf4 !important;
+    }
+
+    /* Seção de Resolução Comentada */
+    .explanation-box {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Botão de Ação Flutuante/Inferior */
+    .actions-panel {
+      position: sticky;
+      bottom: 20px;
+      background: var(--card-bg);
+      padding: 16px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px 8px;
+      }
+      .question-card, header, #score-summary {
+        padding: 20px 16px;
+      }
+      .actions-panel {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  
+  <header>
+    <h1>Simulado FAURGS</h1>
+    <p>Modelagem de Dados (DER) — Questões Anteriores da Banca</p>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </header>
+
+  <!-- Painel com Resultado Final -->
+  <div id="score-summary">
+    <h2>Resultado do Simulado</h2>
+    <div class="score-badge" id="score-display">0 / 10</div>
+    <p class="feedback-message" id="feedback-message">Responda a todas as questões para ver sua análise detalhada.</p>
+  </div>
+
+  <!-- Form com todas as questões -->
+  <form id="quiz-form">
+    <div id="questions-wrapper"></div>
+  </form>
+
+  <!-- Painel Fixo Inferior de Ações -->
+  <div class="actions-panel">
+    <button type="button" class="btn btn-secondary" id="reset-btn">Reiniciar</button>
+    <button type="button" class="btn btn-primary" id="submit-btn">Finalizar e Ver Resultado</button>
+  </div>
+
+</div>
+
+<script>
+  // Dados integrais do caderno de questões e resoluções FAURGS
+  const quizData = [
+    {
+      id: 1,
+      title: "Questão 1",
+      topic: "Classificação e Tipologia de Atributos",
+      statements: [
+        "I - Atributos multivalorados são aqueles que podem assumir um conjunto de valores para uma mesma instância de uma entidade, como, por exemplo, múltiplos números de telefone de um cliente.",
+        "II - Atributos derivados são aqueles cujos valores não precisam ser armazenados fisicamente de forma obrigatória no banco de dados, pois podem ser calculados a partir de outros atributos ou entidades, como a idade obtida a partir da data de nascimento.",
+        "III - Um atributo composto é aquele que pode ser subdividido em partes menores com significados independentes no domínio do problema, como um endereço composto por rua, número, bairro e CEP."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas II." },
+        { letter: "C", text: "(C) Apenas III." },
+        { letter: "D", text: "(D) Apenas I e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "E",
+      explanation: "O item I está correto, pois os atributos multivalorados aceitam mais de um valor por instância de entidade (como vários telefones ou e-mails). O item II está correto, visto que os atributos derivados derivam matematicamente ou logicamente de outros dados já armazenados na base, prescindindo de gravação física persistente obrigatória. O item III está correto, uma vez que atributos compostos são formados por elementos menores articulados (rua, bairro, cidade, CEP). Portanto, todos os itens estão corretos."
+    },
+    {
+      id: 2,
+      title: "Questão 2",
+      topic: "Entidade Fraca, Dependência de Existência e Chave Parcial",
+      introText: "No que se refere aos conceitos de entidade fraca, entidade forte e chaves no Diagrama Entidade-Relacionamento, considere as afirmações abaixo:",
+      statements: [
+        "I - Uma entidade fraca é caracterizada por não possuir atributos suficientes para formar uma chave primária por si só, necessitando da existência e da chave primária de uma entidade forte (proprietária) para sua identificação unívoca.",
+        "II - O atributo de uma entidade fraca que, em conjunto com a chave primária da entidade forte proprietária, permite distinguir exclusivamente as instâncias da entidade fraca associadas a uma mesma instância forte é denominado chave parcial ou discriminador.",
+        "III - A relação entre uma entidade fraca e sua entidade forte proprietária é necessariamente de cardinalidade N:N, com participação parcial da entidade fraca no relacionamento de identificação."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas II." },
+        { letter: "C", text: "(C) Apenas I e II." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "C",
+      explanation: "O item I está correto, pois define precisamente a entidade fraca como aquela desprovida de atributos suficientes para constituição de chave primária própria. O item II está correto, pois a chave parcial (ou discriminador) identifica unicamente as instâncias da entidade fraca dentro do escopo de uma entidade forte específica. O item III está incorreto, pois o relacionamento de identificação entre entidade forte e entidade fraca é obrigatoriamente de cardinalidade 1:N (uma entidade forte para N entidades fracas) e a participação da entidade fraca é sempre total/obrigatória, decorrente de sua dependência de existência."
+    },
+    {
+      id: 3,
+      title: "Questão 3",
+      topic: "Regras de Mapeamento e Restrições de Participação",
+      introText: "Em relação às regras de cardinalidade (1:1, 1:N, N:N) e às restrições de participação no Modelo Entidade-Relacionamento, considere as afirmações a seguir:",
+      statements: [
+        "I - Em um relacionamento binário com cardinalidade 1:N entre as entidades DEPARTAMENTO (lado 1) e EMPREGADO (lado N), onde cada empregado pertence a no máximo um departamento e um departamento possui vários empregados, a chave primária da entidade DEPARTAMENTO deve ser mapeada como chave estrangeira na relação EMPREGADO no modelo relacional.",
+        "II - A cardinalidade mínima exprime a quantidade mínima de instâncias de uma entidade que devem estar associadas a uma instância de outra entidade no relacionamento, sendo que o valor zero (0) representa participação parcial e o valor maior ou igual a um (1) representa participação total.",
+        "III - Relacionamentos de cardinalidade N:N dispensam a criação de uma tabela própria no mapeamento relacional, bastando alocar a chave primária de qualquer uma das entidades participantes como chave estrangeira na outra entidade."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas I e II." },
+        { letter: "C", text: "(C) Apenas I e III." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "B",
+      explanation: "O item I está correto, visto que a regra clássica de mapeamento de relacionamentos 1:N determina a alocação da chave primária do lado '1' como chave estrangeira na tabela do lado 'N'. O item II está correto, pois a cardinalidade mínima especifica se a presença da entidade é opcional (mínimo 0) ou obrigatória (mínimo 1 ou mais). O item III está incorreto, porque relacionamentos N:N requerem indispensavelmente a criação de uma tabela associativa intermediária, sob pena de violação da estrutura relacional básica."
+    },
+    {
+      id: 4,
+      title: "Questão 4",
+      topic: "Algoritmo de Mapeamento ER-Relacional",
+      introText: "Considere as regras clássicas de mapeamento de um esquema conceitual no Modelo Entidade-Relacionamento (DER) para um esquema lógico no Modelo Relacional:",
+      statements: [
+        "I - Para cada relacionamento R binário M:N, deve-se criar uma relação (tabela) S para representar R. Devem ser inseridas em S, como chaves estrangeiras, as chaves primárias das relações que representam as entidades participantes; a combinação dessas chaves formará a chave primária de S.",
+        "II - Para cada entidade fraca W ligada a uma entidade forte proprietária E no esquema ER, cria-se uma relação R para W contendo todos os atributos de W. Inclui-se em R, como chave estrangeira, a chave primária de E. A chave primária de R será a combinação dessa chave estrangeira com a chave parcial de W.",
+        "III - Em um relacionamento binário 1:1 com participação total de ambas as entidades participantes, é uma técnica válida e recomendada fundir as duas entidades em uma única relação relacional para evitar a redundância de chaves estrangeiras e aperfeiçoar o desempenho de consultas."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas II." },
+        { letter: "C", text: "(C) Apenas I e II." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "E",
+      explanation: "O item I está correto, descrevendo exatamente o passo do algoritmo de mapeamento para relacionamentos M:N, criando uma relação S cuja chave primária é a junção das chaves estrangeiras. O item II está correto, pois retrata perfeitamente a conversão de entidades fracas para a linguagem relacional, mesclando a chave da entidade forte com a chave parcial. O item III está correto, já que em relacionamentos 1:1 com participação total de ambos os lados, unificar as duas entidades em uma única tabela é uma boa prática de modelagem para evitar junções desnecessárias e chaves nulas."
+    },
+    {
+      id: 5,
+      title: "Questão 5",
+      topic: "Integridade de Entidade e Referencial",
+      introText: "A integridade de dados é um pilar fundamental da modelagem relacional derivada do DER. Considere as seguintes afirmações sobre chaves primárias, chaves candidatas, chaves estrangeiras e restrições de integridade:",
+      statements: [
+        "I - Uma chave candidata é um conjunto mínimo de atributos que identifica unicamente uma tupla em uma relação. Quando existem múltiplas chaves candidatas, escolhe-se uma para ser a chave primária e as demais passam a ser denominadas chaves alternativas.",
+        "II - A restrição de integridade referencial estabelece que os valores de um atributo definido como chave estrangeira em uma tabela filha devem obrigatoriamente existir como valores da chave primária (ou candidata) na tabela pai referenciada, ou possuir valor nulo (caso a restrição de obrigatoriedade não seja aplicada).",
+        "III - A chave primária de uma tabela relacional permite a ocorrência de valores nulos (NULL), desde que haja apenas uma tupla com valor nulo para manter a unicidade da tabela."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas I e II." },
+        { letter: "C", text: "(C) Apenas I e III." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "B",
+      explanation: "O item I está correto, ao detalhar os conceitos de chave candidata, chave primária e chave alternativa no modelo relacional. O item II está correto, expressando com precisão a regra de integridade referencial, na qual a chave estrangeira em uma tabela filha deve apontar para uma chave primária existente na tabela pai ou conter valor nulo. O item III está incorreto, pois a Regra de Integridade de Entidade proíbe rigorosamente que qualquer atributo que integre a chave primária assuma o valor nulo (NULL)."
+    },
+    {
+      id: 6,
+      title: "Questão 6",
+      topic: "Autorrelacionamentos e Papéis (Roles)",
+      introText: "Considere as afirmações a respeito do conceito de autorrelacionamento (relacionamento recursivo) e da definição de papéis (roles) na modelagem conceitual de dados:",
+      statements: [
+        "I - Um autorrelacionamento (ou relacionamento recursivo) ocorre quando um mesmo tipo de entidade participa mais de uma vez em um mesmo relacionamento, desempenhando papéis distintos em cada associação.",
+        "II - O papel (role) especifica a função que uma ocorrência de entidade desempenha em uma instância do relacionamento, sendo fundamental explicitá-lo no diagrama ER quando uma mesma entidade participa mais de uma vez do relacionamento.",
+        "III - No mapeamento de um autorrelacionamento 1:N (como um empregado que gerencia/supervisiona outros empregados) para o modelo relacional, é obrigatória a criação de uma tabela intermediária exclusiva para armazenar o relacionamento entre o supervisor e o supervisionado."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas II." },
+        { letter: "C", text: "(C) Apenas I e II." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "C",
+      explanation: "O item I está correto, pois autorrelacionamento ocorre quando instâncias de uma mesma entidade se associam desempenhando papéis distintos. O item II está correto, visto que a indicação de papéis (roles) é crucial em relacionamentos recursivos para esclarecer a função de cada participante na relação. O item III está incorreto, pois autorrelacionamentos 1:N não demandam tabela intermediária; são resolvidos incluindo uma chave estrangeira na própria tabela da entidade, apontando para sua própria chave primária."
+    },
+    {
+      id: 7,
+      title: "Questão 7",
+      topic: "Atributos em Relacionamentos",
+      introText: "A respeito da presença de atributos em relacionamentos e de seu respectivo comportamento na transição da modelagem conceitual para a modelagem lógica relacional, considere as seguintes afirmações:",
+      statements: [
+        "I - No Modelo Entidade-Relacionamento, os relacionamentos podem conter atributos próprios, os quais descrevem propriedades da associação entre as entidades e não de uma entidade individualmente.",
+        "II - Em um relacionamento N:N entre ALUNO e DISCIPLINA contendo o atributo nota_final, durante o mapeamento para o modelo relacional, o atributo nota_final deve ser alocado obrigatoriamente na relação intermediária criada para representar o relacionamento N:N.",
+        "III - Em um relacionamento 1:N entre CLIENTE e PEDIDO contendo o atributo data_pedido, o atributo deve ser alocado obrigatoriamente na tabela do lado \"1\" (CLIENTE), juntamente com a chave primária de PEDIDO."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas I e II." },
+        { letter: "C", text: "(C) Apenas I e III." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "B",
+      explanation: "O item I está correto, pois o Modelo Entidade-Relacionamento permite que relacionamentos possuam atributos próprios. O item II está correto, uma vez que em relacionamentos N:N os atributos próprios devem ser obrigatoriamente migrados para a tabela associativa gerada no mapeamento. O item III está incorreto, pois em relacionamentos 1:N o atributo do relacionamento deve obrigatoriamente migrar para a tabela do lado 'N' (PEDIDO), acompanhando a chave estrangeira."
+    },
+    {
+      id: 8,
+      title: "Questão 8",
+      topic: "Grau dos Relacionamentos",
+      introText: "Considere as seguintes afirmações referentes ao grau dos relacionamentos e às estruturas avançadas do Modelo Entidade-Relacionamento (DER):",
+      statements: [
+        "I - O grau de um relacionamento indica a quantidade de tipos de entidades que participam do conjunto de relacionamentos em questão.",
+        "II - O modelo ER limita a modelagem conceitual estritamente a relacionamentos de grau 2 (binários), sendo expressamente vedada a representação conceitual de relacionamentos de grau 3 (ternários) ou superior.",
+        "III - Um relacionamento ternário ligando as entidades MÉDICO, PACIENTE e MEDICAMENTO pode ser utilizado para registrar uma receita médica, onde cada instância do relacionamento vincula simultaneamente um médico, um paciente e um medicamento."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas III." },
+        { letter: "C", text: "(C) Apenas I e III." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "C",
+      explanation: "O item I está correto, pois o grau expressa o número de entidades participantes de um relacionamento. O item II está incorreto, pois o DER suporta relacionamentos de graus superiores (ternários, quaternários e N-ários). O item III está correto, pois ilustra adequadamente a aplicação de um relacionamento ternário ligando três entidades distintas simultaneamente."
+    },
+    {
+      id: 9,
+      title: "Questão 9",
+      topic: "Normalização e Atributos Não Atômicos",
+      introText: "Considere o processo de normalização e transformação de atributos compostos e multivalorados no mapeamento de um Diagrama Entidade-Relacionamento (DER) para o Modelo Relacional:",
+      statements: [
+        "I - Atributos compostos não dão origem a novas tabelas no modelo relacional; em vez disso, apenas seus atributos componentes (simples) são inseridos como colunas na tabela da entidade correspondente.",
+        "II - Atributos multivalorados em uma entidade regular exigem a criação de uma nova relação (tabela) no modelo relacional para garantir a Primeira Forma Normal (1FN).",
+        "III - A nova relação desenvolvida para representar um atributo multivalorado deve conter a chave primária da entidade proprietária como chave estrangeira, e sua chave primária será formada pela junção dessa chave estrangeira com o próprio valor do atributo multivalorado."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas I e II." },
+        { letter: "C", text: "(C) Apenas II e III." },
+        { letter: "D", text: "(D) Apenas I e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "E",
+      explanation: "O item I está correto, porque atributos compostos são decompostos em suas partes simples, não gerando tabelas separadas no modelo relacional. O item II está correto, pois atributos multivalorados exigem a criação de uma nova relação para atender à Primeira Forma Normal (1FN). O item III está correto, descrevendo que a nova relação do atributo multivalorado terá como chave primária a combinação da chave estrangeira da entidade pai com o próprio valor do atributo."
+    },
+    {
+      id: 10,
+      title: "Questão 10",
+      topic: "Análise Prática de Requisitos e Cardinalidades",
+      introText: "Considere o seguinte cenário de regra de negócio para a criação de um sistema de gestão universitária:<br><br>• Um <b>Departamento</b> possui vários <b>Professores</b>, mas cada Professor pertence a exatamente um Departamento.<br>• Um <b>Professor</b> pode coordenar no máximo um <b>Projeto de Pesquisa</b>, e cada Projeto de Pesquisa tem obrigatoriamente exatamente um Professor responsável pela coordenação.<br>• <b>Alunos</b> participam de <b>Projetos de Pesquisa</b>. Um aluno pode participar de vários projetos e um projeto conta com vários alunos vinculados. É necessário registrar a <i>data_inicio</i> e a <i>carga_horaria</i> da participação de cada aluno no projeto.<br><br>Com base nesse domínio de negócio e nas regras de modelagem DER e relacional, considere as afirmações:",
+      statements: [
+        "I - O relacionamento entre PROFESSOR e PROJETO DE PESQUISA possui cardinalidade 1:1, podendo a chave primária da tabela PROFESSOR ser inserida como chave estrangeira na tabela PROJETO_PESQUISA.",
+        "II - O relacionamento entre ALUNO e PROJETO DE PESQUISA é de cardinalidade N:N, o que requer a criação de uma tabela associativa no modelo relacional contendo as chaves estrangeiras referentes a ALUNO e PROJETO_PESQUISA, além das colunas data_inicio e carga_horaria.",
+        "III - A relação entre DEPARTAMENTO e PROFESSOR, por possuir cardinalidade 1:N, exige a criação de uma tabela associativa contendo as chaves primárias de ambas as entidades para evitar redundância de dados no modelo relacional."
+      ],
+      prompt: "Quais estão corretas?",
+      options: [
+        { letter: "A", text: "(A) Apenas I." },
+        { letter: "B", text: "(B) Apenas II." },
+        { letter: "C", text: "(C) Apenas I e II." },
+        { letter: "D", text: "(D) Apenas II e III." },
+        { letter: "E", text: "(E) I, II e III." }
+      ],
+      answer: "C",
+      explanation: "O item I está correto, pois o relacionamento entre PROFESSOR e PROJETO DE PESQUISA é de 1:1, mapeado via chave estrangeira. O item II está correto, dado que o relacionamento entre ALUNO e PROJETO DE PESQUISA é N:N, o que exige a criação de uma tabela associativa contendo as chaves estrangeiras e os atributos do relacionamento. O item III está incorreto, porque a relação entre DEPARTAMENTO e PROFESSOR é 1:N e, portanto, não necessita de tabela associativa, resolvendo-se pela adição da chave estrangeira na tabela PROFESSOR."
+    }
+  ];
+
+  // Estado da aplicação
+  const userAnswers = {};
+  let isSubmitted = false;
+
+  // Renderizar o Simulado
+  function renderQuiz() {
+    const wrapper = document.getElementById('questions-wrapper');
+    wrapper.innerHTML = '';
+
+    quizData.forEach((q) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `card-q${q.id}`;
+
+      let statementsHTML = '';
+      if (q.statements && q.statements.length > 0) {
+        statementsHTML = `
+          <div class="statements">
+            ${q.statements.map(s => `<div class="statement-item">${s}</div>`).join('')}
+          </div>
+        `;
+      }
+
+      let introHTML = q.introText ? `<div class="question-text">${q.introText}</div>` : '';
+
+      let optionsHTML = q.options.map(opt => `
+        <label class="option-label" id="label-q${q.id}-${opt.letter}">
+          <input type="radio" name="question_${q.id}" value="${opt.letter}" onchange="selectOption(${q.id}, '${opt.letter}')">
+          <span class="option-text">${opt.text}</span>
+        </label>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="question-header">
+          <span class="question-number">${q.title} — <small style="font-weight:normal; color:var(--text-muted);">${q.topic}</small></span>
+          <span class="status-badge" id="badge-q${q.id}"></span>
+        </div>
+        ${introHTML}
+        ${statementsHTML}
+        <div class="question-prompt">${q.prompt}</div>
+        <div class="options-list">
+          ${optionsHTML}
+        </div>
+        <div class="explanation-box" id="explanation-q${q.id}">
+          <div class="explanation-title">
+            <span>💡 Resolução Comentada (Gabarito Oficial: ${q.answer})</span>
+          </div>
+          <div>${q.explanation}</div>
+        </div>
+      `;
+
+      wrapper.appendChild(card);
+    });
+
+    updateProgress();
+  }
+
+  // Registrar resposta selecionada
+  function selectOption(questionId, letter) {
+    if (isSubmitted) return;
+    userAnswers[questionId] = letter;
+    updateProgress();
+  }
+
+  // Atualizar Barra de Progresso
+  function updateProgress() {
+    const total = quizData.length;
+    const answeredCount = Object.keys(userAnswers).length;
+    const percentage = (answeredCount / total) * 100;
+    document.getElementById('progress-bar').style.width = `${percentage}%`;
+  }
+
+  // Submeter e Avaliar
+  function submitQuiz() {
+    isSubmitted = true;
+    let score = 0;
+
+    quizData.forEach((q) => {
+      const selected = userAnswers[q.id];
+      const isCorrect = selected === q.answer;
+      const card = document.getElementById(`card-q${q.id}`);
+      const badge = document.getElementById(`badge-q${q.id}`);
+      const explanationBox = document.getElementById(`explanation-q${q.id}`);
+
+      // Desabilitar radios
+      const inputs = card.querySelectorAll('input[type="radio"]');
+      inputs.forEach(input => input.disabled = true);
+
+      // Exibir Resolução
+      explanationBox.style.display = 'block';
+
+      if (!selected) {
+        badge.textContent = 'Não Respondida';
+        badge.className = 'status-badge unanswered';
+        const correctLabel = document.getElementById(`label-q${q.id}-${q.answer}`);
+        if (correctLabel) correctLabel.classList.add('expected-correct');
+      } else if (isCorrect) {
+        score++;
+        card.classList.add('correct-card');
+        badge.textContent = 'Correta';
+        badge.className = 'status-badge correct';
+        const selectedLabel = document.getElementById(`label-q${q.id}-${selected}`);
+        if (selectedLabel) selectedLabel.classList.add('selected-correct');
+      } else {
+        card.classList.add('incorrect-card');
+        badge.textContent = 'Incorreta';
+        badge.className = 'status-badge incorrect';
+        
+        const selectedLabel = document.getElementById(`label-q${q.id}-${selected}`);
+        if (selectedLabel) selectedLabel.classList.add('selected-incorrect');
+
+        const correctLabel = document.getElementById(`label-q${q.id}-${q.answer}`);
+        if (correctLabel) correctLabel.classList.add('expected-correct');
+      }
+    });
+
+    // Exibir Resumo Final
+    const summaryBox = document.getElementById('score-summary');
+    const scoreDisplay = document.getElementById('score-display');
+    const feedbackMessage = document.getElementById('feedback-message');
+
+    scoreDisplay.textContent = `${score} / ${quizData.length}`;
+    
+    const percentage = (score / quizData.length) * 100;
+    if (percentage === 100) {
+      feedbackMessage.textContent = 'Excelente! Você demonstrou domínio completo dos conceitos de DER da FAURGS!';
+    } else if (percentage >= 70) {
+      feedbackMessage.textContent = 'Muito bom desempenho! Revise as resoluções abaixo das questões que errou para consolidar a fixação.';
+    } else if (percentage >= 50) {
+      feedbackMessage.textContent = 'Bom resultado, mas vale a pena ler com atenção os comentários para esclarecer regras de cardinalidade e mapeamento.';
+    } else {
+      feedbackMessage.textContent = 'Aproveite o gabarito detalhado abaixo para estudar a fundo a teoria e o estilo de cobrança da banca FAURGS.';
+    }
+
+    summaryBox.style.display = 'block';
+
+    // Rolar de volta para o topo de forma suave
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Alternar estado do botão
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.textContent = 'Simulado Finalizado';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+  }
+
+  // Reset do Simulado
+  function resetQuiz() {
+    isSubmitted = false;
+    for (let key in userAnswers) delete userAnswers[key];
+
+    document.getElementById('quiz-form').reset();
+    document.getElementById('score-summary').style.display = 'none';
+    
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.textContent = 'Finalizar e Ver Resultado';
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = '1';
+
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Event Listeners
+  document.getElementById('submit-btn').addEventListener('click', () => {
+    if (!isSubmitted) submitQuiz();
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', resetQuiz);
+
+  // Inicialização
+  renderQuiz();
+</script>
+
+</body>
+</html>

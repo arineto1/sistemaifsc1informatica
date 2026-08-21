@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula SQL IFSC (FAURGS) - Guia Prático de Memorização</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1e293b; /* Slate-800 for optimal contrast without visual fatigue */
+        }
+        
+        /* Ensure tables fit completely without horizontal scrolling */
+        .table-responsive-fixed {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .table-responsive-fixed th,
+        .table-responsive-fixed td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        /* Custom highlighter styling */
+        mark {
+            background-color: #fef08a; /* Yellow-200 */
+            color: #0f172a; /* Slate-900 */
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.alert {
+            background-color: #fecaca; /* Red-200 */
+            color: #7f1d1d; /* Red-900 */
+        }
+
+        mark.success {
+            background-color: #bbf7d0; /* Green-200 */
+            color: #14532d; /* Green-900 */
+        }
+
+        mark.blue {
+            background-color: #e0f2fe; /* Sky-200 */
+            color: #0c4a6e; /* Sky-900 */
+        }
+
+        /* Custom range slider styling for audio */
+        input[type=range] {
+            accent-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-yellow-200 selection:text-slate-900">
+
+    <!-- Top Progress Indicator / Header -->
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-slate-900 text-white text-xs font-extrabold px-2.5 py-1 rounded tracking-wider uppercase">
+                    IFSC - FAURGS
+                </span>
+                <span class="text-sm font-semibold text-slate-600 hidden sm:inline-block">
+                    Concurso Professor EBTT - Informática
+                </span>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button onclick="adjustFontSize(1)" class="p-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded border border-slate-300" title="Aumentar Fonte">
+                    A+
+                </button>
+                <button onclick="adjustFontSize(-1)" class="p-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded border border-slate-300" title="Diminuir Fonte">
+                    A-
+                </button>
+                <a href="#questoes-section" class="ml-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded transition duration-150 shadow-sm flex items-center">
+                    <span>Questões</span>
+                    <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="content-container" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 transition-all duration-200">
+
+        <!-- Banner Title -->
+        <div class="border-b border-slate-200 pb-6">
+            <div class="inline-block bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                Resumo Prático de Alta Retenção
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Linguagem SQL Básica: DDL, DML, DQL e Regras Cruciais para a Banca FAURGS
+            </h1>
+            <p class="mt-2 text-base text-slate-600 leading-relaxed">
+                Material sintetizado e completo focado na resolução de questões do Concurso de Professor EBTT do IFSC.
+            </p>
+        </div>
+
+        <!-- AUDIO PLAYER CONTAINER -->
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-blue-600 text-white rounded-xl shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Audioaula de SQL (MP3)</h2>
+                        <p class="text-xs text-slate-500">Acompanhe a leitura explicativa e memorize a teoria no caminho</p>
+                    </div>
+                </div>
+
+                <!-- MP3 File Path Configuration Box -->
+                <div class="flex items-center space-x-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
+                    <span class="font-semibold text-slate-500 whitespace-nowrap">Arquivo MP3:</span>
+                    <input type="text" id="audio-filename-input" value="audio16.mp3" 
+                           class="bg-transparent border-none focus:outline-none text-slate-800 font-mono text-xs w-36 sm:w-48"
+                           title="Edite o nome do arquivo MP3 na mesma pasta">
+                    <button onclick="updateAudioSource()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-0.5 rounded font-medium text-xs transition">
+                        Carregar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Native Audio Tag (Controlled by Custom JS Player) -->
+            <audio id="main-audio-player" preload="metadata">
+                <source id="audio-source" src="audio16.mp3" type="audio/mpeg">
+                Seu navegador não suporta o elemento de áudio.
+            </audio>
+
+            <!-- Custom Audio Controls Grid -->
+            <div class="space-y-3">
+                <!-- Play button + Scrub bar + Time -->
+                <div class="flex items-center space-x-4">
+                    <button id="play-pause-btn" onclick="togglePlay()" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-md transition transform active:scale-95 focus:outline-none">
+                        <svg id="play-icon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="pause-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    </button>
+
+                    <div class="flex-1 space-y-1">
+                        <input type="range" id="seek-bar" value="0" min="0" step="0.1" onchange="seekAudio()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-slate-500 font-mono">
+                            <span id="current-time">00:00</span>
+                            <span id="duration-time">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Controls: Speed & Volume -->
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs pt-1 border-t border-slate-200/60">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-slate-500 font-medium">Velocidade:</span>
+                        <button onclick="setPlaybackSpeed(1)" class="speed-btn bg-slate-200 text-slate-800 font-bold px-2 py-1 rounded">1x</button>
+                        <button onclick="setPlaybackSpeed(1.25)" class="speed-btn hover:bg-slate-200 text-slate-600 px-2 py-1 rounded">1.25x</button>
+                        <button onclick="setPlaybackSpeed(1.5)" class="speed-btn hover:bg-slate-200 text-slate-600 px-2 py-1 rounded">1.5x</button>
+                        <button onclick="setPlaybackSpeed(2)" class="speed-btn hover:bg-slate-200 text-slate-600 px-2 py-1 rounded">2x</button>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                        <input type="range" id="volume-bar" min="0" max="1" step="0.05" value="1" onchange="setVolume()" class="w-20 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 1: FUNDAMENTOS DA LINGUAGEM E MAPEAMENTO DAS SUBLINGUAGENS -->
+        <section class="space-y-4">
+            <div class="border-l-4 border-blue-600 pl-4 py-1">
+                <h2 class="text-xl font-bold text-slate-900">
+                    1. Fundamentos e Mapeamento das Sublinguagens SQL
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Conceitos base e classificação conceitual estrita exigida pela banca FAURGS.
+                </p>
+            </div>
+
+            <!-- Basic Principles Box -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3 border border-slate-200 bg-slate-50/60 rounded-xl space-y-1">
+                    <strong class="text-slate-900 block font-bold">Natureza Declarativa (ANSI/ISO)</strong>
+                    <p class="text-slate-700 text-xs leading-relaxed">
+                        O usuário especifica <mark class="blue">O QUE</mark> deseja obter de dados, deixando para o otimizador da consulta do SGBD decidir <mark>COMO</mark> recuperar o resultado.
+                    </p>
+                </div>
+                <div class="p-3 border border-slate-200 bg-slate-50/60 rounded-xl space-y-1">
+                    <strong class="text-slate-900 block font-bold">Sensibilidade a Caixa (Case Sensitivity)</strong>
+                    <p class="text-slate-700 text-xs leading-relaxed">
+                        Comandos SQL são <mark class="success">Case-Insensitive</mark> (<code class="font-mono">select</code> = <code class="font-mono">SELECT</code>). Porém, <mark class="alert">dados entre aspas simples ('Texto') são Case-Sensitive</mark> na maioria das bancas.
+                    </p>
+                </div>
+                <div class="p-3 border border-slate-200 bg-slate-50/60 rounded-xl space-y-1">
+                    <strong class="text-slate-900 block font-bold">Tipos de Dados Mais Cobrados</strong>
+                    <p class="text-slate-700 text-xs leading-relaxed font-mono">
+                        INT/BIGINT, VARCHAR(n), CHAR(n), NUMERIC(p,s) / DECIMAL(p,s), DATE, TIMESTAMP, BOOLEAN.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Para responder com rapidez às questões conceituais da FAURGS, memorize a divisão estrita entre a manipulação da <mark>estrutura dos dados (DDL)</mark>, o <mark>conteúdo das linhas (DML)</mark>, as <mark>consultas (DQL)</mark>, a <mark>segurança (DCL)</mark> e o <mark>controle de transações (DTL/TCL)</mark>.
+            </p>
+
+            <!-- Table 1: Sublanguages -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                <table class="table-responsive-fixed text-xs sm:text-sm">
+                    <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="p-3 text-left w-[22%]">Sublinguagem</th>
+                            <th class="p-3 text-left w-[12%]">Sigla</th>
+                            <th class="p-3 text-left w-[30%]">Comandos Principais</th>
+                            <th class="p-3 text-left w-[36%]">Foco na Prova (FAURGS)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-800">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">Data Definition Language</td>
+                            <td class="p-3 font-mono font-bold text-blue-700">DDL</td>
+                            <td class="p-3 font-mono text-slate-700">CREATE, ALTER, DROP, TRUNCATE, RENAME</td>
+                            <td class="p-3">
+                                Atua sobre a <mark class="blue">estrutura e metadados</mark>. Lembre-se: <mark>DROP</mark> exclui o objeto inteiro; <mark>TRUNCATE</mark> esvazia as tuplas mantendo a estrutura.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">Data Manipulation Language</td>
+                            <td class="p-3 font-mono font-bold text-green-700">DML</td>
+                            <td class="p-3 font-mono text-slate-700">INSERT, UPDATE, DELETE</td>
+                            <td class="p-3">
+                                Manipula o <mark class="success">estado e conteúdo das tuplas</mark> (linhas) existentes nas tabelas.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">Data Query Language</td>
+                            <td class="p-3 font-mono font-bold text-amber-700">DQL</td>
+                            <td class="p-3 font-mono text-slate-700">SELECT</td>
+                            <td class="p-3">
+                                Focada na <mark>recuperação, projeção, filtragem e junção</mark> de dados armazenados.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">Data Control Language</td>
+                            <td class="p-3 font-mono font-bold text-purple-700">DCL</td>
+                            <td class="p-3 font-mono text-slate-700">GRANT, REVOKE</td>
+                            <td class="p-3">
+                                Gerencia <mark>permissões de acesso</mark>, privilégios e segurança declarativa do banco.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">Transaction Control Language</td>
+                            <td class="p-3 font-mono font-bold text-rose-700">DTL / TCL</td>
+                            <td class="p-3 font-mono text-slate-700">COMMIT, ROLLBACK, SAVEPOINT</td>
+                            <td class="p-3">
+                                Controla a persistência de <mark class="alert">transações e a garantia das propriedades ACID</mark>.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: DDL DETALHADO, CONSTRAINTS E O TRIO DA EXCLUSÃO -->
+        <section class="space-y-6">
+            <div class="border-l-4 border-blue-600 pl-4 py-1">
+                <h2 class="text-xl font-bold text-slate-900">
+                    2. DDL Detalhado: Sintaxe, Constraints e o "Trio da Exclusão"
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Mecanismos do DDL, criação de tabelas e a diferença crucial entre DROP, TRUNCATE e DELETE.
+                </p>
+            </div>
+
+            <!-- Subsection A: DDL Constraints -->
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-slate-900 flex items-center">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
+                    DDL: Restrições de Integridade (Constraints) e Sintaxe
+                </h3>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <li class="border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+                        <strong class="text-slate-900 font-mono">PRIMARY KEY:</strong>
+                        Garante unicidade (<mark>UNIQUE</mark>) e obriga o preenchimento (<mark class="alert">NOT NULL</mark>). Não aceita nulos sob hipótese alguma.
+                    </li>
+                    <li class="border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+                        <strong class="text-slate-900 font-mono">FOREIGN KEY:</strong>
+                        Garante a <mark class="blue">integridade referencial</mark> entre a tabela filha e a tabela pai (Ex: <code class="font-mono text-xs">FOREIGN KEY (dep_id) REFERENCES departamento(id)</code>).
+                    </li>
+                    <li class="border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+                        <strong class="text-slate-900 font-mono">UNIQUE:</strong>
+                        Exige valores distintos nas tuplas, mas <mark>PERMITE valores NULL</mark> (a menos que explicitamente acompanhado de NOT NULL).
+                    </li>
+                    <li class="border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+                        <strong class="text-slate-900 font-mono">CHECK:</strong>
+                        Valida uma regra lógica customizada para cada linha inserida ou alterada (Ex: <code class="font-mono text-xs">CHECK (salario &gt; 0)</code>).
+                    </li>
+                    <li class="border border-slate-200 p-3 rounded-lg bg-slate-50/50 md:col-span-2">
+                        <strong class="text-slate-900 font-mono">ALTER TABLE:</strong>
+                        Sintaxes recorrentes em prova:
+                        <ul class="list-disc list-inside mt-1 text-xs text-slate-700 space-y-0.5 font-mono">
+                            <li><code class="bg-slate-200 px-1 py-0.5 rounded">ALTER TABLE prof ADD COLUMN email VARCHAR(100);</code></li>
+                            <li><code class="bg-slate-200 px-1 py-0.5 rounded">ALTER TABLE prof DROP COLUMN email;</code></li>
+                            <li><code class="bg-slate-200 px-1 py-0.5 rounded">ALTER TABLE prof ADD CONSTRAINT pk_prof PRIMARY KEY (id);</code></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Subsection B: Comparative Table Drop vs Truncate vs Delete -->
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-slate-900 flex items-center">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
+                    O "Trio da Exclusão": Comparativo DROP vs TRUNCATE vs DELETE
+                </h3>
+                <p class="text-sm text-slate-700">
+                    A FAURGS adora confundir as características destes três comandos nas questões de múltipla escolha:
+                </p>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                    <table class="table-responsive-fixed text-xs sm:text-sm">
+                        <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3 text-left w-[20%]">Critério</th>
+                                <th class="p-3 text-left w-[26%]">DROP TABLE</th>
+                                <th class="p-3 text-left w-[27%]">TRUNCATE TABLE</th>
+                                <th class="p-3 text-left w-[27%]">DELETE FROM</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-800">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Categoria SQL</td>
+                                <td class="p-3 font-mono font-bold text-blue-700">DDL</td>
+                                <td class="p-3 font-mono font-bold text-blue-700">DDL</td>
+                                <td class="p-3 font-mono font-bold text-green-700">DML</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">O que é removido?</td>
+                                <td class="p-3"><mark class="alert">Estrutura + Dados + Permissões</mark> (Remove tudo do dicionário de dados)</td>
+                                <td class="p-3"><mark class="success">Apenas os DADOS</mark> (Esvazia as tuplas instantaneamente)</td>
+                                <td class="p-3">Apenas os DADOS filtrados (ou todos sem o WHERE)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Mantém a Estrutura?</td>
+                                <td class="p-3 text-rose-700 font-bold">NÃO</td>
+                                <td class="p-3 text-emerald-700 font-bold">SIM</td>
+                                <td class="p-3 text-emerald-700 font-bold">SIM</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Aceita cláusula WHERE?</td>
+                                <td class="p-3 text-rose-700 font-bold">NÃO</td>
+                                <td class="p-3 text-rose-700 font-bold">NÃO</td>
+                                <td class="p-3 text-emerald-700 font-bold"><mark class="success">SIM</mark></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Desempenho / Log</td>
+                                <td class="p-3">Ultra Rápido (Desaloca páginas)</td>
+                                <td class="p-3"><mark class="blue">Muito Rápido</mark> (Mínimo de log)</td>
+                                <td class="p-3">Mais Lento (Registra linha por linha no log)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Dispara Triggers DELETE?</td>
+                                <td class="p-3 text-rose-700 font-bold">NÃO</td>
+                                <td class="p-3 text-rose-700 font-bold"><mark class="alert">NÃO</mark></td>
+                                <td class="p-3 text-emerald-700 font-bold"><mark class="success">SIM</mark></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-900">Auto-Incremento</td>
+                                <td class="p-3">N/A (Tabela excluída)</td>
+                                <td class="p-3"><mark class="success">Reseta o contador</mark> para o valor inicial</td>
+                                <td class="p-3">Preserva a sequência numérica atual</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: REGRAS DE DML E SINTAXES CRUCIAS DE CONSULTA -->
+        <section class="space-y-6">
+            <div class="border-l-4 border-blue-600 pl-4 py-1">
+                <h2 class="text-xl font-bold text-slate-900">
+                    3. Regras de DML e Sintaxes de Consulta
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Comandos de inserção, modificação e remoção de dados, além da ordem lógica do DQL.
+                </p>
+            </div>
+
+            <!-- Subsection A: DML Commands -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                    <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1 font-mono">INSERT INTO</h4>
+                    <p class="text-slate-700 text-xs">Sintaxe Padrão:</p>
+                    <pre class="bg-slate-800 text-slate-100 p-2 rounded text-[11px] font-mono overflow-x-auto">INSERT INTO professor (id, nome) 
+VALUES (1, 'Maria'), (2, 'João');</pre>
+                    <p class="text-slate-600 text-xs">
+                        • Inserção via consulta: <code class="font-mono text-[11px]">INSERT INTO prof_bak SELECT * FROM professor;</code>
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                    <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1 font-mono">UPDATE</h4>
+                    <p class="text-slate-700 text-xs">Sintaxe Padrão:</p>
+                    <pre class="bg-slate-800 text-slate-100 p-2 rounded text-[11px] font-mono overflow-x-auto">UPDATE professor 
+SET salario = salario * 1.1 
+WHERE departamento_id = 3;</pre>
+                    <p class="text-slate-600 text-xs">
+                        <mark class="alert">• Cuidado:</mark> Sem cláusula WHERE, altera <mark class="alert">TODAS</mark> as linhas da tabela!
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                    <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1 font-mono">DELETE FROM</h4>
+                    <p class="text-slate-700 text-xs">Sintaxe Padrão:</p>
+                    <pre class="bg-slate-800 text-slate-100 p-2 rounded text-[11px] font-mono overflow-x-auto">DELETE FROM professor 
+WHERE id = 5;</pre>
+                    <p class="text-slate-600 text-xs">
+                        <mark class="alert">• Cuidado:</mark> Sem WHERE, apaga todas as linhas, mantendo a estrutura (mas grava log por linha).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Subsection B: Execution Order Table -->
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-slate-900 flex items-center">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
+                    DQL: Ordem Real de Processamento Lógico (Crucial para a FAURGS)
+                </h3>
+                <p class="text-sm text-slate-700">
+                    A escrita da consulta inicia com <code class="bg-slate-100 font-mono px-1 border border-slate-300 rounded">SELECT</code>, mas o SGBD processa a consulta na seguinte <mark class="alert">ordem cronológica interna</mark>:
+                </p>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                    <table class="table-responsive-fixed text-xs sm:text-sm">
+                        <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3 text-left w-[12%]">Ordem</th>
+                                <th class="p-3 text-left w-[20%]">Cláusula</th>
+                                <th class="p-3 text-left w-[68%]">Operação Lógica Interna do SGBD</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-800">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">1º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">FROM / JOIN</td>
+                                <td class="p-3">Identifica as tabelas base e realiza o cruzamento de conjuntos (<code class="font-mono">ON</code> / <code class="font-mono">USING</code>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">2º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">WHERE</td>
+                                <td class="p-3"><mark>Filtra registros individuais (linha por linha)</mark>. <mark class="alert">NUNCA aceita funções de agregação!</mark> <span class="text-xs text-slate-500">(Aliases do SELECT ainda NÃO existem aqui).</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">3º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">GROUP BY</td>
+                                <td class="p-3">Agrupa as linhas filtradas que compartilham valores idênticos nas colunas indicadas.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">4º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">HAVING</td>
+                                <td class="p-3"><mark>Filtra os GRUPOS formados</mark>. <mark class="success">ACEITA funções de agregação</mark> (<code class="font-mono">COUNT</code>, <code class="font-mono">SUM</code>, <code class="font-mono">AVG</code>, etc.).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">5º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">SELECT</td>
+                                <td class="p-3">Projeta as colunas solicitadas e avalia as expressões e alias (<code class="font-mono">AS apelido</code>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">6º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">DISTINCT</td>
+                                <td class="p-3">Elimina tuplas totalmente duplicadas no conjunto já projetado.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-blue-700 font-mono">7º Passo</td>
+                                <td class="p-3 font-mono font-bold text-slate-900">ORDER BY</td>
+                                <td class="p-3">Ordena o resultado final enviado ao usuário (<code class="font-mono">ASC</code> ou <code class="font-mono">DESC</code>). Aceita aliases criados no SELECT!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: REGRAS AVANÇADAS DE DQL, AGREGAÇÕES E JOINS -->
+        <section class="space-y-6">
+            <div class="border-l-4 border-blue-600 pl-4 py-1">
+                <h2 class="text-xl font-bold text-slate-900">
+                    4. Regras Avançadas de DQL: Agregações, Nulos, JOINs e Operadores
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Comportamentos específicos cobrados em questões de código complexo da FAURGS.
+                </p>
+            </div>
+
+            <!-- Subsection A: GROUP BY Gold Rule & Aggregate Functions -->
+            <div class="p-4 border border-blue-200 bg-blue-50/40 rounded-xl space-y-3 text-sm">
+                <h3 class="font-bold text-slate-900 text-base flex items-center">
+                    <span class="p-1 bg-blue-600 text-white rounded text-xs mr-2">REGRA DE OURO</span>
+                    A Regra de Projeção do GROUP BY
+                </h3>
+                <p class="text-slate-700 leading-relaxed">
+                    Se uma consulta possui a cláusula <code class="font-mono font-bold bg-white px-1 border rounded">GROUP BY</code>, <strong>QUALQUER coluna</strong> presente na lista do <code class="font-mono font-bold bg-white px-1 border rounded">SELECT</code> que <strong>NÃO</strong> esteja envolta em uma função de agregação (<code class="font-mono text-xs">SUM, AVG, COUNT, MIN, MAX</code>) <mark class="alert">É OBRIGADA A CONSTAR NA CLÁUSULA GROUP BY</mark>.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                    <div class="bg-rose-50 border border-rose-200 p-2 rounded text-rose-900">
+                        <strong>❌ ERRO SINTÁTICO COMUM EM PROVA:</strong><br>
+                        SELECT departamento, cargo, AVG(salario)<br>
+                        FROM prof<br>
+                        GROUP BY departamento; <span class="text-rose-600 font-semibold">&lt;-- Falta 'cargo'!</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 p-2 rounded text-emerald-900">
+                        <strong>✅ SINTAXE CORRETA:</strong><br>
+                        SELECT departamento, cargo, AVG(salario)<br>
+                        FROM prof<br>
+                        GROUP BY departamento, cargo;
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subsection B: Aggregate functions and NULLs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                    <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1">Comportamento de Agregações com NULL</h4>
+                    <p class="text-slate-700 text-xs">
+                        • <mark class="blue font-mono">COUNT(*)</mark>: Conta o número total de linhas na tabela, <mark>INCLUINDO linhas com valores NULL</mark> ou duplicados.
+                    </p>
+                    <p class="text-slate-700 text-xs">
+                        • <mark class="blue font-mono">COUNT(coluna)</mark>, <mark class="blue font-mono">SUM(coluna)</mark>, <mark class="blue font-mono">AVG(coluna)</mark>: <mark class="alert">IGNORAM COMPLETAMENTE os valores NULL</mark> durante o cálculo.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                    <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1">Precedência Lógica e Operadores</h4>
+                    <p class="text-slate-700 text-xs">
+                        • Ordem de precedência dos operadores lógicos: <mark class="success font-mono font-bold">NOT &gt; AND &gt; OR</mark>.
+                    </p>
+                    <p class="text-slate-700 text-xs">
+                        • <mark class="blue font-mono">BETWEEN x AND y</mark>: É estritamente <mark>INCLUSIVO</mark> (equivale a <code class="font-mono">val &gt;= x AND val &lt;= y</code>).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Subsection C: Nulls, LIKE, JOINs -->
+            <div class="space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
+                    DQL: Tratamento de Nulos, Operadores e Tipos de Junção (JOIN)
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                        <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1">Lógica Trivalente e NULL</h4>
+                        <p class="text-slate-700 text-xs">
+                            Qualquer comparação direta de valor com <code class="font-mono">NULL</code> usando <code class="font-mono">=</code> ou <code class="font-mono">&lt;&gt;</code> resulta em <mark class="alert">UNKNOWN</mark>.
+                        </p>
+                        <p class="text-slate-700 font-medium text-xs">
+                            Sintaxe obrigatória: <mark class="success">IS NULL</mark> ou <mark class="success">IS NOT NULL</mark>.
+                        </p>
+                    </div>
+
+                    <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                        <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1">Caracteres Coringa (LIKE)</h4>
+                        <p class="text-slate-700 text-xs">
+                            <mark class="blue font-mono">%</mark> : Representa <strong>zero ou N</strong> caracteres quaisquer.
+                        </p>
+                        <p class="text-slate-700 text-xs">
+                            <mark class="blue font-mono">_</mark> : Representa <strong>exatamente 1</strong> caractere único.
+                        </p>
+                    </div>
+
+                    <div class="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                        <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1">Comportamento de Junções</h4>
+                        <p class="text-slate-700 text-xs">
+                            • <strong>INNER JOIN:</strong> Apenas interseção exata.<br>
+                            • <strong>LEFT / RIGHT JOIN:</strong> Mantém toda a tabela esquerda / direita + nulos do outro lado.<br>
+                            • <strong>FULL JOIN:</strong> Preserva ambos os lados.<br>
+                            • <strong>NATURAL JOIN:</strong> Cruza <mark class="alert">TODAS as colunas de nomes idênticos</mark>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: MATRIZ ANTIPEGADINHA FAURGS -->
+        <section class="space-y-4">
+            <div class="border-l-4 border-amber-500 pl-4 py-1">
+                <h2 class="text-xl font-bold text-slate-900">
+                    5. Matriz Antipegadinha FAURGS (Pontos de Acerto Certo)
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Padrões de pegadinhas frequentes da banca em provas de cargos EBTT e suas resoluções.
+                </p>
+            </div>
+
+            <div class="p-4 border border-amber-200 bg-amber-50/50 rounded-xl text-xs sm:text-sm text-slate-800">
+                <strong>Atenção Candidato:</strong> A banca FAURGS costuma formular questões longas que testam a validade sintática e o comportamento de casos limite no SGBD. Estude a matriz abaixo para identificar as armadilhas no enunciado:
+            </div>
+
+            <!-- Table 3: FAURGS Trap Matrix -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                <table class="table-responsive-fixed text-xs sm:text-sm">
+                    <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="p-3 text-left w-[25%]">Cenário da Questão</th>
+                            <th class="p-3 text-left w-[35%]">Pegadinha Tentada pela Banca</th>
+                            <th class="p-3 text-left w-[40%]">Regra Definitiva de Acerto</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-800">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Agregação no WHERE
+                                <div class="mt-1 font-mono text-xs text-rose-600 bg-rose-50 p-1 rounded border border-rose-200">
+                                    WHERE COUNT(id) &gt; 5
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                Fazer parecer uma filtragem válida e induzir o candidato a calcular os grupos antes da projeção.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">ERRO DE SINTAXE</mark>. Funções agregadas não podem estar na cláusula WHERE. A filtragem por agregação exige a cláusula <mark class="success">HAVING</mark>.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Alias do SELECT na cláusula WHERE
+                                <div class="mt-1 font-mono text-xs text-rose-600 bg-rose-50 p-1 rounded border border-rose-200">
+                                    SELECT sal * 12 AS anuidade FROM prof WHERE anuidade &gt; 50000
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                Afirmar que a consulta executa normalmente filtrando pelo apelido criado no SELECT.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">ERRO / COLUNA INEXISTENTE</mark>. Pela ordem de execução, a cláusula WHERE (2º passo) roda antes do SELECT (5º passo), portanto o alias ainda não existe!
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Subconsulta com NULL no NOT IN
+                                <div class="mt-1 font-mono text-xs text-rose-600 bg-rose-50 p-1 rounded border border-rose-200">
+                                    WHERE id NOT IN (1, 2, NULL)
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                Induzir o candidato a achar que o SGBD vai ignorar o NULL e retornar os registros diferentes de 1 e 2.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">RETORNA ZERO LINHAS</mark>. Qualquer comparação de negação com NULL resulta em UNKNOWN, invalidando a condição lógica para toda a tabela.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Destaque de COUNT(*) vs COUNT(coluna)
+                            </td>
+                            <td class="p-3">
+                                Afirmar que ambas as funções retornam o mesmo valor em uma tabela com registros contendo valores nulos.
+                            </td>
+                            <td class="p-3">
+                                <mark>COUNT(*)</mark> conta o total de tuplas (inclusive com NULL). <mark class="alert">COUNT(coluna)</mark> ignora os nulos e retorna um valor menor caso haja nulos na coluna.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                ALTER TABLE com Restrição Inválida
+                                <div class="mt-1 font-mono text-xs text-slate-700 bg-slate-100 p-1 rounded border border-slate-200">
+                                    ADD UNIQUE em coluna com duplicatas prévias
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                Afirmar que a restrição é criada normalmente e que os dados antigos ilegais são ignorados ou deletados pelo SGBD.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">FALHA TRANSACIONAL / ERRO</mark>. O comando é abortado e rejeitado se a base legada violar a nova restrição criada.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                NATURAL JOIN em tabelas com múltiplos nomes iguais
+                            </td>
+                            <td class="p-3">
+                                Supor que a junção usará apenas a Chave Primária ou a Chave Estrangeira explícita.
+                            </td>
+                            <td class="p-3">
+                                <mark>O SGBD faz a junção cruzando TODAS as colunas homônimas</mark> (ex: id, data, status), reduzindo drásticamente ou zerando as linhas de retorno.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Comando INSERT em VIEW Agregada
+                            </td>
+                            <td class="p-3">
+                                Tentar convencer que a inserção será repassada automaticamente para a tabela base.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">OPERAÇÃO INVÁLIDA</mark>. Visões (Views) que contenham <code class="font-mono">GROUP BY</code>, <code class="font-mono">HAVING</code> ou funções agregadas <strong>não são atualizáveis por DML</strong>.
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold text-slate-900">
+                                Verificação de Nulos com Igualdade
+                                <div class="mt-1 font-mono text-xs text-rose-600 bg-rose-50 p-1 rounded border border-rose-200">
+                                    WHERE coluna = NULL
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                Usar o operador tradicional de igualdade <code class="font-mono font-bold">=</code> para buscar registros nulos na tabela.
+                            </td>
+                            <td class="p-3">
+                                <mark class="alert">NÃO RETORNA NADA</mark>. A avaliação resulta em UNKNOWN. Para buscar nulos, a sintaxe exigida é obrigatoriamente <mark class="success">IS NULL</mark>.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO FINAL: BOTÃO DE NAVEGAÇÃO PARA QUESTÕES -->
+        <section id="questoes-section" class="border-t-2 border-slate-200 pt-8 pb-12 text-center space-y-4">
+            <div class="max-w-2xl mx-auto space-y-2">
+                <h3 class="text-xl font-bold text-slate-900">
+                    Pronto para testar seu conhecimento?
+                </h3>
+                <p class="text-sm text-slate-600">
+                    Acesse a bateria de questões selecionadas da banca FAURGS para fixar as regras de DDL, DML e DQL na prática.
+                </p>
+            </div>
+
+            <div class="pt-2">
+                <a href="questoes16.html" 
+                   class="inline-flex items-center justify-center space-x-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-98 group">
+                    <span>Ir para Bateria de Questões FAURGS</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </a>
+            </div>
+            <p class="text-xs text-slate-400">Direciona para questao.html</p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-slate-50 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4">
+            <p>Guia de Estudo Intensivo - Concurso IFSC Professor EBTT (Informática)</p>
+            <p class="mt-1">Foco total em memorização técnica e acerto de questões na banca FAURGS.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT CONTROLS FOR AUDIO PLAYER & UI ACCESSIBILITY -->
+    <script>
+        // Audio Player DOM Elements
+        const audio = document.getElementById('main-audio-player');
+        const audioSource = document.getElementById('audio-source');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const playIcon = document.getElementById('play-icon');
+        const pauseIcon = document.getElementById('pause-icon');
+        const seekBar = document.getElementById('seek-bar');
+        const currentTimeSpan = document.getElementById('current-time');
+        const durationTimeSpan = document.getElementById('duration-time');
+        const volumeBar = document.getElementById('volume-bar');
+        const filenameInput = document.getElementById('audio-filename-input');
+
+        // Update Audio Source dynamically when user types/clicks
+        function updateAudioSource() {
+            const fileName = filenameInput.value.trim();
+            if (fileName) {
+                audioSource.src = fileName;
+                audio.load();
+                resetAudioUI();
+            }
+        }
+
+        // Play/Pause Toggle
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                }).catch(err => {
+                    alert('Não foi possível carregar o arquivo de áudio: ' + audioSource.src + '\nVerifique se o arquivo MP3 está salvo no mesmo diretório da página.');
+                });
+            } else {
+                audio.pause();
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        }
+
+        // Reset UI controls
+        function resetAudioUI() {
+            playIcon.classList.remove('hidden');
+            pauseIcon.classList.add('hidden');
+            seekBar.value = 0;
+            currentTimeSpan.textContent = "00:00";
+        }
+
+        // Format seconds into MM:SS
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "00:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Audio Metadata Loaded
+        audio.addEventListener('loadedmetadata', () => {
+            durationTimeSpan.textContent = formatTime(audio.duration);
+            seekBar.max = audio.duration;
+        });
+
+        // Time Update
+        audio.addEventListener('timeupdate', () => {
+            seekBar.value = audio.currentTime;
+            currentTimeSpan.textContent = formatTime(audio.currentTime);
+        });
+
+        // Audio Ended
+        audio.addEventListener('ended', () => {
+            resetAudioUI();
+        });
+
+        // Seek Audio Position
+        function seekAudio() {
+            audio.currentTime = seekBar.value;
+        }
+
+        // Set Volume
+        function setVolume() {
+            audio.volume = volumeBar.value;
+        }
+
+        // Set Playback Speed
+        function setPlaybackSpeed(speed) {
+            audio.playbackRate = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-200', 'font-bold', 'text-slate-800');
+                btn.classList.add('text-slate-600');
+            });
+            event.target.classList.add('bg-slate-200', 'font-bold', 'text-slate-800');
+        }
+
+        // Adjust Container Font Size
+        let currentFontSize = 16;
+        function adjustFontSize(delta) {
+            currentFontSize = Math.max(14, Math.min(22, currentFontSize + delta));
+            document.getElementById('content-container').style.fontSize = `${currentFontSize}px`;
+        }
+    </script>
+</body>
+</html>

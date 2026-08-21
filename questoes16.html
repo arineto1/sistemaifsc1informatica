@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado SQL - Banca FAURGS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                        },
+                        paper: {
+                            bg: '#fbfcfd',
+                            card: '#ffffff',
+                            border: '#e2e8f0',
+                            text: '#1e293b',
+                            muted: '#64748b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .sql-code {
+            font-family: 'Fira Code', monospace;
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        .sql-keyword { color: #38bdf8; font-weight: 600; }
+        .sql-string { color: #fde047; }
+        .sql-number { color: #f472b6; }
+        .sql-comment { color: #94a3b8; font-style: italic; }
+        .sql-table { color: #4ade80; font-weight: 500; }
+        
+        .opt-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .opt-card:hover {
+            border-color: #93c5fd;
+            background-color: #f0f9ff;
+        }
+        .opt-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+        .opt-card.correct-answer {
+            border-color: #16a34a !important;
+            background-color: #f0fdf4 !important;
+        }
+        .opt-card.wrong-answer {
+            border-color: #dc2626 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* Custom scrollbar for better reading experience */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-database text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-800 leading-tight">Simulado SQL - Banca FAURGS</h1>
+                    <p class="text-xs text-slate-500 font-medium">Linguagem SQL Básica (DDL / DML / DQL)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right hidden sm:block">
+                    <span class="text-xs text-slate-500 block">Progresso</span>
+                    <span id="progress-text" class="text-sm font-semibold text-slate-700">0 de 10 respondidas</span>
+                </div>
+                <div class="w-24 bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200 hidden sm:block">
+                    <div id="progress-bar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 sm:px-6 flex-grow w-full">
+        <!-- Intro Banner -->
+        <div class="bg-white rounded-2xl p-6 mb-8 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-brand-700 border border-blue-200 mb-2">
+                        <i class="fa-solid fa-graduation-cap"></i> Questões de Provas Anteriores
+                    </span>
+                    <h2 class="text-xl font-bold text-slate-800">Treinamento Intensivo SQL FAURGS</h2>
+                    <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+                        Responda às 10 questões no seu próprio ritmo. Ao finalizar, o sistema calculará sua pontuação total e revelará os gabaritos comentados questão por questão na mesma página.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="btn-quick-scroll" onclick="scrollToFirstUnanswered()" class="px-4 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        Ir para pendente
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="space-y-8">
+            <!-- Questions rendered via JavaScript -->
+        </div>
+
+        <div id="results-summary" class="hidden mt-12 bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center relative overflow-hidden">
+            <div id="score-bg-glow" class="absolute inset-0 opacity-10 bg-green-500 blur-3xl"></div>
+            <div class="relative z-10 max-w-xl mx-auto space-y-4">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 text-3xl mb-2" id="score-icon">
+                    🏆
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Resultado do Simulado</h2>
+                <p class="text-slate-600 text-sm" id="score-subtitle">Você completou o teste com sucesso!</p>
+                
+                <div class="flex justify-center items-baseline gap-2 py-4">
+                    <span id="score-number" class="text-5xl font-extrabold text-brand-600">0</span>
+                    <span class="text-xl text-slate-400 font-medium">/ 10 acertos</span>
+                    <span id="score-percent" class="ml-3 px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-brand-700">(0%)</span>
+                </div>
+
+                <p id="score-feedback" class="text-sm font-medium text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    Confira as resoluções detalhadas abaixo de cada questão para consolidar seu aprendizado!
+                </p>
+
+                <div class="pt-4 flex flex-wrap justify-center gap-4">
+                    <button onclick="resetQuiz()" class="px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition shadow-sm inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Refazer Simulado
+                    </button>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-up"></i> Voltar ao Topo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="action-footer" class="sticky bottom-4 mt-8 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-200 shadow-lg flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-circle-info text-brand-600 text-lg"></i>
+                <span class="text-xs sm:text-sm font-medium text-slate-600" id="footer-status">Responda a todas as questões para finalizar.</span>
+            </div>
+            <button id="btn-submit" onclick="submitQuiz()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl transition shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-600 flex items-center gap-2">
+                <span>Finalizar e Ver Resoluções</span>
+                <i class="fa-solid fa-check-double"></i>
+            </button>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <p>Simulado de Preparação para Concursos Públicos - Banca FAURGS</p>
+            <p>Linguagem SQL ANSI/ISO - Questões de DDL, DML e DQL</p>
+        </div>
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                tag: "Classificação SQL (DDL / DML / DQL)",
+                statement: `Na linguagem SQL (ANSI/ISO), os comandos são estruturados em sublinguagens segundo a finalidade de sua execução no Sistema de Gerenciamento de Banco de Dados (SGBD). Considere o quadro a seguir, que associa comandos SQL às suas respectivas classificações funcionais:`,
+                table: `
+                <div class="overflow-x-auto my-3">
+                    <table class="w-full text-xs text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-2.5 font-semibold">Identificador</th>
+                                <th class="p-2.5 font-semibold">Comando SQL</th>
+                                <th class="p-2.5 font-semibold">Classificação Proposta</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                            <tr><td class="p-2.5 font-mono">1</td><td class="p-2.5 font-mono">CREATE TABLE</td><td class="p-2.5">DDL (Data Definition Language)</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">2</td><td class="p-2.5 font-mono">UPDATE</td><td class="p-2.5">DML (Data Manipulation Language)</td></tr>
+                            <tr><td class="p-2.5 font-mono">3</td><td class="p-2.5 font-mono">SELECT</td><td class="p-2.5">DQL (Data Query Language) / DML</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">4</td><td class="p-2.5 font-mono">DROP INDEX</td><td class="p-2.5">DDL (Data Definition Language)</td></tr>
+                            <tr><td class="p-2.5 font-mono">5</td><td class="p-2.5 font-mono">DELETE</td><td class="p-2.5">DML (Data Manipulation Language)</td></tr>
+                        </tbody>
+                    </table>
+                </div>`,
+                extraText: `Em relação à taxonomia dos comandos no padrão SQL e na estrutura conceitual cobrada em concursos da banca FAURGS, analise as assertivas a seguir:<br><br>
+                <strong>I.</strong> Os comandos <code>CREATE TABLE</code> e <code>DROP INDEX</code> são instruções DDL, pois atuam diretamente na definição, alteração ou remoção de esquemas e objetos do banco de dados, modificando os metadados do dicionário de dados.<br>
+                <strong>II.</strong> Os comandos <code>UPDATE</code> e <code>DELETE</code> pertencem à sublinguagem DML, pois têm como propósito a manipulação do estado dos dados contidos nas tuplas, sem alterar a estrutura lógica das tabelas.<br>
+                <strong>III.</strong> O comando <code>SELECT</code> é categorizado como DQL ou DML, distinguindo-se conceitualmente dos comandos DDL por não alterar a estrutura física ou os metadados dos objetos.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas II." },
+                    { key: "C", text: "Apenas I e III." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                answer: "E",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: E</strong></p>
+                    <p><strong>Fundamentação Técnica:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Assertiva I (Correta):</strong> A sublinguagem DDL (<em>Data Definition Language</em>) agrupa instruções que definem, alteram ou excluem estruturas de dados e esquemas no SGBD. Comandos como <code>CREATE TABLE</code> e <code>DROP INDEX</code> modificam diretamente o dicionário de dados.</li>
+                        <li><strong>Assertiva II (Correta):</strong> A DML (<em>Data Manipulation Language</em>) lida com a inclusão, alteração e exclusão do conteúdo das tabelas. <code>UPDATE</code> e <code>DELETE</code> atuam exclusivamente sobre o estado das tuplas.</li>
+                        <li><strong>Assertiva III (Correta):</strong> O comando <code>SELECT</code> é classicamente agrupado como DQL (<em>Data Query Language</em>) ou inserido no escopo amplo da DML. Seu propósito é a recuperação de dados sem alterar esquemas.</li>
+                    </ul>
+                    <p class="pt-1 font-semibold text-green-700">Conclusão: Todas as assertivas I, II e III estão tecnicamente corretas.</p>
+                </div>`
+            },
+            {
+                id: 2,
+                tag: "DML & Restrições de Integridade",
+                statement: `Considere a criação de um esquema de banco de dados relacional definido pelas instruções DDL em SQL indicadas abaixo:`,
+                code: `<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">PROJETOS</span> (
+    cod_proj <span class="sql-keyword">INT NOT NULL</span>,
+    nome_proj <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">50</span>) <span class="sql-keyword">NOT NULL</span>,
+    orcamento <span class="sql-keyword">DECIMAL</span>(<span class="sql-number">10</span>,<span class="sql-number">2</span>) <span class="sql-keyword">CHECK</span> (orcamento > <span class="sql-number">1000.00</span>),
+    <span class="sql-keyword">PRIMARY KEY</span> (cod_proj)
+);
+
+<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">ENGENHEIROS</span> (
+    id_eng <span class="sql-keyword">INT NOT NULL</span>,
+    cpf <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">11</span>) <span class="sql-keyword">NOT NULL UNIQUE</span>,
+    nome_eng <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
+    cod_proj <span class="sql-keyword">INT</span>,
+    <span class="sql-keyword">PRIMARY KEY</span> (id_eng),
+    <span class="sql-keyword">FOREIGN KEY</span> (cod_proj) <span class="sql-keyword">REFERENCES</span> <span class="sql-table">PROJETOS</span>(cod_proj)
+);`,
+                extraText: `Sabe-se que a tabela <code>PROJETOS</code> contém atualmente os seguintes registros consolidados:<br>
+                • <code>(10, 'Ampliação da Pista', 500000.00)</code><br>
+                • <code>(20, 'Reforma do Anexo', 150000.00)</code><br><br>
+                A tabela <code>ENGENHEIROS</code> possui armazenada apenas a seguinte tupla:<br>
+                • <code>(1, '11122233344', 'Carlos Andrade', 10)</code><br><br>
+                Assinale a alternativa que apresenta o comando DML de inserção (<code>INSERT</code>) que será executado com sucesso, sem violar nenhuma restrição de integridade (chave primária, unicidade, valor não nulo ou integridade referencial).`,
+                options: [
+                    { key: "A", text: "INSERT INTO ENGENHEIROS VALUES (1, '99988877766', 'Ana Lima', 20);" },
+                    { key: "B", text: "INSERT INTO ENGENHEIROS VALUES (2, '11122233344', 'Beatriz Souza', 10);" },
+                    { key: "C", text: "INSERT INTO ENGENHEIROS VALUES (3, NULL, 'Daniel Rocha', 20);" },
+                    { key: "D", text: "INSERT INTO ENGENHEIROS VALUES (4, '55566677788', 'Eduardo Alves', 99);" },
+                    { key: "E", text: "INSERT INTO ENGENHEIROS VALUES (5, '88877766655', 'Fernanda Melo', 20);" }
+                ],
+                answer: "E",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: E</strong></p>
+                    <p><strong>Análise detalhada das alternativas:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>A (Incorreta):</strong> Tenta inserir <code>id_eng = 1</code>. O ID 1 já existe na tabela (Violação de Primary Key).</li>
+                        <li><strong>B (Incorreta):</strong> Tenta inserir <code>cpf = '11122233344'</code>, que já está cadastrado para o engenheiro 1 (Violação de UNIQUE).</li>
+                        <li><strong>C (Incorreta):</strong> Passa <code>NULL</code> na coluna <code>cpf</code>, declarada como <code>NOT NULL</code>.</li>
+                        <li><strong>D (Incorreta):</strong> Tenta associar ao <code>cod_proj = 99</code>, inexistente na tabela pai <code>PROJETOS</code> (Violação de Chave Estrangeira).</li>
+                        <li><strong>E (Correta):</strong> <code>id_eng = 5</code> é inédito; <code>cpf = '88877766655'</code> é novo; <code>cod_proj = 20</code> existe na tabela <code>PROJETOS</code>; e nenhum campo obrigatório é nulo.</li>
+                    </ul>
+                </div>`
+            },
+            {
+                id: 3,
+                tag: "DDL & Alteração Estrutural (ALTER TABLE)",
+                statement: `Considere a tabela <code>SOCIOS</code>, criada e populada em um SGBD relacional compatível com a norma ANSI SQL, conforme a definição DDL e as inserções DML a seguir:`,
+                code: `<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">SOCIOS</span> (
+    matricula <span class="sql-keyword">CHAR</span>(<span class="sql-number">6</span>) <span class="sql-keyword">NOT NULL PRIMARY KEY</span>,
+    cpf <span class="sql-keyword">CHAR</span>(<span class="sql-number">11</span>),
+    nome <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
+    categoria <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">20</span>) <span class="sql-keyword">NOT NULL</span>
+);
+
+<span class="sql-keyword">INSERT INTO</span> <span class="sql-table">SOCIOS</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'ABC111'</span>, <span class="sql-string">'11111111100'</span>, <span class="sql-string">'Bruno Fratus'</span>, <span class="sql-string">'Atleta'</span>);
+<span class="sql-keyword">INSERT INTO</span> <span class="sql-table">SOCIOS</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'CDE222'</span>, <span class="sql-keyword">NULL</span>, <span class="sql-string">'João Silva'</span>, <span class="sql-string">'dependente'</span>);
+<span class="sql-keyword">INSERT INTO</span> <span class="sql-table">SOCIOS</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'FGH333'</span>, <span class="sql-keyword">NULL</span>, <span class="sql-string">'Marta Medeiros'</span>, <span class="sql-string">'contribuinte'</span>);
+<span class="sql-keyword">INSERT INTO</span> <span class="sql-table">SOCIOS</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'IJK444'</span>, <span class="sql-string">'44444444400'</span>, <span class="sql-string">'César Cielo'</span>, <span class="sql-string">'Atleta'</span>);`,
+                extraText: `Após a execução das inserções acima, o administrador de banco de dados submete, de maneira <strong>independente</strong>, os três comandos DDL de alteração estrutural (<code>ALTER TABLE</code>) descritos a seguir:<br><br>
+                <strong>I.</strong> <code>ALTER TABLE SOCIOS ADD COLUMN idade INT NOT NULL DEFAULT 0;</code><br>
+                <strong>II.</strong> <code>ALTER TABLE SOCIOS ADD CHECK (categoria IN ('contribuinte', 'ativo', 'atleta', 'dependente'));</code><br>
+                <strong>III.</strong> <code>ALTER TABLE SOCIOS ADD UNIQUE(cpf);</code><br><br>
+                Considerando o estado dos dados pré-existentes na tabela <code>SOCIOS</code>, quais comandos DDL executarão com sucesso, sem gerar erro de restrição de integridade ou de validação?`,
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas II." },
+                    { key: "C", text: "Apenas I e II." },
+                    { key: "D", text: "Apenas I e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                answer: "D",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: D</strong></p>
+                    <p><strong>Fundamentação Técnica:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Comando I (Sucesso):</strong> A inclusão da coluna <code>NOT NULL</code> é permitida porque foi definido um valor <code>DEFAULT 0</code>, preenchendo automaticamente as tuplas existentes.</li>
+                        <li><strong>Comando II (Falha):</strong> As comparações em cláusulas <code>CHECK</code> são <em>case-sensitive</em>. Na tabela existem tuplas com <code>'Atleta'</code> (A maiúsculo), enquanto a regra do <code>CHECK</code> exige <code>'atleta'</code> (minúsculo), gerando erro de validação.</li>
+                        <li><strong>Comando III (Sucesso):</strong> No padrão ANSI SQL, múltiplos valores <code>NULL</code> não violam a restrição <code>UNIQUE</code>, pois a comparação entre Nulos resulta em <code>UNKNOWN</code>. A tabela possui 2 CPFs distintos e 2 nulos.</li>
+                    </ul>
+                </div>`
+            },
+            {
+                id: 4,
+                tag: "Comandos de Remoção (DROP vs DELETE vs TRUNCATE)",
+                statement: `No gerenciamento de bancos de dados relacionais, os comandos <code>DROP TABLE</code>, <code>DELETE</code> e <code>TRUNCATE</code> possuem propósitos e comportamentos distintos no tocante à remoção de dados e de objetos do esquema. Em relação a essas instruções SQL, analise as assertivas a seguir:<br><br>
+                <strong>I.</strong> O comando <code>DROP TABLE</code> é uma instrução DDL que elimina permanentemente a estrutura da tabela do banco de dados, excluindo todas as suas tuplas, seus índices e seus metadados registrados no dicionário de dados.<br>
+                <strong>II.</strong> O comando <code>DELETE</code> é uma instrução DML que permite a exclusão seletiva de linhas por meio da cláusula <code>WHERE</code>, gerando registros no log de transações para cada tupla removida.<br>
+                <strong>III.</strong> A execução da instrução <code>DELETE FROM tabela</code> sem a cláusula <code>WHERE</code> remove todas as tuplas armazenadas, mas preserva a estrutura lógica da tabela e suas colunas no banco de dados.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas III." },
+                    { key: "C", text: "Apenas I e II." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                answer: "E",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: E</strong></p>
+                    <p><strong>Fundamentação Técnica:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Assertiva I (Correta):</strong> O <code>DROP TABLE</code> é DDL e desaloca completamente o objeto, removendo metadados do dicionário.</li>
+                        <li><strong>Assertiva II (Correta):</strong> O <code>DELETE</code> é DML, opera linha a linha com suporte a filtros <code>WHERE</code> e grava no log de transações (permitindo Rollback).</li>
+                        <li><strong>Assertiva III (Correta):</strong> Um <code>DELETE</code> sem <code>WHERE</code> esvazia os dados da tabela, porém mantém a tabela e seu esquema definidos no banco de dados.</li>
+                    </ul>
+                </div>`
+            },
+            {
+                id: 5,
+                tag: "Sintaxe DML e Inserção Completa",
+                statement: `Assinale a alternativa que preenche corretamente as lacunas do enunciado abaixo, na ordem em que aparecem.<br><br>
+                <em>"O comando _________ é uma instrução pertencente à sublinguagem _________ utilizada para incluir novos registros em uma tabela relacional. Quando a instrução não especifica a relação explícita de colunas de destino, torna-se obrigatório fornecer valores para _________ os atributos da tabela, respeitando rigorosamente a ordem estrutural definida na DDL de criação da tabela."</em>`,
+                options: [
+                    { key: "A", text: "INSERT / DML / todos" },
+                    { key: "B", text: "CREATE / DDL / todos" },
+                    { key: "C", text: "INSERT / DDL / alguns" },
+                    { key: "D", text: "UPDATE / DML / todos" },
+                    { key: "E", text: "INSERT / DQL / os principais" }
+                ],
+                answer: "A",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: A</strong></p>
+                    <p><strong>Fundamentação Técnica:</strong></p>
+                    <p>O comando padrão em SQL para inserção de dados é o <code>INSERT INTO</code>, pertencente à sublinguagem <strong>DML</strong> (Data Manipulation Language). Quando executado na forma resumida (<code>INSERT INTO tabela VALUES (...)</code>) sem listar as colunas explicitamente, o SQL exige a passagem de valores para <strong>todos</strong> os atributos na ordem em que foram criados.</p>
+                </div>`
+            },
+            {
+                id: 6,
+                tag: "DML & Manipulação Condicional (UPDATE)",
+                statement: `Considere a tabela <code>ESTOQUE</code>, contendo a lista de produtos de um almoxarifado de TI, com os seguintes dados iniciais:`,
+                table: `
+                <div class="overflow-x-auto my-3">
+                    <table class="w-full text-xs text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-2.5 font-semibold">cod_prod</th>
+                                <th class="p-2.5 font-semibold">nome_prod</th>
+                                <th class="p-2.5 font-semibold">qtd_atual</th>
+                                <th class="p-2.5 font-semibold">preco_unit</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                            <tr><td class="p-2.5 font-mono">101</td><td class="p-2.5">Memória RAM 16GB</td><td class="p-2.5 font-mono">50</td><td class="p-2.5 font-mono">200.00</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">102</td><td class="p-2.5 font-bold text-brand-600">SSD NVMe 1TB</td><td class="p-2.5 font-mono">30</td><td class="p-2.5 font-mono">400.00</td></tr>
+                            <tr><td class="p-2.5 font-mono">103</td><td class="p-2.5">Processador I7</td><td class="p-2.5 font-mono">15</td><td class="p-2.5 font-mono">1200.00</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">104</td><td class="p-2.5">Placa de Vídeo</td><td class="p-2.5 font-mono">8</td><td class="p-2.5 font-mono">3500.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>`,
+                extraText: `O Administrador de Banco de Dados submeteu o seguinte comando DML de alteração de dados:`,
+                code: `<span class="sql-keyword">UPDATE</span> <span class="sql-table">ESTOQUE</span>
+<span class="sql-keyword">SET</span> preco_unit = preco_unit * <span class="sql-number">1.10</span>,
+    qtd_atual = qtd_atual - <span class="sql-number">5</span>
+<span class="sql-keyword">WHERE</span> qtd_atual >= <span class="sql-number">30</span> <span class="sql-keyword">AND</span> preco_unit < <span class="sql-number">1000.00</span>;`,
+                extraText2: `Após a execução com sucesso dessa instrução, qual será o valor financeiro total do estoque do produto <code>SSD NVMe 1TB</code> (código 102), calculado pela expressão <code>qtd_atual × preco_unit</code>?`,
+                options: [
+                    { key: "A", text: "R$ 10.000,00" },
+                    { key: "B", text: "R$ 11.000,00" },
+                    { key: "C", text: "R$ 12.000,00" },
+                    { key: "D", text: "R$ 13.200,00" },
+                    { key: "E", text: "R$ 14.500,00" }
+                ],
+                answer: "B",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: B</strong></p>
+                    <p><strong>Avaliação da Condição WHERE (<code>qtd_atual >= 30 AND preco_unit < 1000.00</code>):</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Produto 102 (SSD NVMe 1TB):</strong> Possui <code>qtd_atual = 30</code> (≥ 30) e <code>preco_unit = 400.00</code> (< 1000.00). <em>Atende aos critérios!</em></li>
+                    </ul>
+                    <p class="pt-1"><strong>Cálculo das Atualizações no Produto 102:</strong></p>
+                    <p>• Novo <code>preco_unit</code> = 400.00 × 1.10 = <strong>440.00</strong></p>
+                    <p>• Nova <code>qtd_atual</code> = 30 - 5 = <strong>25</strong></p>
+                    <p class="pt-1"><strong>Valor Total do Estoque:</strong> 25 × 440.00 = <strong>R$ 11.000,00</strong>.</p>
+                </div>`
+            },
+            {
+                id: 7,
+                tag: "Subconsultas e Valores Nulos (NOT IN & NULL)",
+                statement: `Considere o conjunto de tabelas <code>DEPARTAMENTOS</code> e <code>FUNCIONARIOS</code> populadas no banco de dados relacional com os seguintes registros:`,
+                table: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-3 text-xs">
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: DEPARTAMENTOS</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_dept</th><th class="p-2">nome_dept</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">1</td><td class="p-2">TI</td></tr>
+                                <tr><td class="p-2 font-mono">2</td><td class="p-2">RH</td></tr>
+                                <tr><td class="p-2 font-mono">3</td><td class="p-2">Vendas</td></tr>
+                                <tr><td class="p-2 font-mono">4</td><td class="p-2">Logística</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: FUNCIONARIOS</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_func</th><th class="p-2">nome</th><th class="p-2">id_dept</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">10</td><td class="p-2">Ana</td><td class="p-2 font-mono">1</td></tr>
+                                <tr><td class="p-2 font-mono">20</td><td class="p-2">Carlos</td><td class="p-2 font-mono">1</td></tr>
+                                <tr><td class="p-2 font-mono">30</td><td class="p-2">Beatriz</td><td class="p-2 font-mono">2</td></tr>
+                                <tr><td class="p-2 font-mono">40</td><td class="p-2">Daniel</td><td class="p-2 font-mono text-red-500">NULL</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`,
+                extraText: `Um desenvolvedor executou a seguinte instrução DML de remoção:`,
+                code: `<span class="sql-keyword">DELETE FROM</span> <span class="sql-table">DEPARTAMENTOS</span>
+<span class="sql-keyword">WHERE</span> id_dept <span class="sql-keyword">NOT IN</span> (
+    <span class="sql-keyword">SELECT DISTINCT</span> id_dept 
+    <span class="sql-keyword">FROM</span> <span class="sql-table">FUNCIONARIOS</span> 
+    <span class="sql-keyword">WHERE</span> id_dept <span class="sql-keyword">IS NOT NULL</span>
+);`,
+                extraText2: `Quantas linhas permanecerão armazenadas na tabela <code>DEPARTAMENTOS</code> imediatamente após a conclusão dessa operação?`,
+                options: [
+                    { key: "A", text: "0" },
+                    { key: "B", text: "1" },
+                    { key: "C", text: "2" },
+                    { key: "D", text: "3" },
+                    { key: "E", text: "4" }
+                ],
+                answer: "C",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: C</strong></p>
+                    <p><strong>Passo a Passo:</strong></p>
+                    <ol class="list-decimal pl-5 space-y-1">
+                        <li><strong>Subconsulta interna:</strong> Retorna <code>{1, 2}</code> (pois filtra <code>IS NOT NULL</code> e remove duplicatas).</li>
+                        <li><strong>Filtro DELETE:</strong> Remove departamentos com <code>id_dept NOT IN (1, 2)</code>.
+                            <br>• IDs 1 (TI) e 2 (RH) estão na lista → <strong>Permanecem</strong>.
+                            <br>• IDs 3 (Vendas) e 4 (Logística) não estão na lista → <strong>Apagados</strong>.
+                        </li>
+                    </ol>
+                    <p class="pt-1 font-semibold text-green-700">Resultado: Restam exatamente 2 departamentos na tabela.</p>
+                </div>`
+            },
+            {
+                id: 8,
+                tag: "Junções Externas (LEFT JOIN)",
+                statement: `Considere as tabelas <code>CLIENTES</code> e <code>PEDIDOS</code>, contendo a massa de dados apresentada a seguir:`,
+                table: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-3 text-xs">
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: CLIENTES</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_cli</th><th class="p-2">nome_cli</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">1</td><td class="p-2">Alice</td></tr>
+                                <tr><td class="p-2 font-mono">2</td><td class="p-2">Bruno</td></tr>
+                                <tr><td class="p-2 font-mono">3</td><td class="p-2">Carla</td></tr>
+                                <tr><td class="p-2 font-mono">4</td><td class="p-2">Daniel</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: PEDIDOS</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_ped</th><th class="p-2">id_cli</th><th class="p-2">valor_ped</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">101</td><td class="p-2 font-mono">1</td><td class="p-2 font-mono">250.00</td></tr>
+                                <tr><td class="p-2 font-mono">102</td><td class="p-2 font-mono">1</td><td class="p-2 font-mono">150.00</td></tr>
+                                <tr><td class="p-2 font-mono">103</td><td class="p-2 font-mono">3</td><td class="p-2 font-mono">300.00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`,
+                extraText: `Um analista executou a seguinte consulta DQL utilizando uma junção externa (<code>LEFT OUTER JOIN</code>):`,
+                code: `<span class="sql-keyword">SELECT</span> C.nome_cli, P.id_ped, P.valor_ped
+<span class="sql-keyword">FROM</span> <span class="sql-table">CLIENTES</span> C
+<span class="sql-keyword">LEFT JOIN</span> <span class="sql-table">PEDIDOS</span> P <span class="sql-keyword">ON</span> C.id_cli = P.id_cli;`,
+                extraText2: `Assinale a alternativa que indica corretamente o número total de linhas (tuplas) retornado pelo SGBD ao final da execução dessa consulta.`,
+                options: [
+                    { key: "A", text: "3" },
+                    { key: "B", text: "4" },
+                    { key: "C", text: "5" },
+                    { key: "D", text: "6" },
+                    { key: "E", text: "7" }
+                ],
+                answer: "C",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: C</strong></p>
+                    <p><strong>Mapeamento das Linhas do LEFT JOIN:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Cliente 1 (Alice):</strong> Possui 2 pedidos → Gera <strong>2 linhas</strong>.</li>
+                        <li><strong>Cliente 2 (Bruno):</strong> Sem pedidos → Retornado com <code>NULL</code> → Gera <strong>1 linha</strong>.</li>
+                        <li><strong>Cliente 3 (Carla):</strong> Possui 1 pedido → Gera <strong>1 linha</strong>.</li>
+                        <li><strong>Cliente 4 (Daniel):</strong> Sem pedidos → Retornado com <code>NULL</code> → Gera <strong>1 linha</strong>.</li>
+                    </ul>
+                    <p class="pt-1 font-semibold text-green-700">Total de linhas = 2 + 1 + 1 + 1 = 5 linhas.</p>
+                </div>`
+            },
+            {
+                id: 9,
+                tag: "Agrupamento & Filtros (GROUP BY & HAVING)",
+                statement: `A tabela <code>VENDAS</code> armazena o histórico de operações comerciais de uma empresa, contendo os seguintes registros:`,
+                table: `
+                <div class="overflow-x-auto my-3">
+                    <table class="w-full text-xs text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-2.5 font-semibold">id_venda</th>
+                                <th class="p-2.5 font-semibold">vendedor</th>
+                                <th class="p-2.5 font-semibold">regiao</th>
+                                <th class="p-2.5 font-semibold">valor</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                            <tr><td class="p-2.5 font-mono">1</td><td class="p-2.5">João</td><td class="p-2.5">Sul</td><td class="p-2.5 font-mono">1500.00</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">2</td><td class="p-2.5">Maria</td><td class="p-2.5">Sul</td><td class="p-2.5 font-mono">2500.00</td></tr>
+                            <tr><td class="p-2.5 font-mono">3</td><td class="p-2.5">João</td><td class="p-2.5">Norte</td><td class="p-2.5 font-mono">800.00</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">4</td><td class="p-2.5">Pedro</td><td class="p-2.5">Sul</td><td class="p-2.5 font-mono">3000.00</td></tr>
+                            <tr><td class="p-2.5 font-mono">5</td><td class="p-2.5">Maria</td><td class="p-2.5">Norte</td><td class="p-2.5 font-mono">1200.00</td></tr>
+                            <tr class="bg-slate-50/50"><td class="p-2.5 font-mono">6</td><td class="p-2.5">João</td><td class="p-2.5">Sul</td><td class="p-2.5 font-mono">2000.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>`,
+                extraText: `Considere a instrução SQL de consulta elaborada para um relatório sintético:`,
+                code: `<span class="sql-keyword">SELECT</span> vendedor, <span class="sql-keyword">SUM</span>(valor) <span class="sql-keyword">AS</span> total_vendas
+<span class="sql-keyword">FROM</span> <span class="sql-table">VENDAS</span>
+<span class="sql-keyword">WHERE</span> regiao = <span class="sql-string">'Sul'</span>
+<span class="sql-keyword">GROUP BY</span> vendedor
+<span class="sql-keyword">HAVING SUM</span>(valor) > <span class="sql-number">3000.00</span>;`,
+                extraText2: `Com base na execução da consulta acima, assinale a alternativa que indica o número exato de linhas retornado no resultado e o valor contido na coluna <code>total_vendas</code> para o vendedor selecionado.`,
+                options: [
+                    { key: "A", text: "1 linha; total_vendas = 3500.00." },
+                    { key: "B", text: "1 linha; total_vendas = 4300.00." },
+                    { key: "C", text: "2 linhas; total_vendas = 3500.00 e 3000.00." },
+                    { key: "D", text: "2 linhas; total_vendas = 3500.00 e 2500.00." },
+                    { key: "E", text: "3 linhas; total_vendas = 3500.00, 2500.00 e 3000.00." }
+                ],
+                answer: "A",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: A</strong></p>
+                    <p><strong>Execução Passo a Passo:</strong></p>
+                    <ol class="list-decimal pl-5 space-y-1">
+                        <li>Filtro <code>WHERE regiao = 'Sul'</code> seleciona as vendas: João (1500 + 2000), Maria (2500) e Pedro (3000).</li>
+                        <li>Soma agrupada (<code>GROUP BY vendedor</code>):
+                            <br>• João: 1500 + 2000 = 3500.00
+                            <br>• Maria: 2500.00
+                            <br>• Pedro: 3000.00
+                        </li>
+                        <li>Filtro do grupo <code>HAVING SUM(valor) > 3000.00</code>:
+                            <br>• João: 3500.00 > 3000.00 (<strong>Aprovado</strong>)
+                            <br>• Maria: 2500.00 (Descartado)
+                            <br>• Pedro: 3000.00 não é estritamente maior que 3000.00 (Descartado).
+                        </li>
+                    </ol>
+                    <p class="pt-1 font-semibold text-green-700">Resultado: 1 linha referente ao vendedor João com total_vendas = 3500.00.</p>
+                </div>`
+            },
+            {
+                id: 10,
+                tag: "Consultas Complexas & Lógica Tri-Valorada",
+                statement: `Considere o esquema relacional composto pelas tabelas <code>CURSOS</code> e <code>MATRICULAS</code>, acompanhado do seu estado atual de povoamento:`,
+                table: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-3 text-xs">
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: CURSOS</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_curso</th><th class="p-2">nome_curso</th><th class="p-2">dept</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">101</td><td class="p-2">Engenharia Software</td><td class="p-2">TI</td></tr>
+                                <tr><td class="p-2 font-mono">102</td><td class="p-2">Arquitetura Dados</td><td class="p-2">TI</td></tr>
+                                <tr><td class="p-2 font-mono">103</td><td class="p-2">Contabilidade Geral</td><td class="p-2">Gestão</td></tr>
+                                <tr><td class="p-2 font-mono">104</td><td class="p-2">Gestão Projetos</td><td class="p-2">TI</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-700 block mb-1">Tabela: MATRICULAS</span>
+                        <table class="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr><th class="p-2">id_mat</th><th class="p-2">id_curso</th><th class="p-2">id_aluno</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-mono">1</td><td class="p-2 font-mono">101</td><td class="p-2 font-mono">1001</td></tr>
+                                <tr><td class="p-2 font-mono">2</td><td class="p-2 font-mono">101</td><td class="p-2 font-mono">1002</td></tr>
+                                <tr><td class="p-2 font-mono">3</td><td class="p-2 font-mono">102</td><td class="p-2 font-mono">1001</td></tr>
+                                <tr><td class="p-2 font-mono">4</td><td class="p-2 font-mono">103</td><td class="p-2 font-mono">1003</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`,
+                extraText: `Analise as assertivas a seguir em relação às consultas SQL executadas sobre esse banco de dados:<br><br>
+                <strong>I.</strong> A consulta <code>SELECT C.nome_curso FROM CURSOS C WHERE C.id_curso NOT IN (SELECT M.id_curso FROM MATRICULAS M)</code> retornará exatamente 1 linha, correspondente ao curso 'Gestão de Projetos'.<br>
+                <strong>II.</strong> A consulta <code>SELECT C.departamento, COUNT(M.id_mat) FROM CURSOS C INNER JOIN MATRICULAS M ON C.id_curso = M.id_curso GROUP BY C.departamento</code> apresentará a contagem de 3 matrículas para o departamento 'TI' e 1 para 'Gestão'.<br>
+                <strong>III.</strong> Se for inserido um registro na tabela <code>MATRICULAS</code> contendo valor <code>NULL</code> na coluna <code>id_curso</code>, a subconsulta com <code>NOT IN</code> da assertiva I continuará retornando o mesmo resultado de 1 linha.<br><br>
+                Quais estão corretas?`,
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas II." },
+                    { key: "C", text: "Apenas III." },
+                    { key: "D", text: "Apenas I e II." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                answer: "D",
+                resolution: `
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p><strong>Gabarito Oficial: D</strong></p>
+                    <p><strong>Fundamentação Técnica:</strong></p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Assertiva I (Correta):</strong> Os cursos matriculados são {101, 102, 103}. O único curso não matriculado é o 104 ('Gestão de Projetos').</li>
+                        <li><strong>Assertiva II (Correta):</strong> O INNER JOIN associa as 2 matrículas do curso 101 + 1 do curso 102 = 3 matrículas em TI. Curso 103 = 1 matrícula em Gestão.</li>
+                        <li><strong>Assertiva III (Incorreta):</strong> Devido à Lógica Tri-Valorada (<em>Three-Valued Logic</em>), se houver um <code>NULL</code> no conjunto do <code>NOT IN</code>, a comparação resulta em <code>UNKNOWN</code>, fazendo a consulta retornar <strong>0 linhas</strong> em vez de 1.</li>
+                    </ul>
+                </div>`
+            }
+        ];
+
+        // State variables
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const qCard = document.createElement('div');
+                qCard.id = `question-${q.id}`;
+                qCard.className = "bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5 relative transition-all duration-300";
+
+                let htmlContent = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                            Questão ${q.id} de ${questions.length}
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-brand-700 border border-blue-100">
+                            ${q.tag}
+                        </span>
+                    </div>
+
+                    <div class="text-slate-800 text-sm sm:text-base leading-relaxed font-normal">
+                        ${q.statement}
+                    </div>
+                `;
+
+                if (q.table) {
+                    htmlContent += q.table;
+                }
+
+                if (q.code) {
+                    htmlContent += `
+                        <div class="sql-code my-3">
+                            <pre><code>${q.code}</code></pre>
+                        </div>
+                    `;
+                }
+
+                if (q.extraText) {
+                    htmlContent += `
+                        <div class="text-slate-800 text-sm sm:text-base leading-relaxed font-normal mt-2">
+                            ${q.extraText}
+                        </div>
+                    `;
+                }
+
+                if (q.extraText2) {
+                    htmlContent += `
+                        <div class="text-slate-800 text-sm sm:text-base leading-relaxed font-normal mt-2">
+                            ${q.extraText2}
+                        </div>
+                    `;
+                }
+
+                // Options list
+                htmlContent += `<div class="space-y-3 pt-2">`;
+                q.options.forEach(opt => {
+                    const selected = userAnswers[q.id] === opt.key;
+                    htmlContent += `
+                        <button 
+                            type="button" 
+                            onclick="selectOption(${q.id}, '${opt.key}')" 
+                            id="q${q.id}-opt-${opt.key}"
+                            class="opt-card w-full text-left p-4 rounded-xl border border-slate-200 flex items-start gap-3 bg-white ${selected ? 'selected' : ''}"
+                        >
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 border ${selected ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-100 text-slate-600 border-slate-200'}">
+                                ${opt.key}
+                            </span>
+                            <span class="text-sm text-slate-700 font-medium pt-0.5 leading-snug">
+                                ${opt.text}
+                            </span>
+                        </button>
+                    `;
+                });
+                htmlContent += `</div>`;
+
+                // Resolution Box (Hidden by default until submit)
+                htmlContent += `
+                    <div id="resolution-${q.id}" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-3 bg-slate-50 -mx-6 -mb-6 p-6 sm:-mx-8 sm:-mb-8 sm:p-8 rounded-b-2xl">
+                        <div class="flex items-center gap-2 text-brand-800 font-bold text-sm">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                            <span>Resolução e Gabarito Comentado</span>
+                        </div>
+                        ${q.resolution}
+                    </div>
+                `;
+
+                qCard.innerHTML = htmlContent;
+                container.appendChild(qCard);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(questionId, optionKey) {
+            if (isSubmitted) return; // Freeze selection after final submit
+
+            userAnswers[questionId] = optionKey;
+
+            // Update option UI for this question
+            const q = questions.find(item => item.id === questionId);
+            q.options.forEach(opt => {
+                const btn = document.getElementById(`q${questionId}-opt-${opt.key}`);
+                const badge = btn.querySelector('span');
+
+                if (opt.key === optionKey) {
+                    btn.classList.add('selected');
+                    badge.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 border bg-brand-600 text-white border-brand-600';
+                } else {
+                    btn.classList.remove('selected');
+                    badge.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 border bg-slate-100 text-slate-600 border-slate-200';
+                }
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = questions.length;
+            const percentage = (answeredCount / total) * 100;
+
+            document.getElementById('progress-text').innerText = `${answeredCount} de ${total} respondidas`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+
+            const footerStatus = document.getElementById('footer-status');
+            if (answeredCount === total) {
+                footerStatus.innerText = "Todas as questões foram respondidas! Pronto para finalizar.";
+                footerStatus.className = "text-xs sm:text-sm font-semibold text-green-700";
+            } else {
+                footerStatus.innerText = `Faltam ${total - answeredCount} questão(ões) para responder.`;
+                footerStatus.className = "text-xs sm:text-sm font-medium text-slate-600";
+            }
+        }
+
+        function scrollToFirstUnanswered() {
+            for (let i = 1; i <= questions.length; i++) {
+                if (!userAnswers[i]) {
+                    const el = document.getElementById(`question-${i}`);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.classList.add('ring-2', 'ring-brand-500');
+                        setTimeout(() => el.classList.remove('ring-2', 'ring-brand-500'), 1500);
+                    }
+                    break;
+                }
+            }
+        }
+
+        function submitQuiz() {
+            if (isSubmitted) return;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < questions.length) {
+                if (!confirm(`Você respondeu ${answeredCount} de ${questions.length} questões. Deseja finalizar assim mesmo e ver os gabaritos?`)) {
+                    return;
+                }
+            }
+
+            isSubmitted = true;
+            let score = 0;
+
+            // Highlight answers & reveal resolutions
+            questions.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const isCorrect = userChoice === q.answer;
+
+                if (isCorrect) score++;
+
+                // Style options
+                q.options.forEach(opt => {
+                    const btn = document.getElementById(`q${q.id}-opt-${opt.key}`);
+                    const badge = btn.querySelector('span');
+
+                    btn.classList.remove('selected', 'hover:bg-blue-50');
+
+                    if (opt.key === q.answer) {
+                        btn.classList.add('correct-answer');
+                        badge.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 border bg-green-600 text-white border-green-600';
+                    } else if (opt.key === userChoice && !isCorrect) {
+                        btn.classList.add('wrong-answer');
+                        badge.className = 'inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 border bg-red-600 text-white border-red-600';
+                    }
+                });
+
+                // Show resolution box
+                const resBox = document.getElementById(`resolution-${q.id}`);
+                if (resBox) resBox.classList.remove('hidden');
+            });
+
+            // Show results summary header
+            const percent = Math.round((score / questions.length) * 100);
+            document.getElementById('score-number').innerText = score;
+            document.getElementById('score-percent').innerText = `(${percent}%)`;
+
+            const iconEl = document.getElementById('score-icon');
+            const feedbackEl = document.getElementById('score-feedback');
+
+            if (percent >= 80) {
+                iconEl.innerText = '🏆';
+                feedbackEl.innerText = 'Excelente desempenho! Você demonstrou forte domínio dos conceitos de SQL da banca FAURGS.';
+                feedbackEl.className = 'text-sm font-medium text-green-800 bg-green-50 p-4 rounded-xl border border-green-200';
+            } else if (percent >= 50) {
+                iconEl.innerText = '📈';
+                feedbackEl.innerText = 'Bom trabalho! Revise os pontos marcados em vermelho para aperfeiçoar seus conhecimentos.';
+                feedbackEl.className = 'text-sm font-medium text-amber-800 bg-amber-50 p-4 rounded-xl border border-amber-200';
+            } else {
+                iconEl.innerText = '📚';
+                feedbackEl.innerText = 'Continue praticando! Leia atentamente as explicações detalhadas abaixo de cada questão.';
+                feedbackEl.className = 'text-sm font-medium text-slate-800 bg-slate-100 p-4 rounded-xl border border-slate-200';
+            }
+
+            document.getElementById('results-summary').classList.remove('hidden');
+
+            // Disable submit button
+            const submitBtn = document.getElementById('btn-submit');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>Simulado Finalizado</span> <i class="fa-solid fa-lock"></i>`;
+
+            // Scroll smoothly to results
+            document.getElementById('results-summary').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+
+            document.getElementById('results-summary').classList.add('hidden');
+            const submitBtn = document.getElementById('btn-submit');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<span>Finalizar e Ver Resoluções</span> <i class="fa-solid fa-check-double"></i>`;
+
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

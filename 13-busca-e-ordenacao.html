@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo FAURGS - Busca e Ordenação | Concurso IFSC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Style for highlighted text (grifados) */
+        mark.highlight-yellow {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        mark.highlight-green {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        mark.highlight-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        mark.highlight-blue {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased leading-relaxed min-h-screen flex flex-col justify-between">
+
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-slate-900 text-white font-black text-xs px-2.5 py-1.5 rounded uppercase tracking-wider">
+                    FAURGS / IFSC
+                </div>
+                <h1 class="text-sm sm:text-base font-bold text-slate-900">
+                    Busca e Ordenação <span class="hidden sm:inline text-slate-500 font-normal">| Concurso EBTT</span>
+                </h1>
+            </div>
+            
+            <a href="questoes.html" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition-all shadow-sm">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Ir para Questões</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- REPRODUTOR DE ÁUDIO MP3 PREPARADO -->
+        <section class="mb-10 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+                        <i class="fa-solid fa-headphones text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Áudio-Aula do Resumo</h2>
+                        <p class="text-xs text-slate-500">Ouça o resumo completo em MP3 durante sua revisão final</p>
+                    </div>
+                </div>
+                <!-- Badge informando o arquivo atual -->
+                <div class="inline-flex items-center gap-1.5 text-xs bg-slate-200/80 text-slate-700 px-3 py-1.5 rounded-md font-mono self-start sm:self-auto">
+                    <i class="fa-solid fa-file-audio text-slate-500"></i>
+                    <span id="currentAudioLabel">audio13.mp3</span>
+                </div>
+            </div>
+
+            <!-- Player de Áudio Nativo HTML5 -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-inner mb-3">
+                <audio id="audioPlayer" class="w-full h-10 focus:outline-none" controls preload="metadata">
+                    <!-- Espaço para o arquivo mp3 -->
+                    <source id="mp3Source" src="audio13.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+
+            <!-- Configuração rápida / alteração de caminho do áudio pelo usuário -->
+            <div class="mt-3 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <div class="flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                    <div class="w-full">
+                        <span class="font-semibold text-amber-900">Instrução do Áudio:</span> 
+                        Para alterar o arquivo MP3, nomeie seu áudio como <code class="bg-amber-100 text-amber-900 px-1 rounded font-bold">audio13.mp3</code> na mesma pasta deste HTML ou insira o caminho abaixo:
+                        
+                        <div class="mt-2 flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="audioUrlInput" placeholder="Ex: audio13.mp3 ou https://seu-site.com/aula.mp3" value="audio13.mp3" 
+                                class="flex-1 px-3 py-1.5 border border-slate-300 rounded text-xs font-mono focus:ring-2 focus:ring-slate-400 focus:outline-none">
+                            <button onclick="updateAudioSource()" class="bg-slate-800 hover:bg-slate-900 text-white font-medium px-3 py-1.5 rounded text-xs transition">
+                                Carregar Áudio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CABEÇALHO DO RESUMO -->
+        <div class="border-b border-slate-200 pb-6 mb-8">
+            <span class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded mb-2">
+                Foco Concurso IFSC / Banca FAURGS
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Resumo de Alta Retenção: Busca e Ordenação
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600">
+                Guia definitivo de memorização rápida, complexidade assintótica, matrizes de decisão e padrões recorrentes de pegadinhas para a prova objetiva de Professor de Informática.
+            </p>
+        </div>
+
+        <!-- SEÇÃO ZERO: FUNDAMENTOS TEÓRICOS DE COMPLEXIDADE ASSINTÓTICA -->
+        <section class="mb-12 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">0</span>
+                <h2 class="text-xl font-bold text-slate-900">Fundamentos da Notação Assintótica e Definições Essenciais</h2>
+            </div>
+            
+            <p class="text-xs sm:text-sm text-slate-700 mb-4">
+                A FAURGS frequentemente cobra a definição matemática exata dos limites assintóticos em questões teóricas. Lembre-se destas três notações principais:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-slate-900 text-base">Notação $\mathcal{O}$ (Big-O)</span>
+                        <mark class="highlight-red text-[10px]">Pior Caso</mark>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2">
+                        Define o <mark class="highlight-yellow">limite superior</mark> assintótico. A função $f(n)$ não cresce mais rápido que $g(n)$. Garante que o tempo de execução não ultrapassará esse teto.
+                    </p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-slate-900 text-base">Notação $\Omega$ (Big-Omega)</span>
+                        <mark class="highlight-green text-[10px]">Melhor Caso</mark>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2">
+                        Define o <mark class="highlight-yellow">limite inferior</mark> assintótico. A função $f(n)$ cresce no mínimo tão rápido quanto $g(n)$. Representa o piso do tempo de execução.
+                    </p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-slate-900 text-base">Notação $\Theta$ (Big-Theta)</span>
+                        <mark class="highlight-blue text-[10px]">Limite Justo</mark>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2">
+                        Define o <mark class="highlight-yellow">limite assintótico justo</mark> (assintoticamente denso). Ocorre quando $f(n)$ é simultaneamente $\mathcal{O}(g(n))$ e $\Omega(g(n))$.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-slate-900 text-xs sm:text-sm uppercase tracking-wider mb-2">Hierarquia das Ordens de Crescimento (Do Mais Rápido ao Mais Lento):</h3>
+                <div class="text-xs sm:text-sm font-mono font-bold text-slate-800 flex flex-wrap gap-2 items-center">
+                    <span class="bg-emerald-100 text-emerald-900 px-2 py-1 rounded">$\mathcal{O}(1)$</span> $\lt$
+                    <span class="bg-sky-100 text-sky-900 px-2 py-1 rounded">$\mathcal{O}(\log n)$</span> $\lt$
+                    <span class="bg-slate-100 text-slate-900 px-2 py-1 rounded">$\mathcal{O}(n)$</span> $\lt$
+                    <span class="bg-indigo-100 text-indigo-900 px-2 py-1 rounded">$\mathcal{O}(n \log n)$</span> $\lt$
+                    <span class="bg-amber-100 text-amber-900 px-2 py-1 rounded">$\mathcal{O}(n^2)$</span> $\lt$
+                    <span class="bg-rose-100 text-rose-900 px-2 py-1 rounded">$\mathcal{O}(2^n)$</span> $\lt$
+                    <span class="bg-red-200 text-red-950 px-2 py-1 rounded">$\mathcal{O}(n!)$</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 1: TABELA GABARITO (SEM SCROLL HORIZONTAL) -->
+        <section class="mb-12">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">1</span>
+                <h2 class="text-xl font-bold text-slate-900">Tabela-Gabarito de Complexidade e Propriedades</h2>
+            </div>
+            
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                Esta matriz reúne todos os parâmetros cobrados em questões diretas da banca <mark class="highlight-yellow">FAURGS</mark> sobre busca e ordenação.
+            </p>
+
+            <!-- Tabela total sem scroll horizontal com quebra de linha inteligente -->
+            <div class="w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+                <table class="w-full text-left border-collapse table-fixed text-[11px] sm:text-xs md:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-900 font-bold uppercase tracking-wider">
+                            <th class="p-2 sm:p-3 w-[22%] sm:w-[18%]">Algoritmo</th>
+                            <th class="p-2 sm:p-3 w-[15%] sm:w-[13%]">Melhor</th>
+                            <th class="p-2 sm:p-3 w-[15%] sm:w-[13%]">Médio</th>
+                            <th class="p-2 sm:p-3 w-[15%] sm:w-[13%]">Pior</th>
+                            <th class="p-2 sm:p-3 w-[15%] sm:w-[13%]">Espaço</th>
+                            <th class="p-2 sm:p-3 w-[18%] sm:w-[30%]">Estabilidade & Chave</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-800">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Busca Sequencial</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-green">O(1)</mark></td>
+                            <td class="p-2 sm:p-3">O(n)</td>
+                            <td class="p-2 sm:p-3">O(n)</td>
+                            <td class="p-2 sm:p-3">O(1)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-slate-500 font-medium">N/A</span> • Varredura direta sem pré-requisito de ordenação
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Busca Binária</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-green">O(1)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">O(log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">O(log n)</mark></td>
+                            <td class="p-2 sm:p-3">O(1)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-slate-500 font-medium">N/A</span> • Exige dados <mark class="highlight-yellow">ordenados</mark> + <mark class="highlight-yellow">acesso O(1)</mark>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Bubble Sort</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-green">O(n)*</mark></td>
+                            <td class="p-2 sm:p-3 text-amber-700">O(n²)</td>
+                            <td class="p-2 sm:p-3 text-red-700 font-semibold">O(n²)</td>
+                            <td class="p-2 sm:p-3">O(1)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-emerald-700 font-bold">Estável</span> • Troca adjacentes; *O(n) se usar flag de verificação
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Insertion Sort</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-green">O(n)</mark></td>
+                            <td class="p-2 sm:p-3 text-amber-700">O(n²)</td>
+                            <td class="p-2 sm:p-3 text-red-700 font-semibold">O(n²)</td>
+                            <td class="p-2 sm:p-3">O(1)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-emerald-700 font-bold">Estável</span> • <mark class="highlight-blue">Adaptativo</mark>; excelente p/ vetores quase ordenados
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Selection Sort</td>
+                            <td class="p-2 sm:p-3 text-amber-700">Θ(n²)</td>
+                            <td class="p-2 sm:p-3 text-amber-700">Θ(n²)</td>
+                            <td class="p-2 sm:p-3 text-red-700 font-semibold">Θ(n²)</td>
+                            <td class="p-2 sm:p-3">O(1)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-rose-700 font-bold">Não Estável</span> • Mínimo de trocas <mark class="highlight-yellow">O(n)</mark>; <mark class="highlight-red">Não adaptativo</mark>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Merge Sort</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3 text-red-700 font-semibold"><mark class="highlight-red">O(n)</mark></td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-emerald-700 font-bold">Estável</span> • Divisão/conquista; garantia temporal absoluta
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Quick Sort</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">O(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">O(n log n)</mark></td>
+                            <td class="p-2 sm:p-3 text-red-700 font-semibold"><mark class="highlight-red">O(n²)</mark></td>
+                            <td class="p-2 sm:p-3">O(log n)</td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-rose-700 font-bold">Não Estável</span> • Particionamento por <mark class="highlight-yellow">Pivô</mark>; in-place no caso médio
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 bg-slate-50/40">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Heap Sort</td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-blue">Θ(n log n)</mark></td>
+                            <td class="p-2 sm:p-3"><mark class="highlight-green">O(1)</mark></td>
+                            <td class="p-2 sm:p-3 break-words">
+                                <span class="text-rose-700 font-bold">Não Estável</span> • Árvore Heap (Max-Heap); In-place com tempo $O(n \log n)$ garantido
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: TERMOS E GATILHOS MENTAIS -->
+        <section class="mb-12">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">2</span>
+                <h2 class="text-xl font-bold text-slate-900">Termos e Gatilhos Mentais para Reconhecimento Rápido</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Busca Sequencial -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Busca Sequencial (Linear)</h3>
+                        <span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">Varredura</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Funciona em <mark class="highlight-yellow">listas encadeadas</mark> ou arranjos completamente desordenados.</li>
+                        <li><strong class="text-slate-900">Complexidade:</strong> Pior caso é <mark class="highlight-red">O(n)</mark> (percorre toda a estrutura).</li>
+                    </ul>
+                </div>
+
+                <!-- Busca Binária -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Busca Binária</h3>
+                        <span class="text-[10px] font-mono font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">O(log n)</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Divisão sucessiva do espaço de busca por <mark class="highlight-blue">2</mark> (divisão e conquista).</li>
+                        <li><strong class="text-slate-900">Condição obrigatória:</strong> A estrutura deve estar estritamente <mark class="highlight-yellow">ORDENADA</mark> e permitir <mark class="highlight-yellow">acesso aleatório O(1)</mark> (arrays/vetores).</li>
+                        <li><strong class="text-slate-900">Pegadinha de Lista Encadeada:</strong> <mark class="highlight-red">NÃO mantém O(log n)</mark> em listas encadeadas (vira O(n) pelo custo de percorrer ponteiros).</li>
+                    </ul>
+                </div>
+
+                <!-- Bubble Sort -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Bubble Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Estável</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Troca de <mark class="highlight-yellow">elementos adjacentes</mark> (vizinho a vizinho). Flutua o maior/menor elemento para o final.</li>
+                        <li><strong class="text-slate-900">Versão Otimizada:</strong> Flag/bandeira de verificação de trocas permite encerrar na 1ª passagem se já estiver ordenado (<mark class="highlight-green">O(n)</mark> no melhor caso).</li>
+                    </ul>
+                </div>
+
+                <!-- Insertion Sort -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Insertion Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Adaptativo</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Inserção do elemento atual na posição correta da <mark class="highlight-yellow">sublista já ordenada</mark> (similar a ordenar cartas na mão).</li>
+                        <li><strong class="text-slate-900">Comportamento:</strong> <mark class="highlight-green">Adaptativo e Estável</mark>. Se o vetor já estiver ordenado, realiza apenas <code class="bg-slate-100 px-1 rounded font-mono text-slate-900">n-1</code> comparações (<mark class="highlight-green">O(n)</mark>). Excelente para poucos elementos.</li>
+                    </ul>
+                </div>
+
+                <!-- Selection Sort -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Selection Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Não Adaptativo</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Seleciona o <mark class="highlight-yellow">menor elemento</mark> da sublista não ordenada e o troca com o início.</li>
+                        <li><strong class="text-slate-900">Comportamento:</strong> <mark class="highlight-red">NÃO adaptativo e NÃO estável</mark>. Sempre executa <mark class="highlight-red">Θ(n²)</mark> comparações em todos os casos.</li>
+                        <li><strong class="text-slate-900">Vantagem Única:</strong> Realiza no máximo <mark class="highlight-blue">O(n) trocas/escritas</mark> na memória (ideal se escrita for custosa).</li>
+                    </ul>
+                </div>
+
+                <!-- Merge Sort -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Merge Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Θ(n log n) Garantido</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Divisão e conquista com <mark class="highlight-yellow">intercalação / fusão</mark> (merge) de sublistas já ordenadas.</li>
+                        <li><strong class="text-slate-900">Comportamento:</strong> <mark class="highlight-green">Estável</mark> e determinístico (<mark class="highlight-blue">Θ(n log n)</mark> em todos os casos).</li>
+                        <li><strong class="text-slate-900">Custo Auxiliar:</strong> Exige obrigatoriamente memória adicional de <mark class="highlight-red">O(n)</mark> para criar os arranjos auxiliares na fusão.</li>
+                    </ul>
+                </div>
+
+                <!-- Quick Sort -->
+                <div class="p-4 border border-slate-200 rounded-xl bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Quick Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">In-Place / Pivô</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Escolha de <mark class="highlight-yellow">PIVÔ</mark> e <mark class="highlight-yellow">PARTICIONAMENTO</mark> (elementos menores à esquerda, maiores à direita).</li>
+                        <li><strong class="text-slate-900">Comportamento:</strong> <mark class="highlight-red">NÃO estável</mark> e <mark class="highlight-blue">In-place</mark> (não exige array cópia completo). Desempenho médio <mark class="highlight-blue">O(n log n)</mark>.</li>
+                        <li><strong class="text-slate-900">Pior Caso Recorrente:</strong> Degrada para <mark class="highlight-red">O(n²)</mark> quando o pivô escolhido for o menor/maior elemento repetidamente (ex: vetor já ordenado com pivô no extremo).</li>
+                    </ul>
+                </div>
+
+                <!-- Heap Sort (Novo) -->
+                <div class="p-4 border border-slate-200 rounded-xl bg-white hover:border-slate-300 transition shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">Heap Sort</h3>
+                        <span class="text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">In-Place / Max-Heap</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm space-y-2 text-slate-700">
+                        <li><strong class="text-slate-900">Gatilho na prova:</strong> Estrutura de <mark class="highlight-yellow">Árvore Heap (Max-Heap / Min-Heap)</mark> construída sobre o próprio vetor.</li>
+                        <li><strong class="text-slate-900">Comportamento:</strong> <mark class="highlight-red">NÃO estável</mark>, mas é <mark class="highlight-green">Strict In-place O(1)</mark> e garante <mark class="highlight-blue">Θ(n log n)</mark> em todos os casos (melhor, médio e pior).</li>
+                        <li><strong class="text-slate-900">Diferencial para Merge e Quick:</strong> Garante $O(n \log n)$ como o Merge Sort, mas SEM gastar $O(n)$ de memória extra!</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: MATRIZ DE DECISÃO RÁPIDA -->
+        <section class="mb-12">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">3</span>
+                <h2 class="text-xl font-bold text-slate-900">Matriz de Decisão Rápida para Resolução de Questões</h2>
+            </div>
+            
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                Ao ler a questão da FAURGS, aplique o seguinte fluxo direto de decisão para marcar a alternativa correta:
+            </p>
+
+            <div class="space-y-3">
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Exige <strong>garantia absoluta</strong> de tempo $\mathcal{O}(n \log_2 n)$ no pior caso mantendo a <strong>estabilidade</strong>?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded border border-emerald-200 whitespace-nowrap">
+                        ➔ Merge Sort
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Exige tempo $\mathcal{O}(n \log_2 n)$ garantido no pior caso, mas com <strong>memória auxiliar $\mathcal{O}(1)$ (In-Place)</strong>?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-indigo-100 text-indigo-800 px-3 py-1 rounded border border-indigo-200 whitespace-nowrap">
+                        ➔ Heap Sort
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Exige ordenação por <strong>pivô</strong>, <strong>particionamento</strong> e baixo consumo de memória no caso médio?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded border border-amber-200 whitespace-nowrap">
+                        ➔ Quick Sort
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Menciona <strong>minimizar o número de operações de escrita/troca</strong> na memória?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-blue-100 text-blue-800 px-3 py-1 rounded border border-blue-200 whitespace-nowrap">
+                        ➔ Selection Sort
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Trata de dados <strong>quase totalmente ordenados</strong> com execução simples e estável?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-indigo-100 text-indigo-800 px-3 py-1 rounded border border-indigo-200 whitespace-nowrap">
+                        ➔ Insertion Sort
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm text-slate-800">
+                        <i class="fa-solid fa-circle-question text-slate-400 mr-1.5"></i>
+                        Aplica busca em tempo logarítmico $\mathcal{O}(\log_2 n)$?
+                    </div>
+                    <span class="self-start sm:self-auto font-bold text-xs bg-sky-100 text-sky-800 px-3 py-1 rounded border border-sky-200 whitespace-nowrap">
+                        ➔ Busca Binária (Array Ordenado)
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: CHECK-LIST ANTI-PEGADINHA -->
+        <section class="mb-12">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">4</span>
+                <h2 class="text-xl font-bold text-slate-900">Check-List Anti-Pegadinha (Padrões de Erro FAURGS)</h2>
+            </div>
+
+            <div class="space-y-4">
+
+                <!-- Trap 1 -->
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Afirmativa Falsa Frequente</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-2">
+                        <mark class="highlight-red">"O Quick Sort é um algoritmo estável e garante tempo O(n log n) no pior caso."</mark>
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2.5 rounded-r text-xs sm:text-sm text-slate-800">
+                        <strong class="text-emerald-900">Correção de Prova:</strong> O Quick Sort <mark class="highlight-red">NÃO é estável</mark> e seu pior caso é <mark class="highlight-red">O(n²)</mark> (ocorre quando o pivô divide o vetor de forma extremamente desequilibrada).
+                    </div>
+                </div>
+
+                <!-- Trap 2 -->
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Afirmativa Falsa Frequente</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-2">
+                        <mark class="highlight-red">"O Selection Sort reduz seu tempo de execução para O(n) quando o vetor já se encontra totalmente ordenado."</mark>
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2.5 rounded-r text-xs sm:text-sm text-slate-800">
+                        <strong class="text-emerald-900">Correção de Prova:</strong> FALSO! O Selection Sort é <mark class="highlight-red">NÃO adaptativo</mark>. Ele realiza sempre todas as comparações do laço aninhado, mantendo <mark class="highlight-red">Θ(n²)</mark> mesmo no melhor caso. Quem atinge O(n) no melhor caso é o <strong>Insertion Sort</strong> e o <strong>Bubble Sort com flag</strong>.
+                    </div>
+                </div>
+
+                <!-- Trap 3 -->
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Afirmativa Falsa Frequente</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-2">
+                        <mark class="highlight-red">"A Busca Binária pode ser aplicada diretamente em qualquer Lista Encadeada mantendo a complexidade O(log n)."</mark>
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2.5 rounded-r text-xs sm:text-sm text-slate-800">
+                        <strong class="text-emerald-900">Correção de Prova:</strong> FALSO! Em listas encadeadas não há acesso aleatório O(1) pelo índice do elemento do meio. A busca pelo elemento central exige percorrer os ponteiros linearmente, fazendo o tempo total degradar para <mark class="highlight-red">O(n)</mark>.
+                    </div>
+                </div>
+
+                <!-- Trap 4 -->
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Afirmativa Falsa Frequente</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-2">
+                        <mark class="highlight-red">"O Merge Sort opera sem qualquer alocação de memória auxiliar (in-place)."</mark>
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2.5 rounded-r text-xs sm:text-sm text-slate-800">
+                        <strong class="text-emerald-900">Correção de Prova:</strong> FALSO! O Merge Sort clássico necessita de um vetor auxiliar de tamanho <mark class="highlight-red">O(n)</mark> para realizar a fusão/intercalação dos sub-vetores.
+                    </div>
+                </div>
+
+                <!-- Trap 5 (Novo) -->
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Afirmativa Falsa Frequente</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-2">
+                        <mark class="highlight-red">"Dizer que o Merge Sort é O(n³) está matematicamente errado na definição da Notação Big-O."</mark>
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2.5 rounded-r text-xs sm:text-sm text-slate-800">
+                        <strong class="text-emerald-900">Correção de Prova:</strong> FALSO! Na definição rigorosa, Big-O denota um <mark class="highlight-yellow">limite superior</mark>. Se um algoritmo é $O(n \log n)$, ele TAMBÉM é $O(n^2)$ e $O(n^3)$. No entanto, a forma **assintoticamente justa** (tight bound) é denotada por <mark class="highlight-blue">$\Theta(n \log n)$</mark>. Preste atenção se a banca pergunta sobre um limite válido ($O$) ou a complexidade assintótica justa ($\Theta$).
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: MNEMÔNICOS -->
+        <section class="mb-12">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs">5</span>
+                <h2 class="text-xl font-bold text-slate-900">Mnemônicos para o Dia da Prova</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                <!-- Mnemônico Estáveis -->
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-lg font-black bg-emerald-600 text-white px-2 py-0.5 rounded">B - I - M</span>
+                        <h3 class="font-bold text-emerald-950 text-base">Algoritmos ESTÁVEIS</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-900">
+                        <strong>B</strong>ubble Sort • <strong>I</strong>nsertion Sort • <strong>M</strong>erge Sort
+                    </p>
+                    <span class="text-[11px] text-emerald-700 mt-2 block italic">
+                        Preservam a ordem relativa de elementos com chaves iguais.
+                    </span>
+                </div>
+
+                <!-- Mnemônico Não Estáveis -->
+                <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-lg font-black bg-rose-600 text-white px-2 py-0.5 rounded">S - Q - H</span>
+                        <h3 class="font-bold text-rose-950 text-base">Algoritmos NÃO ESTÁVEIS</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-rose-900">
+                        <strong>S</strong>election Sort • <strong>Q</strong>uick Sort • <strong>H</strong>eap Sort
+                    </p>
+                    <span class="text-[11px] text-rose-700 mt-2 block italic">
+                        Podem alterar a ordem original de elementos iguais durante as trocas.
+                    </span>
+                </div>
+
+                <!-- Mnemônico Quadrativos -->
+                <div class="bg-slate-100 border border-slate-300 p-4 rounded-xl">
+                    <h3 class="font-bold text-slate-900 text-sm mb-1">
+                        Sempre Quadrativos $\Theta(n^2)$ em TODOS os casos:
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        <mark class="highlight-yellow">Selection Sort</mark> (número de comparações fixas: $\frac{n(n-1)}{2}$).
+                    </p>
+                </div>
+
+                <!-- Mnemônico Logarítmicos -->
+                <div class="bg-slate-100 border border-slate-300 p-4 rounded-xl">
+                    <h3 class="font-bold text-slate-900 text-sm mb-1">
+                        Sempre Logarítmicos $\Theta(n \log_2 n)$ em TODOS os casos:
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        <mark class="highlight-blue">Merge Sort</mark> (garantia determinística de tempo).
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- BOTÃO PARA QUESTÕES AO FINAL DA PÁGINA -->
+        <section class="border-t border-slate-200 pt-8 pb-4 text-center">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Pronto para testar seus conhecimentos?</h3>
+            <p class="text-sm text-slate-600 mb-6 max-w-xl mx-auto">
+                Acesse o módulo interativo de questões no formato da FAURGS para fixar as pegadinhas e garantir seus pontos na prova.
+            </p>
+            
+            <a href="questoes13.html" id="btnQuestoes" class="inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base px-8 py-4 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i class="fa-solid fa-list-check text-xl"></i>
+                <span>Ir para Questões da FAURGS →</span>
+            </a>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4">
+            <p>Material de Estudo de Alta Retenção — Concurso IF-SC (Banca FAURGS) — Cargo EBTT Informática</p>
+        </div>
+    </footer>
+
+    <script>
+        // Função para atualizar a fonte do player de áudio dinamicamente
+        function updateAudioSource() {
+            var input = document.getElementById('audioUrlInput');
+            var audioPlayer = document.getElementById('audioPlayer');
+            var mp3Source = document.getElementById('mp3Source');
+            var currentLabel = document.getElementById('currentAudioLabel');
+
+            var newUrl = input.value.trim();
+
+            if (newUrl) {
+                mp3Source.src = newUrl;
+                audioPlayer.load();
+                currentLabel.textContent = newUrl.split('/').pop() || newUrl;
+            }
+        }
+
+        // Adiciona atalho para apertar Enter no input
+        document.getElementById('audioUrlInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                updateAudioSource();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Completo: Transações e Propriedades ACID (FAURGS / IFSC)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        mark {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-green {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-purple {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-slate-900 pb-16">
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        
+        <!-- Header Card -->
+        <header class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 tracking-wide uppercase">
+                    Foco Completo: IFSC / Banca FAURGS
+                </span>
+                <span class="text-xs text-slate-500 font-medium">
+                    Professor EBTT - Informática (Teoria + Pegadinhas)
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Guia Definitivo de Memorização: Transações e Propriedades ACID
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Resumo 100% abrangente cobrindo TCL, Matriz ACID, Isolamento ANSI SQL, Arquitetura de Recuperação (WAL, UNDO/REDO, Steal/No-Force, Checkpoints) e Controle de Concorrência (2PL, Locks, MVCC).
+            </p>
+        </header>
+
+        <!-- Audio Player Block -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Audio-Aula de Revisão (MP3)</h2>
+                    <p class="text-xs text-slate-500">Ouça a explanação dos tópicos enquanto acompanha o resumo técnico</p>
+                </div>
+            </div>
+
+            <!-- Standard Audio Player -->
+            <div class="mt-2 mb-4">
+                <audio id="audioPlayer" controls class="w-full rounded-lg bg-slate-100 p-1">
+                    <source id="audioSource" src="audio17.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+
+            <!-- Easy Path Selector for Local Usage -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 text-slate-600">
+                    <span class="font-semibold text-slate-700">Arquivo Atual:</span>
+                    <span id="currentAudioName" class="font-mono bg-white px-2 py-1 rounded border border-slate-200 text-blue-600">
+                        audio17.mp3
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <input type="text" id="audioPathInput" placeholder="Digite o caminho do MP3..." 
+                           class="w-full sm:w-64 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <button onclick="updateAudioSource()" 
+                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors whitespace-nowrap">
+                        Carregar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1 -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-sm">1</span>
+                Conceitos Fundamentais, Estados e Linguagem TCL
+            </h2>
+
+            <div class="space-y-6 text-sm sm:text-base leading-relaxed text-slate-700">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2">Unidade Lógica de Trabalho (ULT) e Diagrama de Estados</h3>
+                    <p class="mb-3">
+                        Uma <strong class="text-slate-900">Transação</strong> é uma sequência atômica de operações de leitura (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">read</code>) e escrita (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">write</code>) que transforma o banco de dados de um <mark>estado consistente para outro estado consistente</mark>.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1">1. Ativa (Active)</span>
+                            Estado inicial da transação; permanece aqui enquanto executa instruções SQL normais.
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1">2. Parcialmente Efetivada</span>
+                            Após a execução do último comando, porém com alterações ainda em <mark>memória volátil (buffer)</mark>.
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1">3. Efetivada (Committed)</span>
+                            Dados persistidos <mark class="highlight-green">permanentemente em disco</mark>. Transação concluída com sucesso.
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-900 block mb-1">4. Falhada / Abortada</span>
+                            Ocorre devido a falhas de hardware, erros de código ou violação de restrições. Requer <mark class="highlight-red">ROLLBACK</mark>.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <h3 class="text-base font-bold text-slate-900 mb-3">Sintaxe e Comandos da Transaction Control Language (TCL)</h3>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-blue-700">BEGIN TRANSACTION / START TRANSACTION</code>: Inicia explicitamente o bloco transacional.
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-green-700">COMMIT</code>: Consolida todas as alterações no banco de dados e <mark>libera os bloqueios (locks)</mark> mantidos pelas tabelas/linhas.
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-red-700">ROLLBACK</code>: Anula totalmente as alterações realizadas desde o início da transação ou até o início implícito.
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-amber-700">SAVEPOINT &lt;nome&gt;</code>: Define um marcador intermediário no histórico da transação.
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-amber-800">ROLLBACK TO SAVEPOINT &lt;nome&gt;</code>: Desfaz apenas as operações posteriores ao marcador. <mark class="highlight-red">NÃO encerra a transação</mark> (a transação permanece ativa!).
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-purple-700">COMMIT AND CHAIN / ROLLBACK AND CHAIN</code>: Finaliza a transação corrente e <mark class="highlight-purple">inicia imediatamente uma nova transação</mark> com as mesmas configurações de isolamento.
+                        </p>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-mono font-bold text-slate-800">Autocommit</code>: Parâmetro do SGBD que, quando ativado (<code class="font-mono">ON</code>), trata cada comando DML (<code class="font-mono">INSERT/UPDATE/DELETE</code>) individual como um <mark>COMMIT automático instantâneo</mark>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: ACID Matrix -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-sm">2</span>
+                Matriz Core das Propriedades ACID e Mecanismos Internos
+            </h2>
+
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                Tabela de correspondência completa. Note que não há necessidade de rolar lateralmente, garantindo leitura perfeita em qualquer dispositivo:
+            </p>
+
+            <!-- Responsive Table with Fixed Widths and Word Break -->
+            <div class="w-full my-4 border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left border-collapse table-fixed text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                            <th class="p-2 sm:p-3 font-bold w-[18%] break-words">Propriedade</th>
+                            <th class="p-2 sm:p-3 font-bold w-[7%] text-center break-words">Sigla</th>
+                            <th class="p-2 sm:p-3 font-bold w-[22%] break-words">Princípio Clave</th>
+                            <th class="p-2 sm:p-3 font-bold w-[25%] break-words">Módulo Responsável no SGBD</th>
+                            <th class="p-2 sm:p-3 font-bold w-[28%] break-words">Técnica / Mecanismo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Atomicidade</td>
+                            <td class="p-2 sm:p-3 text-center font-extrabold text-blue-600 break-words">A</td>
+                            <td class="p-2 sm:p-3 break-words"><mark class="highlight-blue">"Tudo ou Nada"</mark></td>
+                            <td class="p-2 sm:p-3 break-words">Gerenciador de Recuperação <i>(Recovery Manager)</i></td>
+                            <td class="p-2 sm:p-3 break-words">Log de Transações, imagens de antes <i>(Before-Image)</i> e operações de <mark>UNDO</mark>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Consistência</td>
+                            <td class="p-2 sm:p-3 text-center font-extrabold text-blue-600 break-words">C</td>
+                            <td class="p-2 sm:p-3 break-words"><mark>Preservação de Invariantes</mark></td>
+                            <td class="p-2 sm:p-3 break-words">Subsistema de Integridade + Programador/Aplicação</td>
+                            <td class="p-2 sm:p-3 break-words">Restrições SQL (PK, FK, CHECK, UNIQUE), Triggers e Regras de Negócio.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Isolamento</td>
+                            <td class="p-2 sm:p-3 text-center font-extrabold text-blue-600 break-words">I</td>
+                            <td class="p-2 sm:p-3 break-words"><mark>Independência de Execução</mark></td>
+                            <td class="p-2 sm:p-3 break-words">Gerenciador de Controle de Concorrência</td>
+                            <td class="p-2 sm:p-3 break-words">Travas de Bloqueio <i>(Locks)</i>, Protocolo <mark>2PL</mark> (Two-Phase Locking) e <mark>MVCC</mark>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">Durabilidade</td>
+                            <td class="p-2 sm:p-3 text-center font-extrabold text-blue-600 break-words">D</td>
+                            <td class="p-2 sm:p-3 break-words"><mark class="highlight-green">Persistência Permanente</mark></td>
+                            <td class="p-2 sm:p-3 break-words">Gerenciador de Recuperação + Subsistema de E/S</td>
+                            <td class="p-2 sm:p-3 break-words">Protocolo <mark>Write-Ahead Logging (WAL)</mark>, imagens de depois <i>(After-Image)</i> e operações <mark>REDO</mark>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 3: Isolation Levels and Anomalies -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-sm">3</span>
+                Níveis de Isolamento ANSI SQL e Anomalias Concorrentes
+            </h2>
+
+            <h3 class="text-base font-bold text-slate-900 mb-3">Tabela de Mapeamento ANSI/ISO SQL-92</h3>
+            
+            <div class="w-full mb-6 border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left border-collapse table-fixed text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                            <th class="p-2 sm:p-3 font-bold w-[30%] break-words">Nível de Isolamento</th>
+                            <th class="p-2 sm:p-3 font-bold w-[23%] text-center break-words">Leitura Suja<br><span class="font-normal text-[10px] text-slate-500">(Dirty Read)</span></th>
+                            <th class="p-2 sm:p-3 font-bold w-[23%] text-center break-words">Leitura Não-Repetível<br><span class="font-normal text-[10px] text-slate-500">(Non-Repeatable Read)</span></th>
+                            <th class="p-2 sm:p-3 font-bold w-[24%] text-center break-words">Leitura Fantasma<br><span class="font-normal text-[10px] text-slate-500">(Phantom Read)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">READ UNCOMMITTED</td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">READ COMMITTED</td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">REPEATABLE READ</td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-red inline-block text-[11px] sm:text-xs">Ocorre</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 sm:p-3 font-bold text-slate-900 break-words">SERIALIZABLE</td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                            <td class="p-2 sm:p-3 text-center break-words"><span class="highlight-green inline-block text-[11px] sm:text-xs">Protegido</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Conceito Técnico Exato de Cada Anomalia</h3>
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900">Leitura Suja (Dirty Read):</strong> T1 lê uma linha modificada por T2. T2 emite um <mark class="highlight-red">ROLLBACK</mark>. O dado lido por T1 nunca existiu oficialmente no banco de dados.
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900">Leitura Não-Repetível (Unrepeatable Read):</strong> T1 lê uma linha. T2 executa um <mark class="highlight-blue">UPDATE</mark> ou <mark class="highlight-blue">DELETE</mark> nessa mesma linha e faz <code class="font-mono">COMMIT</code>. T1 relê a mesma linha e encontra valores modificados ou a ausência da linha.
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900">Leitura Fantasma (Phantom Read):</strong> T1 executa uma consulta com cláusula de faixa (ex: <code class="font-mono">WHERE salario > 5000</code>). T2 realiza um <mark class="highlight-blue">INSERT</mark> de uma nova linha atendendo à condição e faz <code class="font-mono">COMMIT</code>. T1 reexecuta a mesma consulta e obtém um conjunto de linhas diferente ("linhas fantasmas").
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900">Atualização Perdida (Lost Update):</strong> T1 e T2 leem a mesma linha. Ambas alteram o valor com base na leitura inicial. T2 faz <code class="font-mono">COMMIT</code> sobrescrevendo a alteração efetuada por T1 sem o conhecimento de T1.
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900">Write Skew (Desvio de Escrita):</strong> Anomalia avançada típica de <mark>Snapshot Isolation (MVCC)</mark>. Ocorre quando duas transações leem dados sobrepostos, tomam decisões baseadas na premissa lida e atualizam dados disjuntos, violando uma regra global de consistência.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Architecture, Recovery & Concurrency -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-sm">4</span>
+                Arquitetura Interna: WAL, Recuperação, Gerenciamento de Buffer e Bloqueios
+            </h2>
+
+            <div class="space-y-5 text-xs sm:text-sm text-slate-700">
+                
+                <!-- WAL Box -->
+                <div class="p-4 bg-amber-50/70 border border-amber-200 rounded-xl">
+                    <h3 class="font-bold text-amber-900 text-base mb-2">As 2 Regras Fundamentais do Protocolo Write-Ahead Logging (WAL)</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-amber-950">
+                        <li>
+                            <mark class="bg-amber-200 text-amber-900">O registro de Log (Undo/Before-state) DEVE ser gravado em disco ANTES</mark> que a página de dados modificada em memória volátil seja gravada no armazenamento físico.
+                        </li>
+                        <li>
+                            <mark class="bg-amber-200 text-amber-900">O registro do log de confirmação (COMMIT log) DEVE ser persistido em disco ANTES</mark> que a instrução <code class="font-mono">COMMIT</code> responda sucesso à aplicação.
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- UNDO vs REDO -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="font-bold text-red-700 block text-base mb-1">Mecanismo UNDO (Desfazer)</span>
+                        <p class="leading-relaxed">
+                            Aplica os registros do log para reverter alterações efetuadas por transações que estavam <mark class="highlight-red">ATIVAS (não confirmadas)</mark> no instante da queda do sistema.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="font-bold text-green-700 block text-base mb-1">Mecanismo REDO (Refazer)</span>
+                        <p class="leading-relaxed">
+                            Reaplica alterações do log para transações <mark class="highlight-green">COMMITTED (confirmadas)</mark>, cujos dados em memória ainda não tinham sido fisicamente descarregados em disco no momento da falha.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Checkpoints & Buffer Policies -->
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-base">Gerenciamento de Buffer e Pontos de Checagem (Checkpoints)</h3>
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-900">Checkpoint (Ponto de Checagem):</strong> Operação periódica que força a gravação em disco de todas as páginas modificadas no buffer e insere uma marca de sincronia no log. Seu propósito principal é <mark>reduzir o tempo de recuperação</mark> após falhas, evitando a leitura de todo o histórico do log desde o início.
+                    </p>
+                    <div class="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <span class="font-bold text-slate-900 block">Política STEAL vs NO-STEAL:</span>
+                            <mark>STEAL</mark> permite que páginas com modificações de transações não confirmadas sejam gravadas em disco (exige UNDO). <mark>NO-STEAL</mark> proíbe isso.
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-900 block">Política FORCE vs NO-FORCE:</span>
+                            <mark>FORCE</mark> obriga o descarregamento das páginas de dados no disco antes do COMMIT. <mark>NO-FORCE</mark> não exige gravação imediata de dados (usa REDO log).
+                        </div>
+                    </div>
+                    <div class="p-2 bg-blue-50 border border-blue-200 rounded-lg font-semibold text-blue-900 text-xs">
+                        💡 Padrão dos SGBDs Modernos: Combinação <mark class="highlight-blue">STEAL / NO-FORCE</mark> (máximo desempenho com suporte total a UNDO/REDO via WAL).
+                    </div>
+                </div>
+
+                <!-- 2PL & Locking -->
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <h3 class="font-bold text-slate-900 text-base">Bloqueio em Duas Fases (2PL - Two-Phase Locking)</h3>
+                    <p class="leading-relaxed">
+                        O protocolo 2PL garante matematicamente a <mark>Serializabilidade</mark> dividindo a execução do bloqueio em duas fases distintas:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Fase de Crescimento (Growing Phase):</strong> Adquire travas de bloqueio, mas <mark class="highlight-red">NÃO pode liberar NENHUMA trava</mark>.</li>
+                        <li><strong>Fase de Encolhimento (Shrinking Phase):</strong> Libera travas de bloqueio, mas <mark class="highlight-red">NÃO pode adquirir NENHUMA nova trava</mark>.</li>
+                        <li><strong>Strict 2PL (2PL Estrito):</strong> Mantém todas as travas exclusivas (X-locks) adquiridas até o momento do <code class="font-mono">COMMIT</code> ou <code class="font-mono">ROLLBACK</code>, o que <mark class="highlight-green">impede o Rollback em Cascata</mark>.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 5: FAURGS Anti-Trap Checklist -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-sm">5</span>
+                Checklist Anti-Pegadinhas FAURGS (Pontos de Acerto Certo)
+            </h2>
+
+            <div class="space-y-4 text-xs sm:text-sm">
+                
+                <!-- Item 1 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">1. Significado das Letras da Sigla ACID</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Conceitual</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> A FAURGS troca "Isolamento" por "Integridade" na sigla ACID.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: I = ISOLAMENTO. A integridade do banco é o objetivo principal da Consistência.
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">2. Rollback em Cascata (Cascading Rollback)</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Concorrência</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Dizer que o desfazimento de uma transação força o cancelamento automático de outras transações concorrentes.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: FALSO. SGBDs modernos usam protocolos estritos (ex: Strict 2PL) que eliminam aborações em cascata. O ROLLBACK afeta estritamente a própria transação.
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">3. ROLLBACK TO SAVEPOINT Encerra a Transação?</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Linguagem TCL</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Afirmar que recuar para um Savepoint efetiva a transação até aquele ponto e fecha o bloco.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: FALSO. O recuo desfaz apenas os comandos pós-Savepoint. A transação continua ATIVA e requer obrigatoriamente um COMMIT ou ROLLBACK posterior.
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">4. Ordem de Escrita no Protocolo WAL</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Arquitetura</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Inverter a sequência e afirmar que as páginas de dados podem ser salvas em disco antes do log.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: O Log em disco SEMPRE precede a gravação dos dados no disco.
+                    </div>
+                </div>
+
+                <!-- Item 5 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">5. Restrições Adiadas (Deferred Constraints) e COMMIT</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Integridade</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Dizer que a falha em restrições verificadas no COMMIT permite gravar os dados em estado pendente.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: O descumprimento de restrições no COMMIT força o SGBD a ABORTAR e efetuar ROLLBACK imediato da transação.
+                    </div>
+                </div>
+
+                <!-- Item 6 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">6. Abrangência da Leitura Fantasma</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">ANSI SQL</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Afirmar que REPEATABLE READ previne a Leitura Fantasma segundo o padrão ANSI SQL-92.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: No padrão ANSI, a Leitura Fantasma é permitida no nível REPEATABLE READ. APENAS o nível SERIALIZABLE garante proteção total contra Leitura Fantasma.
+                    </div>
+                </div>
+
+                <!-- Item 7 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">7. Política de Buffer STEAL / NO-FORCE</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Gerenciamento de Memória</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Afirmar que a política NO-FORCE exige a descaracterização do log de REDO.
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: A política NO-FORCE é a razão direta pela qual o REDO Log é obrigatório (pois dados confirmados podem não estar no disco ainda).
+                    </div>
+                </div>
+
+                <!-- Item 8 -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">8. Protocolo 2PL Evita Deadlocks?</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Concorrência</span>
+                    </div>
+                    <p class="text-slate-600 mb-2">
+                        <strong>A Armadilha:</strong> Afirmar que o uso de Bloqueio em Duas Fases (2PL) impede a ocorrência de impasses (Deadlocks).
+                    </p>
+                    <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg font-semibold text-emerald-900">
+                        ⚡ Regra de Ouro: FALSO. O 2PL garante Serializabilidade, mas NÃO evita Deadlocks! SGBDs usam detecção por grafo de espera (Wait-For Graph) ou algoritmos como Wait-Die e Wound-Wait.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Bottom Action Button -->
+        <div class="pt-4 text-center">
+            <a href="questoes17.html" 
+               class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl shadow-md transition-all hover:shadow-lg focus:ring-4 focus:ring-blue-300">
+                <span>Ir para Questões</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </a>
+            <p class="text-xs text-slate-500 mt-2">Navegar para o módulo de simulados (questoes.html)</p>
+        </div>
+
+    </div>
+
+    <!-- JavaScript block -->
+    <script>
+        function updateAudioSource() {
+            var input = document.getElementById('audioPathInput');
+            var audioPlayer = document.getElementById('audioPlayer');
+            var audioSource = document.getElementById('audioSource');
+            var currentAudioName = document.getElementById('currentAudioName');
+
+            if (input && input.value.trim() !== "") {
+                var newPath = input.value.trim();
+                audioSource.src = newPath;
+                currentAudioName.textContent = newPath;
+                audioPlayer.load();
+                audioPlayer.play().catch(function(error) {
+                    console.log("Aguardando interação do usuário para reproduzir o áudio.");
+                });
+            }
+        }
+    </script>
+</body>
+</html>

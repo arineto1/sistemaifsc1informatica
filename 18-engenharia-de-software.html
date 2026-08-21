@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preparatório IFSC - Engenharia de Software (FAURGS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        paper: '#ffffff',
+                        darkText: '#0f172a',
+                        subText: '#334155',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* High contrast text markers for quick visual scanning */
+        mark.hl-yellow {
+            background-color: #fef08a;
+            color: #713f12;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.hl-green {
+            background-color: #dcfce7;
+            color: #14532d;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.hl-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        mark.hl-blue {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        .faurgs-badge {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Table styling ensuring strict text wrapping and zero horizontal scroll on any display */
+        .responsive-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .responsive-table th, .responsive-table td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            white-space: normal;
+        }
+    </style>
+</head>
+<body class="bg-white text-darkText min-h-screen flex flex-col justify-between antialiased">
+
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-brand-700 text-white flex items-center justify-center font-black text-xl shadow-sm">
+                    IF
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Preparatório IFSC - Professor EBTT</h1>
+                    <p class="text-xs text-slate-500 font-medium">Banca FAURGS • Engenharia de Software (Resumo Completo)</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <a href="questoes.html" class="text-xs sm:text-sm font-semibold bg-brand-50 text-brand-800 border border-brand-200 hover:bg-brand-100 px-3.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-brand-600"></i> Ir para Questões
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 flex-grow w-full space-y-8">
+
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center shadow-xs">
+                        <i class="fa-solid fa-headphones text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reprodutor de Áudio da Aula MP3</h2>
+                        <p class="text-xs text-slate-500">Acompanhe a leitura por áudio para fixação por repetição espaçada</p>
+                    </div>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 bg-slate-200 text-slate-700 rounded-full flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-audio text-slate-500"></i>
+                    <span id="audio-filename-display">audio18.mp3</span>
+                </span>
+            </div>
+
+            <!-- Native Player & Dynamic Controls -->
+            <div class="space-y-3">
+                <audio id="main-audio-player" class="w-full h-11 focus:outline-none rounded-lg" controls preload="metadata">
+                    <source id="audio-source" src="audio18.mp3" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio HTML5.
+                </audio>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-white p-3 rounded-xl border border-slate-200">
+                    <div class="flex items-center space-x-2 w-full sm:w-auto flex-1">
+                        <label for="audio-input-path" class="font-bold text-slate-700 whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-link text-slate-400"></i> Caminho do MP3:
+                        </label>
+                        <input type="text" id="audio-input-path" value="audio18.mp3" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none text-slate-800 bg-slate-50 font-mono" placeholder="Nome do arquivo na pasta (ex: audio18.mp3)">
+                        <button onclick="updateAudioSource()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shadow-xs">
+                            Carregar
+                        </button>
+                    </div>
+
+                    <div class="flex items-center space-x-1 justify-end w-full sm:w-auto">
+                        <span class="text-slate-500 font-semibold mr-1">Velocidade:</span>
+                        <button onclick="setAudioSpeed(1.0)" class="speed-btn px-2.5 py-1 rounded bg-brand-700 text-white font-bold border border-brand-800 transition-colors">1.0x</button>
+                        <button onclick="setAudioSpeed(1.25)" class="speed-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition-colors">1.25x</button>
+                        <button onclick="setAudioSpeed(1.5)" class="speed-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition-colors">1.5x</button>
+                        <button onclick="setAudioSpeed(2.0)" class="speed-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition-colors">2.0x</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="border-b border-slate-200 pb-6 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="faurgs-badge">Concurso Professor EBTT IFSC</span>
+                <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded border border-brand-200">Banca FAURGS</span>
+                <span class="text-xs text-slate-500 font-medium">Edital de Informática / Engenharia de Software</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                Engenharia de Software: Ciclos Tradicionais vs. Ágeis, Scrum e Engenharia de Requisitos
+            </h1>
+            <p class="text-sm sm:text-base text-subText">
+                Aula didática e guia completo de estudo com a íntegra dos conceitos, fundamentação teórica de <strong class="text-slate-900">Ian Sommerville</strong> e <strong class="text-slate-900">Guia Scrum Oficial</strong>, com foco total na eliminação de pegadinhas da banca FAURGS.
+            </p>
+        </section>
+
+        <nav class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-compass text-slate-600"></i> Sumário de Estudo Rápido:
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-medium">
+                <a href="#sec-1" class="bg-white text-slate-700 hover:text-brand-700 hover:border-brand-300 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-colors">1. Definições e Ciclos de Vida</a>
+                <a href="#sec-2" class="bg-white text-slate-700 hover:text-brand-700 hover:border-brand-300 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-colors">2. Framework Scrum (Guia Oficial)</a>
+                <a href="#sec-3" class="bg-white text-slate-700 hover:text-brand-700 hover:border-brand-300 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-colors">3. Requisitos (Sommerville)</a>
+                <a href="#sec-4" class="bg-white text-slate-700 hover:text-brand-700 hover:border-brand-300 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-colors">4. Tabela Comparativa Geral</a>
+                <a href="#sec-5" class="bg-white text-slate-700 hover:text-brand-700 hover:border-brand-300 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-colors">5. Alertas Anti-Pegadinha FAURGS</a>
+            </div>
+        </nav>
+
+        <section id="sec-1" class="space-y-4 pt-2">
+            <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+                <div class="w-7 h-7 rounded-md bg-slate-800 text-white flex items-center justify-center font-bold text-sm">1</div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Engenharia de Software e Ciclos de Vida (Tradicional vs. Ágil)</h2>
+            </div>
+
+            <!-- Full Formal Definitions -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <i class="fa-solid fa-book text-brand-700"></i> Definição Formal de Engenharia de Software (Sommerville & IEEE)
+                </h3>
+                <div class="space-y-2 text-xs sm:text-sm text-subText">
+                    <p>
+                        <strong class="text-slate-900">Segundo o IEEE (Padrão 610.12):</strong> Engenharia de Software é <mark class="hl-yellow">"a aplicação de uma abordagem sistemática, disciplinada e quantificável ao desenvolvimento, operação e manutenção de software"</mark>, isto é, a aplicação da engenharia ao software.
+                    </p>
+                    <p>
+                        <strong class="text-slate-900">Segundo Ian Sommerville:</strong> Trata-se de uma disciplina de engenharia que envolve todos os aspectos da produção de software, desde os estágios iniciais de especificação do sistema até a manutenção após o sistema entrar em uso operacional.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Modelo Cascata detalhado -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-waterfall text-blue-600"></i>
+                        Modelo em Cascata (<span class="italic">Waterfall</span> / Ciclo de Vida Clássico)
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 bg-blue-50 text-blue-800 border border-blue-200 rounded">Plan-Driven / Sequencial</span>
+                </div>
+                
+                <p class="text-xs sm:text-sm text-subText">
+                    O modelo em Cascata é o exemplo clássico de um processo <mark class="hl-yellow">dirigido a planos (plan-driven)</mark>. Nele, todas as atividades do processo são planejadas e estimadas antes de iniciar a execução.
+                </p>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                    <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">Fases Sequenciais Estritas de Sommerville:</span>
+                    <ol class="list-decimal list-inside text-xs sm:text-sm text-subText space-y-1 font-medium">
+                        <li><strong class="text-slate-900">Análise e Definição de Requisitos:</strong> Levantamento, formalização e congelamento do documento de requisitos com o cliente (<span class="italic">sign-off</span>).</li>
+                        <li><strong class="text-slate-900">Projeto do Sistema e de Software (Design):</strong> Definição da arquitetura e estrutura de componentes do software.</li>
+                        <li><strong class="text-slate-900">Implementação e Teste Unitário:</strong> Tradução do projeto em código e validação individual de programas/módulos.</li>
+                        <li><strong class="text-slate-900">Integração e Teste do Sistema:</strong> Junção das unidades de código e verificação da conformidade com os requisitos do sistema.</li>
+                        <li><strong class="text-slate-900">Operação e Manutenção:</strong> Instalação em ambiente real e correção de erros descobertos no uso.</li>
+                    </ol>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-blue-50/50 border border-blue-200 rounded-lg space-y-1">
+                        <strong class="text-blue-950 font-bold block">Quando a FAURGS considera ADEQUADO:</strong>
+                        <p class="text-subText">Sistemas críticos de grande porte (aeroespaciais, médicos, infraestrutura de defesa) onde os requisitos são <mark class="hl-blue">amplamente conhecidos, estáveis e não sofrerão alterações</mark> ao longo de anos de desenvolvimento.</p>
+                    </div>
+                    <div class="p-3 bg-red-50/50 border border-red-200 rounded-lg space-y-1">
+                        <strong class="text-red-950 font-bold block">Principal Fragilidade de Prova:</strong>
+                        <p class="text-subText"><mark class="hl-red">Inflexibilidade em responder a mudanças</mark>. A transição entre fases exige documentos formais e aprovações. Alterar um requisito durante a fase de testes tem um custo financeiro e de retrabalho altíssimo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abordagens Iterativas e Incrementais + Manifesto Ágil -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-spin text-brand-700"></i>
+                        Abordagens Iterativas e Incrementais (Ágeis)
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 bg-brand-50 text-brand-800 border border-brand-200 rounded">Empirismo / Adaptação</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-subText">
+                    Diferente da abordagem em Cascata, os processos ágeis intercalam concorrentemente as atividades de <mark class="hl-green">especificação, desenvolvimento e validação</mark>, reduzindo o tempo para obter feedback do cliente.
+                </p>
+
+                <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <h4 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-cubes text-emerald-600"></i> Desenvolvimento Incremental
+                        </h4>
+                        <p class="text-subText">O software é fatiado em <mark class="hl-green">incrementos funcionais</mark>. Cada incremento implementa um conjunto de funcionalidades utilizáveis entregues ao cliente.</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <h4 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right text-blue-600"></i> Desenvolvimento Iterativo
+                        </h4>
+                        <p class="text-subText"><mark class="hl-blue">Refinamento evolutivo</mark> de componentes existentes. A cada ciclo (iteração), a qualidade e abrangência do software são aprimoradas com base no uso real.</p>
+                    </div>
+                </div>
+
+                <!-- Manifesto Agil na Integra -->
+                <div class="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2">
+                    <div class="font-bold text-emerald-950 text-xs sm:text-sm uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-scroll text-emerald-700"></i> Os 4 Valores Fundamentais do Manifesto Ágil (2001)
+                    </div>
+                    <ul class="text-xs sm:text-sm text-emerald-950 space-y-1.5 font-medium">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 1. <mark class="hl-green">Indivíduos e interações</mark> mais que processos e ferramentas.</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 2. <mark class="hl-green">Software em funcionamento</mark> mais que documentação abrangente.</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 3. <mark class="hl-green">Colaboração com o cliente</mark> mais que negociação de contratos.</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 4. <mark class="hl-green">Responder a mudanças</mark> mais que seguir um plano.</li>
+                    </ul>
+                    <p class="text-[11px] text-emerald-800 italic pt-1">
+                        *Regra de Ouro FAURGS: Mesmo havendo valor nos itens da direita, valoriza-se MAIS os itens da esquerda. O Manifesto Ágil NÃO proíbe documentação ou planejamento!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-2" class="space-y-4 pt-2">
+            <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+                <div class="w-7 h-7 rounded-md bg-slate-800 text-white flex items-center justify-center font-bold text-sm">2</div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Framework Scrum: Regras Oficiais do Guia Scrum (2020)</h2>
+            </div>
+
+            <!-- Base Teorica e Pilares -->
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs sm:text-sm text-subText">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span class="font-bold text-slate-900">Base Filosófica: Controle Empírico de Processos (Empirismo) + Pensamento Enxuto (Lean)</span>
+                    <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-bold">Schwaber & Sutherland</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2 pt-1 text-center font-bold">
+                    <div class="bg-white p-2 border border-slate-200 rounded shadow-2xs text-slate-900">
+                        1. Transparência
+                    </div>
+                    <div class="bg-white p-2 border border-slate-200 rounded shadow-2xs text-slate-900">
+                        2. Inspeção
+                    </div>
+                    <div class="bg-white p-2 border border-slate-200 rounded shadow-2xs text-slate-900">
+                        3. Adaptação
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 italic pt-1">
+                    Os 5 Valores do Scrum para sustentação dos pilares: <strong class="text-slate-800">Compromisso, Foco, Abertura, Respeito e Coragem</strong>.
+                </p>
+            </div>
+
+            <!-- Os 3 Papéis Oficiais -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2 flex flex-wrap justify-between items-center gap-2">
+                    <span>Os 3 Papéis Exclusivos do Time Scrum</span>
+                    <span class="text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-0.5 rounded border border-brand-200">Não existe Gerente de Projetos!</span>
+                </h3>
+
+                <div class="grid md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <!-- PO -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+                            <i class="fa-solid fa-user-gear text-amber-600"></i> Product Owner (PO)
+                        </div>
+                        <ul class="space-y-1.5 text-subText">
+                            <li>• Responsável por <mark class="hl-yellow">maximizar o valor do produto</mark>.</li>
+                            <li>• <strong class="text-slate-900">Único dono e gestor</strong> do Product Backlog (criação, ordenação e clareza dos itens).</li>
+                            <li>• Única pessoa com autoridade para <mark class="hl-red">cancelar uma Sprint</mark> se o Sprint Goal ficar obsoleto.</li>
+                        </ul>
+                    </div>
+
+                    <!-- SM -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+                            <i class="fa-solid fa-user-shield text-blue-600"></i> Scrum Master
+                        </div>
+                        <ul class="space-y-1.5 text-subText">
+                            <li>• <mark class="hl-blue">Líder que serve</mark> (Líder-servidor) e facilitador do framework.</li>
+                            <li>• Responsável por <mark class="hl-yellow">remover impedimentos</mark> que travam o trabalho do time.</li>
+                            <li>• Garante a eficácia do Time Scrum e a correta aplicação das regras.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Devs -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+                            <i class="fa-solid fa-code text-emerald-600"></i> Desenvolvedores
+                        </div>
+                        <ul class="space-y-1.5 text-subText">
+                            <li>• Profissionais <mark class="hl-green">multidisciplinares e auto-gerenciáveis</mark>.</li>
+                            <li>• Criam o plano para a Sprint (Sprint Backlog) e garantem a qualidade (Definition of Done).</li>
+                            <li>• Estimam o esforço dos itens e executam o trabalho técnico.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Os 5 Eventos Oficiais e Timeboxes -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+                    Os 5 Eventos Oficiais e seus Timeboxes (para Sprints de 1 Mês)
+                </h3>
+
+                <div class="space-y-2.5 text-xs sm:text-sm text-subText">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <strong class="text-slate-900">1. Sprint:</strong> Evento contêiner com duração fixa de <mark class="hl-yellow">até 1 mês</mark>. Uma nova Sprint se inicia imediatamente após o término da anterior.
+                        </div>
+                        <span class="text-[11px] font-bold text-red-800 bg-red-50 border border-red-200 px-2 py-0.5 rounded">Regra: Nenhuma mudança que comprometa o Sprint Goal é permitida!</span>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <strong class="text-slate-900">2. Sprint Planning (Planejamento):</strong> Timebox de <mark class="hl-blue">máximo 8 horas</mark>. Responde a 3 perguntas: 1) Por que a Sprint é valiosa? 2) O que pode ser feito? 3) Como o trabalho selecionado será realizado?
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <strong class="text-slate-900">3. Daily Scrum (Reunião Diária):</strong> Timebox de <mark class="hl-yellow">máximo 15 minutos</mark>, realizada diariamente, <strong class="text-slate-900">feita exclusivamente pelos Desenvolvedores</strong> para inspecionar o progresso em direção ao Sprint Goal.
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <strong class="text-slate-900">4. Sprint Review (Revisão da Sprint):</strong> Timebox de <mark class="hl-blue">máximo 4 horas</mark>. Inspeção do incremento com os <span class="italic">stakeholders</span> para demonstrar o trabalho "Pronto" e adaptar o Product Backlog.
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <strong class="text-slate-900">5. Sprint Retrospective (Retrospectiva):</strong> Timebox de <mark class="hl-green">máximo 3 horas</mark>. Inspeção interna do próprio Time Scrum (pessoas, relacionamentos, processos e ferramentas) para planejar <mark class="hl-green">melhorias de qualidade e eficiência</mark>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Os 3 Artefatos e seus 3 Compromissos Oficiais -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+                    Os 3 Artefatos e Seus Respectivos Compromissos (Guia Scrum 2020)
+                </h3>
+
+                <div class="grid sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">1. Product Backlog</div>
+                        <div class="text-xs text-brand-800 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded font-semibold inline-block">
+                            Compromisso: Meta do Produto (<span class="italic">Product Goal</span>)
+                        </div>
+                        <p class="text-xs text-subText">Lista ordenada e dinâmica de tudo o que é necessário para melhorar o produto.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">2. Sprint Backlog</div>
+                        <div class="text-xs text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded font-semibold inline-block">
+                            Compromisso: Meta da Sprint (<span class="italic">Sprint Goal</span>)
+                        </div>
+                        <p class="text-xs text-subText">Composto pelo Sprint Goal (por quê), itens selecionados (o quê) e plano de ação (como).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">3. Incremento</div>
+                        <div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-semibold inline-block">
+                            Compromisso: Definição de Pronto (<span class="italic">Definition of Done</span>)
+                        </div>
+                        <p class="text-xs text-subText">Soma de todos os itens do backlog concluídos na Sprint que atendem rigorosamente ao padrão de qualidade (DoD).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-3" class="space-y-4 pt-2">
+            <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+                <div class="w-7 h-7 rounded-md bg-slate-800 text-white flex items-center justify-center font-bold text-sm">3</div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Engenharia de Requisitos: Classificação de Sommerville</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-subText">
+                Questões da FAURGS cobram com frequência a diferenciação exata entre requisitos funcionais e não-funcionais, além da taxonomia de requisitos não-funcionais de Sommerville.
+            </p>
+
+            <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <!-- RF -->
+                <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-2">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-2">
+                        <i class="fa-solid fa-gears text-blue-600"></i> Requisitos Funcionais (RF)
+                    </h3>
+                    <p class="text-subText">
+                        Declarações de <mark class="hl-blue">serviços, funções ou comportamentos</mark> que o sistema deve executar ativamente. Descrevem o que o sistema deve fazer em resposta a entradas específicas.
+                    </p>
+                    <div class="bg-blue-50/60 p-2.5 rounded-lg text-xs text-blue-950 border border-blue-100 space-y-1">
+                        <strong class="block font-bold">Exemplos Clássicos de Prova:</strong>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            <li>"O sistema deve emitir relatório de notas em PDF."</li>
+                            <li>"Permitir o cadastro e autenticação de alunos."</li>
+                            <li>"Calcular automaticamente o coeficiente de rendimento."</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- RNF -->
+                <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-2">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i> Requisitos Não-Funcionais (RNF)
+                    </h3>
+                    <p class="text-subText">
+                        Descrevem <mark class="hl-green">restrições, propriedades de qualidade ou padrões</mark> impostos aos serviços oferecidos ou ao próprio processo de desenvolvimento.
+                    </p>
+                    <div class="bg-emerald-50/60 p-2.5 rounded-lg text-xs text-emerald-950 border border-emerald-100 space-y-1">
+                        <strong class="block font-bold">Exemplos Clássicos de Prova:</strong>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            <li>"A busca deve retornar resultados em menos de 2 segundos."</li>
+                            <li>"A comunicação deve ser criptografada via HTTPS/TLS."</li>
+                            <li>"O sistema deve ser desenvolvido na linguagem Java 17."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sommerville Non-Functional Classification -->
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs sm:text-sm">
+                <span class="font-bold text-slate-900 uppercase tracking-wide text-xs block border-b border-slate-200 pb-1">
+                    Taxonomia dos Requisitos Não-Funcionais (Sommerville)
+                </span>
+                <div class="grid sm:grid-cols-3 gap-3 pt-1 text-subText">
+                    <div class="bg-white p-3 border border-slate-200 rounded-lg space-y-1">
+                        <strong class="text-slate-900 block font-bold">1. Requisitos do Produto:</strong>
+                        <span>Especificam o comportamento do produto (ex: velocidade de execução, memória necessária, usabilidade e confiabilidade).</span>
+                    </div>
+                    <div class="bg-white p-3 border border-slate-200 rounded-lg space-y-1">
+                        <strong class="text-slate-900 block font-bold">2. Requisitos Organizacionais:</strong>
+                        <span>Derivados de políticas e procedimentos da organização (ex: padrões de programação utilizados, linguagem obrigatória, métodos de projeto).</span>
+                    </div>
+                    <div class="bg-white p-3 border border-slate-200 rounded-lg space-y-1">
+                        <strong class="text-slate-900 block font-bold">3. Requisitos Externos:</strong>
+                        <span>Derivados de fatores externos ao sistema e à organização (ex: legislação, conformidade com LGPD, requisitos éticos e de interoperabilidade).</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-4" class="space-y-4 pt-2">
+            <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+                <div class="w-7 h-7 rounded-md bg-slate-800 text-white flex items-center justify-center font-bold text-sm">4</div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Tabela Comparativa Geral de Memorização Rápida</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600">
+                Esta tabela foi formatada para exibição inteira na tela sem necessidade de rolagem horizontal, sintetizando os principais tópicos cobrados em questões objetivas.
+            </p>
+
+            <div class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                <table class="responsive-table text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-800 text-white border-b border-slate-700">
+                            <th class="p-2.5 sm:p-3 font-bold w-1/4 border-r border-slate-700">Dimensão</th>
+                            <th class="p-2.5 sm:p-3 font-bold w-3/8 border-r border-slate-700 bg-slate-900/40">Modelo Cascata (Waterfall)</th>
+                            <th class="p-2.5 sm:p-3 font-bold w-3/8 bg-brand-900/80">Framework Scrum (Ágil)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-800">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Paradigma</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Dirigido a Planos (<span class="italic font-semibold text-blue-900">Plan-Driven</span>)</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Empírico (<span class="italic font-semibold text-emerald-900">Iterativo e Incremental</span>)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Gestão de Requisitos</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Definidos, congelados e aprovados formalmente no início.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Gerenciados em um <mark class="hl-green">Product Backlog</mark> dinâmico e prioritário.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Mudanças de Escopo</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200"><mark class="hl-red">Evitadas</mark>; exigem renegociação contratual e alto custo.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Bem-vindas no backlog; <mark class="hl-yellow">bloqueadas na Sprint ativa</mark>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Documentação</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Extensiva, formal e obrigatória para passagem de fase.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Apenas a essencial; prioridade para software funcional.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Entrega de Valor</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Tardia e única ao final de todo o ciclo de projeto.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Incrementos utilizáveis ao término de cada Sprint.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Liderança / Gestão</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Gerente de Projetos centralizador e autocrático.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20"><mark class="hl-yellow">Sem Gerente de Projetos</mark>: PO, Scrum Master e Devs.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 sm:p-3 font-bold text-slate-900 bg-slate-50 border-r border-slate-200">Testes e Validação</td>
+                            <td class="p-2.5 sm:p-3 border-r border-slate-200">Realizados em fase própria no final do projeto.</td>
+                            <td class="p-2.5 sm:p-3 bg-emerald-50/20">Contínuos durante a Sprint conforme a Definição de Pronto.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sec-5" class="space-y-4 pt-2">
+            <div class="flex items-center space-x-2 border-b border-slate-200 pb-2">
+                <div class="w-7 h-7 rounded-md bg-amber-600 text-white flex items-center justify-center font-bold text-sm">5</div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Alertas Anti-Pegadinha FAURGS (Análise de Provas EBTT)</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600">
+                A banca FAURGS costuma formular itens objetivos com sutilezas conceituais para induzir o candidato ao erro. Decore os 6 alertas abaixo:
+            </p>
+
+            <div class="grid gap-3 text-xs sm:text-sm">
+
+                <!-- Trap 1 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 1: Papel do PO vs. Scrum Master</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Alta Incidência</span>
+                    </div>
+                    <p class="text-amber-950">
+                        A banca afirma que o <span class="italic">Product Owner</span> conduz a Daily Scrum ou remove os impedimentos da equipe. <mark class="hl-red">ERRADO!</mark> A facilitação de eventos e a remoção de impedimentos operacionais são atribuições exclusivas do <strong class="text-slate-900">Scrum Master</strong>. O PO foca no valor do produto e no Backlog.
+                    </p>
+                </div>
+
+                <!-- Trap 2 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 2: Alterações de Escopo na Sprint</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Regra de Ouro</span>
+                    </div>
+                    <p class="text-amber-950">
+                        A banca sugere que qualquer mudança pode ser inserida arbitrariamente no meio da Sprint por ser um método ágil. <mark class="hl-red">ERRADO!</mark> Mudanças que comprometam a <strong class="text-slate-900">Meta da Sprint (Sprint Goal)</strong> são <mark class="hl-yellow">proibidas durante a Sprint</mark>.
+                    </p>
+                </div>
+
+                <!-- Trap 3 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 3: Confusão entre Scrum e XP (Extreme Programming)</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Técnica vs. Gestão</span>
+                    </div>
+                    <p class="text-amber-950">
+                        A banca atribui ao Scrum a obrigatoriedade de práticas como <span class="italic">Programação em Pares (Pair Programming)</span>, <span class="italic">TDD (Test-Driven Development)</span> ou <span class="italic">Refatoração Contínua</span>. <mark class="hl-red">ERRADO!</mark> Essas práticas pertencem ao <strong class="text-slate-900">XP (Extreme Programming)</strong>. O Scrum é um framework gerencial ágnostico.
+                    </p>
+                </div>
+
+                <!-- Trap 4 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 4: Desqualificação Absoluta do Cascata</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Literal Sommerville</span>
+                    </div>
+                    <p class="text-amber-950">
+                        A banca coloca como incorreto dizer que o Cascata tem utilidade. <mark class="hl-red">CUIDADO!</mark> A FAURGS considera <strong class="text-emerald-900 bg-emerald-100 px-1 py-0.5 rounded">CORRETO</strong> afirmar que o Cascata é adequado para <mark class="hl-yellow">sistemas críticos e estáveis de grande porte</mark>, cuja arquitetura exija especificações completas antes da codificação.
+                    </p>
+                </div>
+
+                <!-- Trap 5 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 5: Propriedade do Sprint Backlog</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Guia Scrum</span>
+                    </div>
+                    <p class="text-amber-950">
+                        A banca afirma que o Product Owner é o dono do Sprint Backlog. <mark class="hl-red">ERRADO!</mark> O Product Owner é dono exclusivo do <strong class="text-slate-900">Product Backlog</strong>. O <strong class="text-slate-900">Sprint Backlog</strong> pertence e é gerenciado exclusivamente pelos <mark class="hl-green">Desenvolvedores</mark>.
+                    </p>
+                </div>
+
+                <!-- Trap 6 -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-1">
+                    <div class="flex items-center justify-between font-extrabold text-amber-900 uppercase tracking-wide">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Pegadinha 6: Sprint Review vs. Sprint Retrospective</span>
+                        <span class="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded">Diferença de Foco</span>
+                    </div>
+                    <p class="text-amber-950">
+                        Confundir os alvos da Review e Retrospective. A <strong class="text-slate-900">Sprint Review</strong> avalia o <mark class="hl-blue">INCREMENTO / PRODUTO</mark> com os clientes/stakeholders. A <strong class="text-slate-900">Sprint Retrospective</strong> avalia a <mark class="hl-green">EQUIPE / PROCESSO</mark> internamente para melhoria contínua.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="questoes-btn" class="pt-6 border-t border-slate-200">
+            <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-md">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand-600 text-white mb-1">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                </div>
+                
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Pronto para testar seus conhecimentos?</h2>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+                    Acesse o módulo de questões objetivas para praticar a aplicação prática dos conceitos do modelo Cascata, regras do Scrum e alertas da banca FAURGS.
+                </p>
+
+                <div class="pt-2">
+                    <a href="questoes18.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm sm:text-base rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 border border-brand-500">
+                        <i class="fa-solid fa-file-pen text-lg"></i>
+                        <span>Acessar Questões de Fixação (questoes.html)</span>
+                        <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    O link direciona diretamente ao arquivo <code class="text-brand-300 bg-slate-800 px-1.5 py-0.5 rounded font-mono">questoes.html</code>.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 mt-10">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-3">
+            <div>
+                <strong>Material Preparatório Concurso IFSC</strong> • Banca FAURGS (Professor EBTT - Informática)
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-slate-800 transition-colors flex items-center gap-1 font-semibold">
+                    <i class="fa-solid fa-arrow-up"></i> Voltar ao topo
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dynamically update audio player src attribute
+        function updateAudioSource() {
+            const inputPath = document.getElementById('audio-input-path').value.trim();
+            const audioPlayer = document.getElementById('main-audio-player');
+            const audioSource = document.getElementById('audio-source');
+            const displaySpan = document.getElementById('audio-filename-display');
+
+            if (inputPath) {
+                audioSource.src = inputPath;
+                displaySpan.textContent = inputPath.split('/').pop() || inputPath;
+                audioPlayer.load();
+            }
+        }
+
+        // Adjust audio playback speed rate dynamically
+        function setAudioSpeed(speed) {
+            const audioPlayer = document.getElementById('main-audio-player');
+            audioPlayer.playbackRate = speed;
+
+            const buttons = document.querySelectorAll('.speed-btn');
+            buttons.forEach(btn => {
+                if (parseFloat(btn.textContent) === speed) {
+                    btn.classList.add('bg-brand-700', 'text-white', 'border-brand-800');
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                } else {
+                    btn.classList.remove('bg-brand-700', 'text-white', 'border-brand-800');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
