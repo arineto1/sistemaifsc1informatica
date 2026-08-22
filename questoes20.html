@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado FAURGS - Arquitetura Web, Serviços REST e JSON</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Google: Inter para leitura confortável e JetBrains Mono para código -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        readingBg: '#F9FAFB', // Fundo claro e macio
+                        paperBg: '#FFFFFF',   // Fundo dos cartões
+                        textDark: '#1E293B',  // Texto escuro suave (Slate 800)
+                        textMuted: '#64748B', // Texto secundário (Slate 500)
+                        brandBlue: '#2563EB', // Azul sutil de destaque
+                        accentGreen: '#15803D',
+                        accentRed: '#B91C1C',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+        }
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar para melhor estética de leitura */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-readingBg text-textDark min-h-screen flex flex-col justify-between">
+
+    <!-- Header Superior Fixo com Progresso -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-blue-200">
+                    Banca FAURGS
+                </span>
+                <h1 class="text-sm md:text-base font-bold text-slate-800 truncate">
+                    Simulado: Arquitetura Web REST & JSON
+                </h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-xs text-slate-500 font-medium hidden sm:block">
+                    Respondidas: <span id="answered-count" class="text-blue-600 font-bold">0</span>/10
+                </div>
+                <button id="btn-submit-top" onclick="finishQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs md:text-sm px-4 py-2 rounded-lg transition-all shadow-sm">
+                    Finalizar Simulado
+                </button>
+            </div>
+        </div>
+        <!-- Barra de progresso visual -->
+        <div class="w-full bg-slate-100 h-1">
+            <div id="progress-bar" class="bg-blue-600 h-1 w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 flex-grow w-full">
+        
+        <!-- Banner Introdutório do Simulado -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-900 mb-2">
+                Simulado Preparatório - 10 Questões Extensas
+            </h2>
+            <p class="text-slate-600 text-sm leading-relaxed">
+                Este simulado contém exatamente as 10 questões formuladas no padrão da banca FAURGS. Selecione as alternativas correspondentes e clique em <strong>"Finalizar Simulado"</strong> no topo ou no fim da página para visualizar sua pontuação, gabarito oficial e resolução comentada detalhada mantida na mesma página.
+            </p>
+        </div>
+
+        <!-- Painel de Resultados (Oculto inicialmente) -->
+        <div id="results-panel" class="hidden mb-8 p-6 bg-white border-2 border-blue-500 rounded-2xl shadow-md transition-all">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Resultado do Simulado</span>
+                    <h3 class="text-2xl font-extrabold text-slate-900" id="score-title">Sua Pontuação</h3>
+                    <p class="text-slate-600 text-sm mt-1" id="score-subtitle">Confira seu aproveitamento e revise as resoluções abaixo.</p>
+                </div>
+                <div class="flex items-center space-x-3 bg-slate-50 px-6 py-4 rounded-xl border border-slate-200">
+                    <div class="text-center">
+                        <div class="text-3xl font-black text-blue-600" id="score-number">0 / 10</div>
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide" id="score-percentage">0% de acerto</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros para o gabarito comentado -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span class="text-slate-600 font-medium">Filtrar questões na página:</span>
+                <div class="flex gap-2">
+                    <button onclick="filterQuestions('all')" class="filter-btn active px-3 py-1.5 rounded-lg border text-xs font-medium bg-blue-50 border-blue-200 text-blue-700">
+                        Todas (10)
+                    </button>
+                    <button onclick="filterQuestions('correct')" class="filter-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                        Corretas
+                    </button>
+                    <button onclick="filterQuestions('incorrect')" class="filter-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                        Incorretas
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Container das Questões -->
+        <div id="questions-container" class="space-y-8">
+            <!-- As questões serão injetadas via JavaScript -->
+        </div>
+
+        <!-- Botão de Ação Inferior -->
+        <div class="mt-10 mb-12 flex flex-col sm:flex-row items-center justify-between bg-white border border-slate-200 p-6 rounded-xl shadow-sm gap-4">
+            <div>
+                <h4 class="font-bold text-slate-800">Concluiu a resolução?</h4>
+                <p class="text-xs text-slate-500">Envie suas respostas para revelar a nota e as explicações detalhadas.</p>
+            </div>
+            <button id="btn-submit-bottom" onclick="finishQuiz()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-xl transition-all shadow">
+                Finalizar Simulado
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>Simulado FAURGS - Arquitetura Web, Serviços REST e Formato JSON.</p>
+            <p class="mt-1">Interface otimizada para leitura de longa duração e estudo focado.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dados do Simulado (Exatamente as 10 questões originais do documento)
+        const quizData = [
+            {
+                id: 1,
+                title: "Questão 01",
+                topic: "Modelo Cliente-Servidor e Princípio Stateless no REST",
+                intro: "Em relação aos conceitos fundamentais do modelo cliente-servidor e aos princípios arquiteturais do estilo REST (Representational State Transfer), analise as assertivas abaixo:",
+                statements: [
+                    "I. A arquitetura REST estabelece uma separação clara de responsabilidades entre o cliente e o servidor, o que permite que a interface de usuário evolua de forma independente da lógica de armazenamento e processamento de dados mantida no backend.",
+                    "II. Web services que obedecem ao padrão REST precisam utilizar obrigatoriamente o formato JSON (JavaScript Object Notation) para encapsular os dados de resposta às requisições dos sistemas solicitantes.",
+                    "III. O padrão REST pressupõe que as requisições enviadas por um mesmo sistema solicitante são dependentes entre si, permitindo manter o estado de cada solicitante no servidor durante várias solicitações consecutivas."
+                ],
+                prompt: "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas II." },
+                    { key: "C", text: "Apenas I e III." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "A",
+                resolution: `<strong>Resolução da Questão 01:</strong><br><br>
+                A análise detalhada das assertivas revela os princípios centrais do modelo cliente-servidor e do estilo arquitetural REST:<br><br>
+                • <strong>Assertiva I (CORRETA):</strong> A separação entre cliente e servidor (<em>Client-Server</em>) é uma restrição arquitetural essencial do REST que estabelece o desacoplamento das responsabilidades. Essa independência permite que a interface do usuário seja portada ou alterada em diversas plataformas (como web e mobile) sem interferir na persistência de dados e nas regras de negócio mantidas pelo servidor.<br><br>
+                • <strong>Assertiva II (INCORRETA):</strong> O padrão REST é um estilo arquitetural e não um protocolo ou padrão rigidamente atrelado a um único formato de dados. Os <em>web services</em> RESTful podem transmitir representações de recursos utilizando JSON, XML, HTML, YAML ou texto puro, dependendo da negociação de conteúdo entre o cliente e o servidor. A afirmação de que o uso do JSON é obrigatório é um equívoco conceitual explorado frequentemente em provas da FAURGS.<br><br>
+                • <strong>Assertiva III (INCORRETA):</strong> Uma das restrições fundamentais do REST é a comunicação sem estado (<em>Stateless</em>). O princípio determina que cada requisição do cliente deve conter todas as informações necessárias para que o servidor possa compreendê-la e processá-la, vedando o armazenamento de contexto ou estado da sessão do cliente no servidor entre solicitações consecutivas.<br><br>
+                <strong>Gabarito Oficial: Alternativa A.</strong>`
+            },
+            {
+                id: 2,
+                title: "Questão 02",
+                topic: "Métodos HTTP: Idempotência, Segurança e Mapeamento CRUD",
+                intro: "No âmbito do protocolo HTTP (Hypertext Transfer Protocol), os métodos de requisição possuem semânticas operacionais específicas relativas à manipulação de recursos, à segurança e à idempotência. Considere as seguintes afirmativas sobre os métodos HTTP:",
+                statements: [
+                    "I. Os métodos GET, POST, PUT e DELETE do protocolo de comunicação HTTP são compatíveis com operações CRUD (Create, Read, Update, Delete) para a persistência de dados.",
+                    "II. O método GET é considerado seguro e idempotente, sendo destinado exclusivamente à recuperação de dados de um recurso sem alterar o estado interno do servidor.",
+                    "III. O método PUT é idempotente, o que significa que a execução de múltiplas requisições idênticas deve produzir o mesmo estado no servidor que a execução de uma única requisição.",
+                    "IV. O método DELETE é classificado como não idempotente, uma vez que a primeira execução remove o recurso e as requisições subsequentes resultam em erro de recurso não encontrado."
+                ],
+                prompt: "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I e IV." },
+                    { key: "B", text: "Apenas II e IV." },
+                    { key: "C", text: "Apenas I, II e III." },
+                    { key: "D", text: "Apenas II, III e IV." },
+                    { key: "E", text: "I, II, III e IV." }
+                ],
+                correct: "C",
+                resolution: `<strong>Resolução da Questão 02:</strong><br><br>
+                A avaliação das afirmativas sobre a semântica do protocolo HTTP fundamenta-se nos conceitos de operação, segurança e idempotência:<br><br>
+                • <strong>Afirmativa I (CORRETA):</strong> Existe um mapeamento direto entre os verbos HTTP e as operações CRUD: o método <code>POST</code> corresponde ao <em>Create</em> (criação), o <code>GET</code> corresponde ao <em>Read</em> (consulta), o <code>PUT</code> corresponde ao <em>Update</em> (atualização completa) e o <code>DELETE</code> corresponde ao <em>Delete</em> (remoção).<br><br>
+                • <strong>Afirmativa II (CORRETA):</strong> Métodos seguros são aqueles que não modificam o estado dos recursos no servidor. Métodos idempotentes são aqueles em que a execução repetida de requisições idênticas produz exatamente o mesmo efeito colateral no servidor. O verbo <code>GET</code> cumpre ambos os critérios.<br><br>
+                • <strong>Afirmativa III (CORRETA):</strong> O verbo <code>PUT</code> é idempotente porque a substituição integral do estado de um recurso por um payload específico produz o mesmo resultado no servidor, independentemente de a requisição ser disparada uma ou múltiplas vezes.<br><br>
+                • <strong>Afirmativa IV (INCORRETA):</strong> O método <code>DELETE</code> é estritamente <strong>idempotente</strong>. A primeira requisição <code>DELETE</code> remove o recurso do servidor; as requisições subsequentes para a mesma URI não alterarão mais o estado da base de dados, permanecendo o recurso no estado de removido. A alteração no código de resposta HTTP (de <code>200/204</code> para <code>404</code>) não afeta a classificação de idempotência, pois esta refere-se exclusivamente aos efeitos colaterais no servidor.<br><br>
+                <strong>Gabarito Oficial: Alternativa C.</strong>`
+            },
+            {
+                id: 3,
+                title: "Questão 03",
+                topic: "Conexões HTTP/1.1 e Comparativo REST vs. SOAP",
+                intro: "Preencha corretamente as lacunas do texto abaixo relativo às características dos protocolos e padrões de comunicação web.<br><br><em>\"O protocolo HTTP/1.1 possui o conceito de conexão ____________, no qual o servidor mantém a conexão TCP aberta após enviar a resposta a uma mensagem de requisição para buscar um determinado objeto. Em um serviço web estilo ____________, um cliente pode enviar uma solicitação ____________ padrão para um serviço da web e receber um documento XML ou JSON apropriado como resposta. No serviço web baseado em ____________ típico, um cliente envia de forma transparente um documento XML como um pedido para um serviço web, que retorna outro documento XML como resposta.\"</em>",
+                statements: [],
+                prompt: "Assinale a alternativa que preenche correta e respectivamente as lacunas do texto acima.",
+                options: [
+                    { key: "A", text: "não persistente – REST – HTTP – SOAP" },
+                    { key: "B", text: "persistente – REST – HTTP – SOAP" },
+                    { key: "C", text: "persistente – SOAP – XML – REST" },
+                    { key: "D", text: "não persistente – SOAP – HTML – REST" },
+                    { key: "E", text: "assíncrona – REST – HTML – SOAP" }
+                ],
+                correct: "B",
+                resolution: `<strong>Resolução da Questão 03:</strong><br><br>
+                A questão aborda a evolução do protocolo HTTP e a terminologia que distingue arquiteturas REST de SOAP:<br><br>
+                • <strong>1ª Lacuna (persistente):</strong> A partir da especificação HTTP/1.1, as conexões passaram a ser persistentes por padrão (<em>keep-alive</em>), mantendo a conexão TCP subjacente aberta para o envio de múltiplas requisições e respostas em sequência, eliminando o custo de handshake repetido exigido pelas conexões não persistentes do HTTP/1.0.<br><br>
+                • <strong>2ª e 3ª Lacunas (REST / HTTP):</strong> No REST, o cliente realiza solicitações HTTP padronizadas apontadas para URIs que identificam recursos, recebendo representações que variam entre XML e JSON.<br><br>
+                • <strong>4ª Lacuna (SOAP):</strong> O SOAP (<em>Simple Object Access Protocol</em>) é um protocolo formal que exige o encapsulamento de pedidos e respostas exclusivamente em documentos XML estruturados (envelopes SOAP).<br><br>
+                <strong>Gabarito Oficial: Alternativa B.</strong>`
+            },
+            {
+                id: 4,
+                title: "Questão 04",
+                topic: "Classificação das Faixas de Códigos de Resposta HTTP",
+                intro: "Os códigos de status do protocolo HTTP informam o resultado do processamento de uma requisição pelo servidor e estão organizados em faixas numéricas de três dígitos. Associe a faixa de código de resposta apresentada na Coluna 01 com a sua respetiva definição operacional listada na Coluna 02.<br><br>" +
+                       "<div class='overflow-x-auto my-3'><table class='w-full text-xs md:text-sm border-collapse border border-slate-200'>" +
+                       "<thead><tr class='bg-slate-100'><th class='border border-slate-200 p-2 text-left'>Coluna 01 (Faixas)</th><th class='border border-slate-200 p-2 text-left'>Coluna 02 (Definições)</th></tr></thead>" +
+                       "<tbody>" +
+                       "<tr><td class='border border-slate-200 p-2 font-semibold'>1. Faixa 2xx</td><td class='border border-slate-200 p-2'>( &nbsp; ) Indica que ocorreu um erro no processamento da solicitação do lado do servidor.</td></tr>" +
+                       "<tr><td class='border border-slate-200 p-2 font-semibold'>2. Faixa 3xx</td><td class='border border-slate-200 p-2'>( &nbsp; ) Indica que a requisição foi recebida, compreendida e aceita com sucesso pelo servidor.</td></tr>" +
+                       "<tr><td class='border border-slate-200 p-2 font-semibold'>3. Faixa 4xx</td><td class='border border-slate-200 p-2'>( &nbsp; ) Indica que a requisição contém erro de sintaxe ou não pode ser atendida devido a uma falha do cliente.</td></tr>" +
+                       "<tr><td class='border border-slate-200 p-2 font-semibold'>4. Faixa 5xx</td><td class='border border-slate-200 p-2'>( &nbsp; ) Indica que ações adicionais devem ser tomadas pelo cliente para concluir a requisição.</td></tr>" +
+                       "</tbody></table></div>",
+                statements: [],
+                prompt: "A sequência correta de preenchimento dos parênteses, de cima para baixo, é:",
+                options: [
+                    { key: "A", text: "4 – 1 – 3 – 2" },
+                    { key: "B", text: "3 – 2 – 4 – 1" },
+                    { key: "C", text: "4 – 2 – 1 – 3" },
+                    { key: "D", text: "1 – 4 – 3 – 2" },
+                    { key: "E", text: "3 – 1 – 2 – 4" }
+                ],
+                correct: "A",
+                resolution: `<strong>Resolução da Questão 04:</strong><br><br>
+                A classificação das faixas numéricas dos códigos de resposta HTTP é normatizada pela RFC 7231:<br><br>
+                • <strong>1º Parêntese (4 - Faixa 5xx):</strong> Erros do Servidor. Sinaliza que a requisição foi recebida adequadamente, mas o servidor encontrou uma falha interna que o impediu de concluir o processamento.<br><br>
+                • <strong>2º Parêntese (1 - Faixa 2xx):</strong> Sucesso. Indica que a solicitação do cliente foi recebida, entendida, processada e aceita com êxito pelo servidor.<br><br>
+                • <strong>3º Parêntese (3 - Faixa 4xx):</strong> Erros do Cliente. Indica que a requisição falhou devido a um erro na própria solicitação emitida pelo solicitante, como parâmetros malformados, falta de autenticação ou busca por recursos inexistentes.<br><br>
+                • <strong>4º Parêntese (2 - Faixa 3xx):</strong> Redirecionamento. Informa que a solicitação exige ações adicionais do agente do usuário, como o redirecionamento automático para uma nova URI.<br><br>
+                A sequência correta é <strong>4 – 1 – 3 – 2</strong>.<br><br>
+                <strong>Gabarito Oficial: Alternativa A.</strong>`
+            },
+            {
+                id: 5,
+                title: "Questão 05",
+                topic: "Mapeamento de Códigos de Status HTTP em APIs RESTful",
+                intro: "Considere uma API RESTful desenvolvida para um sistema hospitalar. Durante a interação de um cliente web com o servidor, ocorrem dois cenários operacionais distintos:<br><br>1. O cliente envia uma requisição <code>POST</code> com dados válidos para cadastrar um novo paciente, e o recurso é gravado no banco de dados com sucesso.<br>2. O cliente envia uma requisição <code>GET</code> para buscar os dados de um paciente informando um identificador numérico que não existe na base de dados.",
+                statements: [],
+                prompt: "De acordo com as boas práticas das especificações HTTP e REST, os códigos de status de resposta que o servidor deve retornar para os cenários 1 e 2 são, respectivamente:",
+                options: [
+                    { key: "A", text: "200 OK e 500 Internal Server Error" },
+                    { key: "B", text: "201 Created e 404 Not Found" },
+                    { key: "C", text: "202 Accepted e 403 Forbidden" },
+                    { key: "D", text: "204 No Content e 400 Bad Request" },
+                    { key: "E", text: "201 Created e 502 Bad Gateway" }
+                ],
+                correct: "B",
+                resolution: `<strong>Resolução da Questão 05:</strong><br><br>
+                A aplicação dos códigos de status HTTP em cenários RESTful deve refletir precisamente o resultado da operação:<br><br>
+                • <strong>Cenário 1:</strong> O cliente envia dados via <code>POST</code> e o servidor cria com êxito um novo registro. O código HTTP correto para sinalizar a criação efetuada de um recurso é o <strong>201 Created</strong>, devendo o servidor retornar também o cabeçalho <code>Location</code> contendo a URI do novo recurso gerado.<br><br>
+                • <strong>Cenário 2:</strong> O cliente solicita a recuperação de um recurso via <code>GET</code>, mas informa um identificador não localizado na base do sistema. O código correto para indicar a ausência do recurso solicitado sob a URI informada é o <strong>404 Not Found</strong>.<br><br>
+                O retorno de <code>500 Internal Server Error</code> seria inadequado para o cenário 2, pois a ausência de um registro no banco não constitui um defeito de infraestrutura do servidor.<br><br>
+                <strong>Gabarito Oficial: Alternativa B.</strong>`
+            },
+            {
+                id: 6,
+                title: "Questão 06",
+                topic: "Especificação de Sintaxe e Tipos Válidos em JSON (RFC 8259)",
+                intro: "Com base na estrutura e nas especificações do formato JSON (JavaScript Object Notation), utilizado para o intercâmbio de dados em aplicações web, analise as afirmações a seguir:",
+                statements: [
+                    "I. O formato JSON exige que as chaves (nomes dos atributos) em um objeto sejam obrigatoriamente delimitadas por aspas duplas (\").",
+                    "II. A especificação oficial do JSON aceita nativamente os tipos de dados String, Number, Object, Array, Boolean e null.",
+                    "III. O formato JSON permite a inserção de comentários de código delimitados por // ou por /* */ para documentação interna da estrutura."
+                ],
+                prompt: "Quais estão corretas?",
+                options: [
+                    { key: "A", text: "Apenas I." },
+                    { key: "B", text: "Apenas III." },
+                    { key: "C", text: "Apenas I e II." },
+                    { key: "D", text: "Apenas II e III." },
+                    { key: "E", text: "I, II e III." }
+                ],
+                correct: "C",
+                resolution: `<strong>Resolução da Questão 06:</strong><br><br>
+                A análise da sintaxe e das regras formais da especificação JSON (RFC 8259) revela os seguintes pontos:<br><br>
+                • <strong>Afirmação I (CORRETA):</strong> No JSON, os nomes de todas as propriedades (chaves) em um objeto devem obrigatoriamente estar envolvidos por aspas duplas (<code>"</code>). Aspas simples ou chaves não citadas são sintaticamente inválidas no padrão.<br><br>
+                • <strong>Afirmação II (CORRETA):</strong> A especificação reconhece exclusivamente seis tipos primitivos e estruturais de dados: String, Number, Object, Array, Boolean e <code>null</code>.<br><br>
+                • <strong>Afirmação III (INCORRETA):</strong> O padrão JSON <strong>não suporta comentários</strong> de nenhuma espécie. A inclusão de marcadores como <code>//</code> ou <code>/* */</code> causa erros em analisadores (<em>parsers</em>) conformes com a especificação técnica.<br><br>
+                <strong>Gabarito Oficial: Alternativa C.</strong>`
+            },
+            {
+                id: 7,
+                title: "Questão 07",
+                topic: "Validação Sintática de Documentos JSON",
+                intro: "A correta sintaxe do formato JSON é indispensável para garantir a interpretação de mensagens transmitidas entre clientes e servidores em arquiteturas RESTful. Assinale a alternativa que apresenta um documento JSON estritamente VÁLIDO segundo a especificação padrão (RFC 8259):",
+                statements: [],
+                prompt: "",
+                options: [
+                    { key: "A", text: "<code class='code-block bg-slate-100 px-1 py-0.5 rounded text-xs'>{ 'codigo': 10, 'descricao': 'Serviço A' }</code>" },
+                    { key: "B", text: "<code class='code-block bg-slate-100 px-1 py-0.5 rounded text-xs'>{ \"id\": 101, \"ativo\": True, \"valor\": 45.90 }</code>" },
+                    { key: "C", text: "<code class='code-block bg-slate-100 px-1 py-0.5 rounded text-xs'>{ \"usuario\": \"admin\", \"permissoes\": [\"ler\", \"escrever\",] }</code>" },
+                    { key: "D", text: "<code class='code-block bg-slate-100 px-1 py-0.5 rounded text-xs'>{ \"identificador\": 505, \"status\": \"ativo\", \"observacao\": null }</code>" },
+                    { key: "E", text: "<code class='code-block bg-slate-100 px-1 py-0.5 rounded text-xs'>{ \"id\": 200, \"nome\": \"Consulta\", \"data\": undefined }</code>" }
+                ],
+                correct: "D",
+                resolution: `<strong>Resolução da Questão 07:</strong><br><br>
+                A validação sintática das alternativas segundo as normas do padrão JSON (RFC 8259) demonstra que:<br><br>
+                • <strong>Alternativa A (INVÁLIDA):</strong> Utiliza aspas simples (<code>'codigo'</code>), desrespeitando a obrigatoriedade de aspas duplas.<br><br>
+                • <strong>Alternativa B (INVÁLIDA):</strong> Grafa o booleano com a letra inicial maiúscula (<code>True</code>), quando o padrão exige letras minúsculas (<code>true</code>).<br><br>
+                • <strong>Alternativa C (INVÁLIDA):</strong> Contém uma vírgula sobrando no final do array (<code>"escrever",]</code>), falha conhecida como <em>trailing comma</em>.<br><br>
+                • <strong>Alternativa D (VÁLIDA):</strong> Apresenta todas as chaves envolvidas por aspas duplas, valores do tipo string delimitados por aspas duplas, valor numérico simples e o tipo especial <code>null</code> sem aspas nem vírgulas sobressalentes.<br><br>
+                • <strong>Alternativa E (INVÁLIDA):</strong> O tipo <code>undefined</code> não pertence à especificação do JSON.<br><br>
+                <strong>Gabarito Oficial: Alternativa D.</strong>`
+            },
+            {
+                id: 8,
+                title: "Questão 08",
+                topic: "Distinções Arquiteturais e Estruturais entre REST e SOAP",
+                intro: "A arquitetura de software para sistemas distribuídos contempla diferentes padrões para a implementação de web services, destacando-se as abordagens REST e SOAP. Em relação às comparações entre esses dois padrões, assinale a alternativa CORRETA:",
+                statements: [],
+                prompt: "",
+                options: [
+                    { key: "A", text: "O SOAP é um protocolo formal baseado em mensagens XML encapsuladas em envelopes, enquanto o REST é um estilo arquitetural que pode utilizar múltiplos formatos de representação, como JSON, XML e HTML." },
+                    { key: "B", text: "A arquitetura REST exige a inclusão do elemento Envelope no corpo de todas as requisições HTTP para definir a estrutura da mensagem." },
+                    { key: "C", text: "O protocolo SOAP utiliza obrigatoriamente e exclusivamente a semântica dos quatro métodos HTTP (GET, POST, PUT e DELETE) para executar suas tarefas." },
+                    { key: "D", text: "O padrão REST não pode ser utilizado sobre o protocolo HTTP, exigindo a implementação do protocolo SMTP para a transferência de recursos." },
+                    { key: "E", text: "O REST é um protocolo rigidamente tipado que impede a utilização de mecanismos de cache nas respostas do servidor." }
+                ],
+                correct: "A",
+                resolution: `<strong>Resolução da Questão 08:</strong><br><br>
+                As diferenças arquiteturais entre os serviços web SOAP e REST alinham-se aos seguintes preceitos:<br><br>
+                • <strong>Alternativa A (CORRETA):</strong> O SOAP é um protocolo rígido que obriga o transporte de mensagens formatadas exclusivamente em XML envolvidas em envelopes estandardizados. Já o REST é um estilo arquitetural que flexibiliza o formato das representações, permitindo o uso amplo de JSON, XML, HTML ou outros formatos.<br><br>
+                • <strong>Alternativa B (INCORRETA):</strong> O elemento <em>Envelope</em> é uma exigência exclusiva do protocolo SOAP.<br><br>
+                • <strong>Alternativa C (INCORRETA):</strong> O SOAP opera de maneira agnóstica aos verbos HTTP, utilizando habitualmente apenas o método <code>POST</code> como canal de transporte sob o qual envia suas chamadas RPC em XML.<br><br>
+                • <strong>Alternativa D (INCORRETA):</strong> O REST é projetado para operar prioritariamente sobre o protocolo HTTP.<br><br>
+                • <strong>Alternativa E (INCORRETA):</strong> O suporte nativo ao <em>cache</em> HTTP é uma das restrições arquiteturais declaradas no modelo REST.<br><br>
+                <strong>Gabarito Oficial: Alternativa A.</strong>`
+            },
+            {
+                id: 9,
+                title: "Questão 09",
+                topic: "Diagnóstico de Erros do Cliente (4xx) e Erros do Servidor (5xx)",
+                intro: "Durante o consumo de uma API RESTful por uma aplicação cliente, ocorreram três falhas distintas no processamento de requisições HTTP:<br><br>1. O cliente enviou uma requisição com corpo em formato JSON contendo erros de sintaxe estrutural.<br>2. O cliente tentou acessar um recurso protegido sem fornecer o token de autenticação no cabeçalho HTTP.<br>3. O servidor de aplicação sofreu uma falha crítica imprevista ao tentar conectar-se com o banco de dados durante o processamento da requisição.",
+                statements: [],
+                prompt: "Assinale a alternativa que apresenta a sequência correta dos códigos de resposta HTTP associados às falhas 1, 2 e 3, respectivamente:",
+                options: [
+                    { key: "A", text: "400 Bad Request – 401 Unauthorized – 500 Internal Server Error" },
+                    { key: "B", text: "401 Unauthorized – 403 Forbidden – 502 Bad Gateway" },
+                    { key: "C", text: "422 Unprocessable Entity – 404 Not Found – 503 Service Unavailable" },
+                    { key: "D", text: "400 Bad Request – 403 Forbidden – 500 Internal Server Error" },
+                    { key: "E", text: "405 Method Not Allowed – 401 Unauthorized – 504 Gateway Timeout" }
+                ],
+                correct: "A",
+                resolution: `<strong>Resolução da Questão 09:</strong><br><br>
+                O diagnóstico das falhas operacionais observadas em chamadas HTTP em APIs RESTful conduz aos seguintes mapeamentos:<br><br>
+                • <strong>Falha 1 (400 Bad Request):</strong> O envio de uma mensagem com corpo malformado ou com erros sintáticos de JSON impede o parser do servidor de processar a solicitação. A falha é de responsabilidade do cliente.<br><br>
+                • <strong>Falha 2 (401 Unauthorized):</strong> A tentativa de consumo de um recurso restrito sem a devida apresentação de credenciais de autenticação constitui um erro do cliente.<br><br>
+                • <strong>Falha 3 (500 Internal Server Error):</strong> Um erro inesperado decorrente da queda de comunicação entre a aplicação e a base de dados representa um defeito interno na infraestrutura do servidor.<br><br>
+                <strong>Gabarito Oficial: Alternativa A.</strong>`
+            },
+            {
+                id: 10,
+                title: "Questão 10",
+                topic: "Modelo de Maturidade REST e Conceito HATEOAS",
+                intro: "O Modelo de Maturidade de Richardson categoriza as aplicações web de acordo com seu nível de conformidade com os princípios REST. O Nível 3 desse modelo estabelece a inclusão de HATEOAS (Hypermedia As The Engine Of Application State).",
+                statements: [],
+                prompt: "Assinale a alternativa que descreve corretamente a aplicação do conceito HATEOAS em serviços RESTful:",
+                options: [
+                    { key: "A", text: "O armazenamento obrigatório do estado da sessão do cliente no servidor através de cookies criptografados." },
+                    { key: "B", text: "O fornecimento de hiperlinks e URIs dinâmicas no corpo das respostas HTTP, permitindo que o cliente descubra e navegue pelos recursos e ações disponíveis a partir do estado atual." },
+                    { key: "C", text: "A utilização obrigatória do protocolo SOAP encapsulado em requisições POST para troca de mensagens estruturadas." },
+                    { key: "D", text: "A limitação das respostas da API exclusivamente a documentos no formato XML enriquecidos com esquemas WSDL." },
+                    { key: "E", text: "O uso de conexões não persistentes que exigem a reautenticação do usuário a cada método HTTP executado." }
+                ],
+                correct: "B",
+                resolution: `<strong>Resolução da Questão 10:</strong><br><br>
+                O conceito de HATEOAS (<em>Hypermedia As The Engine Of Application State</em>) insere-se no Nível 3 do Modelo de Maturidade de Richardson:<br><br>
+                • <strong>Aplicação do HATEOAS (Alternativa B):</strong> A implementação do HATEOAS pressupõe que as respostas enviadas pelo servidor devem incluir não apenas os dados do recurso solicitado, mas também um conjunto de hiperlinks dinâmicos que informam ao cliente quais operações podem ser executadas a partir daquele estado. Essa abordagem desacopla as aplicações clientes, que deixam de necessitar de URIs fixas (<em>hardcoded</em>) e passam a navegar dinamicamente pelas capacidades oferecidas pela API.<br><br>
+                • <strong>Análise das demais:</strong> A alternativa A refere-se à manutenção de sessão (violando o princípio <em>stateless</em>); a C aborda o protocolo SOAP; a D menciona esquemas WSDL; e a E descreve reconexões não persistentes.<br><br>
+                <strong>Gabarito Oficial: Alternativa B.</strong>`
+            }
+        ];
+
+        // Estado do usuário
+        const userAnswers = {};
+        let isSubmitted = false;
+
+        // Renderizar questões ao carregar a página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+        });
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.id = `question-card-${q.id}`;
+                card.className = "question-card bg-paperBg rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm transition-all";
+
+                let statementsHtml = '';
+                if (q.statements && q.statements.length > 0) {
+                    statementsHtml = `
+                        <div class="my-4 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-sm md:text-base leading-relaxed">
+                            ${q.statements.map(s => `<p class="text-slate-800">${s}</p>`).join('')}
+                        </div>
+                    `;
+                }
+
+                let optionsHtml = q.options.map(opt => {
+                    return `
+                        <label id="opt-label-${q.id}-${opt.key}" class="option-label flex items-start p-3.5 md:p-4 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all select-none group">
+                            <input type="radio" name="q${q.id}" value="${opt.key}" onchange="selectOption(${q.id}, '${opt.key}')" class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300">
+                            <span class="ml-3 text-sm md:text-base text-slate-700 group-hover:text-slate-900 leading-relaxed">
+                                <strong class="font-semibold text-slate-900 mr-1">${opt.key})</strong> ${opt.text}
+                            </span>
+                        </label>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">${q.title}</span>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">${q.topic}</span>
+                    </div>
+
+                    <div class="text-sm md:text-base text-slate-800 font-medium leading-relaxed mb-3">
+                        ${q.intro}
+                    </div>
+
+                    ${statementsHtml}
+
+                    ${q.prompt ? `<p class="font-semibold text-slate-900 text-sm md:text-base mb-4 mt-2">${q.prompt}</p>` : ''}
+
+                    <div class="space-y-3 mt-4">
+                        ${optionsHtml}
+                    </div>
+
+                    <!-- Resolução comentada (visível somente após submissão) -->
+                    <div id="resolution-${q.id}" class="hidden mt-6 pt-6 border-t border-slate-200">
+                        <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-5 text-sm md:text-base text-slate-800 leading-relaxed">
+                            ${q.resolution}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(questionId, selectedKey) {
+            if (isSubmitted) return; // Não altera após envio
+
+            userAnswers[questionId] = selectedKey;
+
+            // Atualiza o estilo dos cartões de opção
+            const options = quizData.find(q => q.id === questionId).options;
+            options.forEach(opt => {
+                const label = document.getElementById(`opt-label-${questionId}-${opt.key}`);
+                if (opt.key === selectedKey) {
+                    label.classList.add('bg-blue-50/80', 'border-blue-300', 'ring-1', 'ring-blue-400');
+                    label.classList.remove('border-slate-200');
+                } else {
+                    label.classList.remove('bg-blue-50/80', 'border-blue-300', 'ring-1', 'ring-blue-400');
+                    label.classList.add('border-slate-200');
+                }
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').innerText = answeredCount;
+            const percentage = (answeredCount / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function finishQuiz() {
+            if (isSubmitted) {
+                // Rola suavemente até o resultado se já submetido
+                document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            const total = quizData.length;
+            const answeredCount = Object.keys(userAnswers).length;
+
+            if (answeredCount < total) {
+                // Mensagem inline para responder todas as questões
+                const confirmSubmit = window.confirm(`Você respondeu ${answeredCount} de ${total} questões. Deseja finalizar mesmo assim?`);
+                if (!confirmSubmit) return;
+            }
+
+            isSubmitted = true;
+            let score = 0;
+
+            // Bloquear inputs e avaliar respostas
+            quizData.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const card = document.getElementById(`question-card-${q.id}`);
+                const resolutionBox = document.getElementById(`resolution-${q.id}`);
+
+                // Exibe a resolução para cada questão
+                resolutionBox.classList.remove('hidden');
+
+                const isCorrect = userChoice === q.correct;
+                if (isCorrect) {
+                    score++;
+                    card.classList.add('border-green-300', 'bg-green-50/10');
+                    card.dataset.status = 'correct';
+                } else {
+                    card.classList.add('border-red-300', 'bg-red-50/10');
+                    card.dataset.status = 'incorrect';
+                }
+
+                // Destacar alternativas corretas e incorretas no formulário
+                q.options.forEach(opt => {
+                    const label = document.getElementById(`opt-label-${q.id}-${opt.key}`);
+                    const input = label.querySelector('input');
+                    input.disabled = true;
+
+                    if (opt.key === q.correct) {
+                        // Resposta certa (Destaque Verde)
+                        label.classList.remove('border-slate-200', 'bg-blue-50/80', 'ring-1', 'ring-blue-400');
+                        label.classList.add('bg-green-100/80', 'border-green-500', 'text-green-900', 'font-semibold');
+                        label.insertAdjacentHTML('beforeend', `<span class="ml-auto text-xs bg-green-600 text-white px-2 py-0.5 rounded font-bold">Correta</span>`);
+                    } else if (opt.key === userChoice && userChoice !== q.correct) {
+                        // Escolha errada do usuário (Destaque Vermelho)
+                        label.classList.remove('border-slate-200', 'bg-blue-50/80', 'ring-1', 'ring-blue-400');
+                        label.classList.add('bg-red-100/80', 'border-red-400', 'text-red-900');
+                        label.insertAdjacentHTML('beforeend', `<span class="ml-auto text-xs bg-red-600 text-white px-2 py-0.5 rounded font-bold">Sua Escolha</span>`);
+                    } else {
+                        label.classList.add('opacity-60');
+                    }
+                });
+            });
+
+            // Atualizar Painel de Pontuação
+            const percentage = Math.round((score / total) * 100);
+            document.getElementById('score-number').innerText = `${score} / ${total}`;
+            document.getElementById('score-percentage').innerText = `${percentage}% de aproveitamento`;
+
+            const scoreTitle = document.getElementById('score-title');
+            if (percentage >= 80) {
+                scoreTitle.innerText = "Excelente Desempenho! 🎉";
+            } else if (percentage >= 60) {
+                scoreTitle.innerText = "Bom Trabalho! 👍";
+            } else {
+                scoreTitle.innerText = "Continue Praticando! 📚";
+            }
+
+            // Exibir painel e rolar até ele
+            const resultsPanel = document.getElementById('results-panel');
+            resultsPanel.classList.remove('hidden');
+            resultsPanel.scrollIntoView({ behavior: 'smooth' });
+
+            // Atualiza os botões do topo
+            document.getElementById('btn-submit-top').innerText = "Ver Resultado";
+            document.getElementById('btn-submit-bottom').innerText = "Simulado Finalizado";
+            document.getElementById('btn-submit-bottom').disabled = true;
+            document.getElementById('btn-submit-bottom').classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        function filterQuestions(type) {
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach(card => {
+                if (type === 'all') {
+                    card.classList.remove('hidden');
+                } else if (type === 'correct') {
+                    if (card.dataset.status === 'correct') {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                } else if (type === 'incorrect') {
+                    if (card.dataset.status === 'incorrect') {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Atualiza botões ativos de filtro
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+                btn.classList.add('bg-white', 'border-slate-200', 'text-slate-600');
+            });
+            event.target.classList.remove('bg-white', 'border-slate-200', 'text-slate-600');
+            event.target.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-700');
+        }
+    </script>
+</body>
+</html>

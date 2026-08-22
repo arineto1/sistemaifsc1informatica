@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Completo UML - Concurso IFSC / FAURGS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        /* Tabela 100% responsiva sem scroll horizontal em telas de qualquer tamanho */
+        .responsive-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        .responsive-table th, .responsive-table td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            white-space: normal !important;
+        }
+        mark {
+            background-color: #fef08a;
+            color: #713f12;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        mark.green {
+            background-color: #dcfce7;
+            color: #14532d;
+        }
+        mark.red {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+        }
+        mark.blue {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Header Principal -->
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="bg-blue-800 text-white font-bold text-xs px-2.5 py-1 rounded-md tracking-wide">IFSC / FAURGS</span>
+                <span class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Professor EBTT • Informática</span>
+            </div>
+            <a href="questoes.html" class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-sm">
+                <span>Ir para Questões</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+
+        <!-- Reprodutor de Áudio MP3 -->
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-blue-100 text-blue-800 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Audioaula / Podcast de Revisão Intensiva</h2>
+                        <p class="text-xs text-slate-500">Ouça o resumo completo em áudio com os pontos chaves de UML para o concurso do IFSC</p>
+                    </div>
+                </div>
+                
+                <!-- Controle de Velocidade -->
+                <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 text-xs font-medium text-slate-600">
+                    <span class="px-2 text-slate-400">Velocidade:</span>
+                    <button onclick="setSpeed(1.0)" class="speed-btn px-2 py-1 rounded bg-slate-100 text-slate-900 font-bold" id="speed-1">1.0x</button>
+                    <button onclick="setSpeed(1.25)" class="speed-btn px-2 py-1 rounded hover:bg-slate-100" id="speed-125">1.25x</button>
+                    <button onclick="setSpeed(1.5)" class="speed-btn px-2 py-1 rounded hover:bg-slate-100" id="speed-15">1.5x</button>
+                    <button onclick="setSpeed(2.0)" class="speed-btn px-2 py-1 rounded hover:bg-slate-100" id="speed-2">2.0x</button>
+                </div>
+            </div>
+
+            <!-- Audio HTML5 -->
+            <audio id="mainAudioPlayer" controls class="w-full rounded-lg outline-none">
+                <source id="audioSource" src="audio19.mp3" type="audio/mpeg">
+                Seu navegador não suporta o reprodutor de áudio HTML5.
+            </audio>
+
+            <!-- Configurador de arquivo MP3 -->
+            <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">Arquivo MP3:</span>
+                    <input type="text" id="audioFilePathInput" value="audio19.mp3" class="w-full sm:w-80 px-3 py-1.5 border border-slate-300 rounded-md text-slate-800 bg-white font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="audio19.mp3">
+                    <button onclick="updateAudioSource()" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3 py-1.5 rounded-md transition-colors whitespace-nowrap">Carregar Áudio</button>
+                </div>
+                <span class="text-slate-500 italic">💡 Insira o caminho ou nome do arquivo de áudio presente na mesma pasta.</span>
+            </div>
+        </section>
+
+        <!-- Título do Resumo -->
+        <div class="space-y-3 border-b border-slate-200 pb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Resumo Completo e Exaustivo: Diagramas UML (Casos de Uso e Classes)
+            </h1>
+            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                Material focado em <mark>alta retenção para o concurso IFSC (Banca FAURGS - EBTT Informática)</mark>. Abrange integralmente a taxonomia da UML 2.5, elementos gráficos, visibilidade de membros, distinção rigorosa entre <mark class="green">&lt;&lt;include&gt;&gt;</mark> e <mark class="blue">&lt;&lt;extend&gt;&gt;</mark>, multiplicidades e a lista completa de pegadinhas históricas da banca.
+            </p>
+        </div>
+
+        <!-- SEÇÃO 1 -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-2 border-l-4 border-blue-700 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">1. Taxonomia e Classificação Completa da UML 2.5</h2>
+            </div>
+            
+            <p class="text-slate-700 leading-relaxed text-sm">
+                A UML divide-se estritamente em duas grandes categorias: <mark>Diagramas Estruturais (Estáticos)</mark> e <mark>Diagramas Comportamentais (Dinâmicos)</mark>. Dentro dos comportamentais, existe o subgrupo dos <mark>Diagramas de Interação</mark>. A FAURGS frequentemente troca essas categorias em proposições do tipo "Verdadeiro ou Falso".
+            </p>
+
+            <!-- Tabela Taxonomia -->
+            <div class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+                <table class="responsive-table bg-white text-xs sm:text-sm text-slate-800">
+                    <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-300">
+                        <tr>
+                            <th class="p-3 text-left w-1/4 border-r border-slate-300">Categoria Geral</th>
+                            <th class="p-3 text-left w-1/3 border-r border-slate-300">Diagrama UML</th>
+                            <th class="p-3 text-left w-5/12">Foco / Função para a Prova</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold border-r border-slate-200" rowspan="3">
+                                <span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-bold text-xs">ESTRUTURAL</span>
+                                <br><span class="text-xs text-slate-500">(Aspectos Estáticos)</span>
+                            </td>
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Classes</td>
+                            <td class="p-3">Modela a <mark>estrutura de classes</mark>, atributos, métodos, visibilidades e relacionamentos.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Objetos</td>
+                            <td class="p-3">Mostra instâncias concretas das classes em um instante de tempo específico (snapshot).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Componentes / Implantação / Pacotes</td>
+                            <td class="p-3">Estrutura física do software, artefatos, nós de hardware e organização em módulos/módulos.</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold border-r border-slate-200" rowspan="2">
+                                <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-bold text-xs">COMPORTAMENTAL</span>
+                                <br><span class="text-xs text-slate-500">(Aspectos Dinâmicos)</span>
+                            </td>
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Casos de Uso</td>
+                            <td class="p-3">Mapeia <mark>funcionalidades e atores</mark>. Visão externa do sistema sem detalhes de implementação.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Atividades / Máquina de Estados</td>
+                            <td class="p-3">Modela fluxos de trabalho (workflows), paralelismo, decisões e transições de estado de um objeto.</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-semibold border-r border-slate-200" rowspan="2">
+                                <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold text-xs">INTERAÇÃO</span>
+                                <br><span class="text-xs text-slate-500">(Subcategoria Comportamental)</span>
+                            </td>
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Sequência</td>
+                            <td class="p-3">Foca a <mark>ordem temporal cronológica</mark> da troca de mensagens entre objetos.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-blue-900 border-r border-slate-200">Diagrama de Comunicação</td>
+                            <td class="p-3">Foca a <mark>organização estrutural dos objetos</mark> e conexões (antigo Diagrama de Colaboração).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2 -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-2 border-l-4 border-blue-700 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">2. Diagrama de Casos de Uso (Detalhamento Completo)</h2>
+            </div>
+
+            <!-- Elementos Fundamentais -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+                <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 border-b border-slate-200 pb-2">
+                    <span class="w-2.5 h-2.5 bg-blue-700 rounded-full"></span>
+                    Elementos Notacionais do Diagrama
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">1. Ator (<i>Actor</i>)</div>
+                        <p class="text-slate-600">Entidade externa (humano, sistema externo ou dispositivo de hardware) que interage com o sistema. <mark class="red">Obrigatoriamente posicionado FORA</mark> do Limite do Sistema.</p>
+                    </div>
+                    <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">2. Caso de Uso (<i>Use Case</i>)</div>
+                        <p class="text-slate-600">Representado por uma elipse contendo um verbo no infinitivo + complemento (ex: <i>Manter Usuário</i>). Representa um conjunto completo de cenários de funcionalidade.</p>
+                    </div>
+                    <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
+                        <div class="font-bold text-slate-900">3. Limite do Sistema (<i>Boundary</i>)</div>
+                        <p class="text-slate-600">Retângulo que envolve todos os casos de uso. Define o escopo do software sob desenvolvimento. Atores ficam externos a ele.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diferenciação Cruzada Include vs Extend -->
+            <div class="space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">
+                    Comparativo Exaustivo: <code class="bg-slate-100 text-blue-900 px-1.5 py-0.5 rounded font-mono text-sm">&lt;&lt;include&gt;&gt;</code> vs. <code class="bg-slate-100 text-amber-900 px-1.5 py-0.5 rounded font-mono text-sm">&lt;&lt;extend&gt;&gt;</code>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    A FAURGS testa constantemente a <mark>obrigatoriedade do fluxo</mark>, a <mark>presença do ponto de extensão</mark> e a <mark>direção do vetor tracejado</mark>.
+                </p>
+
+                <!-- Tabela Include vs Extend -->
+                <div class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+                    <table class="responsive-table bg-white text-xs sm:text-sm text-slate-800">
+                        <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-3 text-left w-1/4 border-r border-slate-300">Critério de Avaliação</th>
+                                <th class="p-3 text-left w-3/8 border-r border-slate-300 bg-emerald-50 text-emerald-950 font-bold">Relacionamento &lt;&lt;include&gt;&gt;</th>
+                                <th class="p-3 text-left w-3/8 bg-amber-50 text-amber-950 font-bold">Relacionamento &lt;&lt;extend&gt;&gt;</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold border-r border-slate-200">Obrigatoriedade do Fluxo</td>
+                                <td class="p-3 border-r border-slate-200"><mark class="green">Obrigatório / Incondicional</mark>. O caso de uso base NÃO executa completamente sem o incluído.</td>
+                                <td class="p-3"><mark class="blue">Opcional / Condicional</mark>. O caso de uso extensor só é acionado se uma condição específica for satisfeita.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold border-r border-slate-200">Direção da Seta Tracejada (&rarr;)</td>
+                                <td class="p-3 border-r border-slate-200 font-mono text-xs">
+                                    Base <span class="font-bold text-emerald-700">&rarr;</span> Incluído
+                                    <br><span class="text-slate-500 font-sans text-xs">(Aponta para quem é OBRIGATÓRIO)</span>
+                                </td>
+                                <td class="p-3 font-mono text-xs">
+                                    Extensor <span class="font-bold text-amber-700">&rarr;</span> Base
+                                    <br><span class="text-slate-500 font-sans text-xs">(Aponta de volta para o Caso BASE)</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold border-r border-slate-200">Ponto de Extensão (<i>Extension Point</i>)</td>
+                                <td class="p-3 border-r border-slate-200">Não existe e <mark class="red">não é exigido</mark>.</td>
+                                <td class="p-3"><mark class="green">MANDATÓRIO</mark>. O caso de uso base deve explicitar o local e a condição onde ocorre a extensão.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold border-r border-slate-200">Propósito de Engenharia</td>
+                                <td class="p-3 border-r border-slate-200">Evitar duplicação de código e reaproveitar passos comuns (ex: <i>Validar Senha</i>).</td>
+                                <td class="p-3">Tratar fluxos de exceção, opções do usuário ou regras de negócio especiais (ex: <i>Emitir Comprovante Especial</i>).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Outros relacionamentos em Casos de Uso -->
+            <div class="p-4 border border-slate-200 bg-slate-50 rounded-xl space-y-2">
+                <h4 class="font-bold text-slate-900 text-sm">Outros Relacionamentos em Casos de Uso:</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    <li>• <span class="font-bold text-slate-900">Generalização / Herança entre Atores:</span> Indica especialização de papéis (ex: <i>Administrador</i> herda de <i>Usuário Comum</i>).</li>
+                    <li>• <span class="font-bold text-slate-900">Generalização entre Casos de Uso:</span> O caso de uso filho herda o comportamento e intenção do pai, sobrepondo ou adicionando passos específicos.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3 -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-2 border-l-4 border-blue-700 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">3. Diagrama de Classes (Sintaxe Notacional e Relacionamentos)</h2>
+            </div>
+
+            <!-- Anatomia e Visibilidade -->
+            <div class="space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">Visibilidade dos Membros da Classe</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <span class="font-mono font-extrabold text-blue-700 text-lg">+</span>
+                        <div class="font-bold text-slate-900">Público (<i>Public</i>)</div>
+                        <p class="text-xs text-slate-600">Acessível por qualquer classe externa do sistema.</p>
+                    </div>
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <span class="font-mono font-extrabold text-red-700 text-lg">-</span>
+                        <div class="font-bold text-slate-900">Privado (<i>Private</i>)</div>
+                        <p class="text-xs text-slate-600">Acessível estritamente dentro da própria classe.</p>
+                    </div>
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <span class="font-mono font-extrabold text-amber-700 text-lg">#</span>
+                        <div class="font-bold text-slate-900">Protegido (<i>Protected</i>)</div>
+                        <p class="text-xs text-slate-600">Acessível pela classe e suas subclasses derivadas.</p>
+                    </div>
+                    <div class="p-3 border border-slate-200 rounded-lg bg-slate-50">
+                        <span class="font-mono font-extrabold text-emerald-700 text-lg">~</span>
+                        <div class="font-bold text-slate-900">Pacote (<i>Package</i>)</div>
+                        <p class="text-xs text-slate-600">Acessível por classes pertencentes ao mesmo pacote.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modificadores Notacionais Adicionais -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm space-y-2">
+                <div class="font-bold text-slate-900">Modificadores Especiais em Classes e Métodos:</div>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-slate-700">
+                    <li>• <mark>Texto em Itálico</mark>: Indica <mark class="blue">Classe Abstrata</mark> ou <mark class="blue">Método Abstrato</mark> (sem implementação).</li>
+                    <li>• <mark>Texto Sublinhado</mark>: Indica membro estático (membro de classe, não de instância).</li>
+                    <li>• Propriedade <code class="bg-slate-200 text-slate-900 px-1 rounded font-mono">{readOnly}</code>: Atributo somente leitura (constante imutável).</li>
+                </ul>
+            </div>
+
+            <!-- Tabela Relacionamentos Estruturais -->
+            <div class="space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">Tabela Exaustiva de Relacionamentos Estruturais</h3>
+                <div class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+                    <table class="responsive-table bg-white text-xs sm:text-sm text-slate-800">
+                        <thead class="bg-slate-100 text-slate-900 font-bold border-b border-slate-300">
+                            <tr>
+                                <th class="p-3 text-left w-1/4 border-r border-slate-300">Relacionamento</th>
+                                <th class="p-3 text-left w-1/3 border-r border-slate-300">Símbolo Gráfico / Seta</th>
+                                <th class="p-3 text-left w-5/12">Regra de Acoplamento e Ciclo de Vida</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Generalização (Herança)</td>
+                                <td class="p-3 border-r border-slate-200"><mark>Seta triangular contínua VAZIA</mark> apontando para a Superclasse.</td>
+                                <td class="p-3">Relação "é-um". Subclasse herda atributos e métodos.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Realização (Interface)</td>
+                                <td class="p-3 border-r border-slate-200"><mark>Seta triangular TRACEJADA vazia</mark> apontando para a Interface.</td>
+                                <td class="p-3">Relação "implementa-interface". A classe concreta cumpre o contrato do elemento.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Agregação (Fraca)</td>
+                                <td class="p-3 border-r border-slate-200"><mark>Losango VAZIO / Transparente</mark> na ponta do objeto "Todo".</td>
+                                <td class="p-3">Relação "todo-parte" fraca. <mark class="green">As partes SOBREVIVEM</mark> se o todo for destruído. Ex: Universidade e Professor.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Composição (Forte)</td>
+                                <td class="p-3 border-r border-slate-200"><mark>Losango PREENCHIDO / Preto</mark> na ponta do objeto "Todo".</td>
+                                <td class="p-3">Relação "todo-parte" forte com dependência existencial. <mark class="red">As partes SÃO DESTRUÍDAS</mark> se o todo for destruído. Ex: Pedido e ItemPedido.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900 border-r border-slate-200">Dependência</td>
+                                <td class="p-3 border-r border-slate-200"><mark>Linha tracejada simples com seta</mark> aberta.</td>
+                                <td class="p-3">Uso temporário. Alteração em uma classe pode afetar a outra. Ex: Método que recebe objeto por parâmetro.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Multiplicidades -->
+            <div class="space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">Guia de Leitura Rápida de Multiplicidades</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">0..1</code>
+                        <span class="text-slate-700">Zero ou um (Opcional)</span>
+                    </div>
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">1 ou 1..1</code>
+                        <span class="text-slate-700">Exatamente um (Obrigatório)</span>
+                    </div>
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">0..* ou *</code>
+                        <span class="text-slate-700">Zero ou muitos (Ilimitado)</span>
+                    </div>
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">1..*</code>
+                        <span class="text-slate-700">No mínimo um, até muitos</span>
+                    </div>
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">2..5</code>
+                        <span class="text-slate-700">De dois até cinco (Intervalo fixo)</span>
+                    </div>
+                    <div class="p-2.5 border border-slate-200 rounded-lg flex items-center justify-between bg-white">
+                        <code class="font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded">3</code>
+                        <span class="text-slate-700">Exatamente três instâncias</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4 -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-2 border-l-4 border-amber-600 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">4. Tendências de Cobrança da FAURGS no Concurso IFSC (EBTT)</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                As provas elaboradas pela banca FAURGS para os institutos federais costumam apresentar questões com afirmativas numeradas (I, II, III e IV) para julgamento de "Quais estão corretas?". As principais estratégias de cobrança incluem:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div class="p-4 border border-amber-200 bg-amber-50/40 rounded-xl space-y-2">
+                    <h3 class="font-bold text-amber-950 text-base">Inversão de Notação Semântica</h3>
+                    <p class="text-slate-800">
+                        A banca costuma inverter a aplicação prática de <code class="bg-amber-100 text-amber-900 px-1 rounded">&lt;&lt;include&gt;&gt;</code> e <code class="bg-amber-100 text-amber-900 px-1 rounded">&lt;&lt;extend&gt;&gt;</code> propondo textos longos em que uma rotina secundária obrigatoriamente executada é incorretamente descrita como um <code class="bg-amber-100 text-amber-900 px-1 rounded">&lt;&lt;extend&gt;&gt;</code>.
+                    </p>
+                </div>
+                <div class="p-4 border border-amber-200 bg-amber-50/40 rounded-xl space-y-2">
+                    <h3 class="font-bold text-amber-950 text-base">Inversão da Direção das Setas</h3>
+                    <p class="text-slate-800">
+                        Nas questões que exigem análise da figura de um diagrama, a FAURGS atenta contra o candidato desenhando a seta de <code class="bg-amber-100 text-amber-900 px-1 rounded">&lt;&lt;extend&gt;&gt;</code> saindo do caso base para o extensor (o que está totalmente <mark class="red">ERRADO</mark>).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5 -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-2 border-l-4 border-red-600 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">5. Checklist Completo Anti-Pegadinhas da FAURGS</h2>
+            </div>
+
+            <div class="space-y-3">
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 1</span>
+                        <span>Diagrama de Classes é Comportamental?</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Afirmar que o Diagrama de Classes é dinâmico porque contém métodos que alteram estado. <mark class="red">FALSO</mark>: O Diagrama de Classes é estritamente <mark>ESTRUTURAL</mark>.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 2</span>
+                        <span>Direção da Seta no Extend</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Afirmar que a seta de <code class="bg-slate-200 px-1 rounded">&lt;&lt;extend&gt;&gt;</code> parte do caso de uso base. <mark class="red">FALSO</mark>: A seta parte do <mark>caso de uso EXTENSOR em direção ao BASE</mark>.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 3</span>
+                        <span>Extension Point Omitido</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Dizer que <code class="bg-slate-200 px-1 rounded">&lt;&lt;extend&gt;&gt;</code> não necessita de ponto de extensão declarado no caso base. <mark class="red">FALSO</mark>: O <mark>ponto de extensão é elemento mandatório</mark> no caso de uso base.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 4</span>
+                        <span>Troca de Losangos na Agregação e Composição</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Confundir os losangos. Lembrou de <mark class="green">Losango Vazio = Agregação (Parte sobrevive)</mark>; <mark class="red">Losango Preenchido = Composição (Parte morre)</mark>.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 5</span>
+                        <span>Posição do Ator em Casos de Uso</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Afirmar que atores podem ser desenhados dentro do retângulo do sistema. <mark class="red">FALSO</mark>: Atores representam o meio externo e ficam <mark>obrigatoriamente fora</mark> da fronteira.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 6</span>
+                        <span>Seta Triangular Preenchida na Herança</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Afirmar que a seta de herança/generalização possui o triângulo pintado de preto. <mark class="red">FALSO</mark>: O triângulo da generalização é <mark>obrigatoriamente VAZIO (branco)</mark>.
+                    </p>
+                </div>
+
+                <div class="p-3.5 border-l-4 border-red-500 bg-slate-50 rounded-r-xl space-y-1">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
+                        <span class="bg-red-100 px-2 py-0.5 rounded">PEGADINHA 7</span>
+                        <span>Diagrama de Comunicação x Sequência</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Lembrou de <mark>eixo temporal vertical</mark>, é <mark>Sequência</mark>. Lembrou de <mark>mensagens numeradas em rede</mark>, é <mark>Comunicação</mark> (antigo Colaboração).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6 -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-2 border-l-4 border-emerald-600 pl-3">
+                <h2 class="text-xl font-bold text-slate-900">6. Mnemônicos e Regras de Retenção Rápida</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 border border-emerald-200 bg-emerald-50/50 rounded-xl space-y-2">
+                    <span class="bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded">MNEMÔNICO 1</span>
+                    <h3 class="font-bold text-slate-900 text-base">IN-DI-RETO (Include)</h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        <mark class="green">In</mark>clude = <mark class="green">In</mark>condicional (Obrigatório) &rarr; A seta sai do base e aponta para quem é <mark class="green">In</mark>cluído.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-amber-200 bg-amber-50/50 rounded-xl space-y-2">
+                    <span class="bg-amber-700 text-white font-bold text-xs px-2.5 py-1 rounded">MNEMÔNICO 2</span>
+                    <h3 class="font-bold text-slate-900 text-base">EX-CON-BASE (Extend)</h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        <mark class="blue">Ex</mark>tend = <mark class="blue">Con</mark>dicional (Opcional) &rarr; A seta parte do extensor e aponta de volta para o <mark class="blue">Base</mark>.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 bg-slate-50 rounded-xl space-y-2">
+                    <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">REGRA 3</span>
+                    <h3 class="font-bold text-slate-900 text-base">COMPOSIÇÃO = PREENCHIDO (Destruição em Cascata)</h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        Se o objeto Todo for destruído, os objetos partes <mark class="red">deixam de existir</mark> no mesmo instante.
+                    </p>
+                </div>
+
+                <div class="p-4 border border-slate-200 bg-slate-50 rounded-xl space-y-2">
+                    <span class="bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded">REGRA 4</span>
+                    <h3 class="font-bold text-slate-900 text-base">AGREGAÇÃO = TRANSPARENTE (Vida Independente)</h3>
+                    <p class="text-xs sm:text-sm text-slate-800">
+                        A destruição do Todo <mark class="green">NÃO afeta</mark> a existência autônoma dos seus componentes.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Botão Final para Questões -->
+        <section class="pt-8 pb-12 text-center border-t border-slate-200">
+            <div class="max-w-xl mx-auto space-y-4">
+                <h3 class="text-lg font-bold text-slate-900">Pronto para testar seus conhecimentos no banco de questões?</h3>
+                <p class="text-xs sm:text-sm text-slate-600">Acesse o módulo de questões objetivas para fixar as pegadinhas e aprofundar seu treino.</p>
+                <div>
+                    <a href="questoes19.html" class="inline-flex items-center justify-center gap-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base px-8 py-4 rounded-xl transition-all shadow-md hover:shadow-lg w-full sm:w-auto">
+                        <span>Ir para o Módulo de Questões</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Alteração dinâmica da fonte do MP3
+        function updateAudioSource() {
+            const input = document.getElementById('audioFilePathInput');
+            const audioPlayer = document.getElementById('mainAudioPlayer');
+            const audioSource = document.getElementById('audioSource');
+            
+            if (input.value.trim() !== "") {
+                audioSource.src = input.value.trim();
+                audioPlayer.load();
+            }
+        }
+
+        // Alteração da velocidade do áudio
+        function setSpeed(rate) {
+            const audioPlayer = document.getElementById('mainAudioPlayer');
+            audioPlayer.playbackRate = rate;
+
+            // Atualiza destaque visual do botão ativo
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-100', 'text-slate-900', 'font-bold');
+            });
+
+            if (rate === 1.0) document.getElementById('speed-1').classList.add('bg-slate-100', 'text-slate-900', 'font-bold');
+            if (rate === 1.25) document.getElementById('speed-125').classList.add('bg-slate-100', 'text-slate-900', 'font-bold');
+            if (rate === 1.5) document.getElementById('speed-15').classList.add('bg-slate-100', 'text-slate-900', 'font-bold');
+            if (rate === 2.0) document.getElementById('speed-2').classList.add('bg-slate-100', 'text-slate-900', 'font-bold');
+        }
+    </script>
+</body>
+</html>

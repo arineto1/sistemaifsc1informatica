@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz UML - Banca FAURGS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e Merriweather para excelente legibilidade em leitura longa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        paper: '#FAF9F6', // Fundo levemente quente para reduzir fadiga visual
+                        cardBg: '#FFFFFF',
+                        faurgs: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #faf9f5; /* Tom sépia/papel suave descanso aos olhos */
+            color: #27272a;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .option-card {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-card:hover {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.08);
+        }
+
+        .option-card.correct {
+            border-color: #16a34a !important;
+            background-color: #f0fdf4 !important;
+        }
+
+        .option-card.incorrect {
+            border-color: #dc2626 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        .code-tag {
+            font-family: monospace;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .resolution-box { display: block !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <!-- Top Navigation / Progress Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-faurgs-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    UML
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-stone-900 leading-tight">Simulado UML — Banca FAURGS</h1>
+                    <p class="text-xs text-stone-500">Diagramas de Casos de Uso e Diagramas de Classes</p>
+                </div>
+            </div>
+
+            <!-- Header Actions & Counter -->
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <div class="text-xs text-stone-500">Progresso</div>
+                    <div class="text-sm font-semibold text-faurgs-800" id="progress-text">0 de 10 respondidas</div>
+                </div>
+                <button onclick="resetQuiz()" class="text-xs font-medium text-stone-600 hover:text-stone-900 border border-stone-300 rounded-lg px-3 py-1.5 hover:bg-stone-50 transition">
+                    Reiniciar
+                </button>
+            </div>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div class="w-full bg-stone-100 h-1.5">
+            <div id="progress-bar" class="bg-faurgs-600 h-1.5 transition-all duration-300 w-0"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+        
+        <!-- Instruction Banner -->
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-4 sm:p-5 flex gap-4 items-start shadow-sm">
+            <div class="p-2 bg-amber-100 text-amber-800 rounded-lg shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="text-sm text-amber-900 leading-relaxed">
+                <h2 class="font-bold text-stone-900 mb-1">Instruções do Simulado:</h2>
+                <p>Responda às 10 questões objetivas no estilo da banca <strong>FAURGS</strong>. Ao concluir, clique no botão <strong>"Finalizar e Ver Gabarito"</strong> ao final da página para conferir sua pontuação e acessar a resolução comentada detalhada de cada questão na mesma tela.</p>
+            </div>
+        </div>
+
+        <!-- Filter bar (active after submission) -->
+        <div id="filter-bar" class="hidden flex-wrap items-center justify-between bg-white p-3 rounded-xl border border-stone-200 shadow-sm gap-3">
+            <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider px-2">Filtrar questões:</span>
+            <div class="flex gap-2">
+                <button onclick="filterQuestions('all')" id="filter-all" class="px-3 py-1 text-xs font-semibold rounded-lg bg-faurgs-700 text-white shadow-sm">Todas (10)</button>
+                <button onclick="filterQuestions('correct')" id="filter-correct" class="px-3 py-1 text-xs font-medium rounded-lg bg-stone-100 text-stone-700 hover:bg-emerald-50 hover:text-emerald-700">Acertos</button>
+                <button onclick="filterQuestions('incorrect')" id="filter-incorrect" class="px-3 py-1 text-xs font-medium rounded-lg bg-stone-100 text-stone-700 hover:bg-rose-50 hover:text-rose-700">Erros</button>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <form id="quiz-form" onsubmit="event.preventDefault();" class="space-y-8">
+            <div id="questions-wrapper" class="space-y-8">
+                <!-- Dynamically or statically injected questions -->
+            </div>
+
+            <!-- Submit Button Section -->
+            <div class="bg-white rounded-xl p-6 border border-stone-200 shadow-sm text-center space-y-3 no-print">
+                <div id="unanswered-warning" class="hidden text-amber-700 text-xs font-medium bg-amber-50 p-2.5 rounded-lg border border-amber-200 max-w-md mx-auto">
+                    Atenção: Você ainda possui questões não respondidas.
+                </div>
+                <button type="button" id="submit-btn" onclick="finishQuiz()" class="w-full sm:w-auto px-8 py-3.5 bg-faurgs-700 hover:bg-faurgs-800 text-white font-bold text-base rounded-xl shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 mx-auto">
+                    <span>Finalizar e Ver Gabarito</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+        </form>
+
+        <!-- Results & Performance Summary (Hidden initially) -->
+        <section id="results-summary" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-lg space-y-6">
+            <div class="text-center space-y-2">
+                <span id="score-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                    Resultado Final
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">Desempenho no Simulado</h2>
+                <p class="text-stone-600 text-sm">Confira seu percentual de aproveitamento abaixo</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+                    <div class="text-xs text-stone-500 font-medium">Nota / Pontuação</div>
+                    <div id="score-text" class="text-3xl font-black text-stone-900 mt-1">0 / 10</div>
+                </div>
+                <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+                    <div class="text-xs text-stone-500 font-medium">Aproveitamento</div>
+                    <div id="percentage-text" class="text-3xl font-black text-faurgs-700 mt-1">0%</div>
+                </div>
+                <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+                    <div class="text-xs text-stone-500 font-medium">Diagnóstico</div>
+                    <div id="feedback-text" class="text-base font-bold text-stone-800 mt-2">--</div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-stone-100 flex flex-wrap gap-3 justify-center no-print">
+                <button onclick="scrollToTop()" class="px-5 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-lg transition">
+                    Voltar ao Topo
+                </button>
+                <button onclick="window.print()" class="px-5 py-2.5 bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                    Imprimir / Salvar PDF
+                </button>
+                <button onclick="resetQuiz()" class="px-5 py-2.5 bg-faurgs-700 hover:bg-faurgs-800 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                    Refazer Simulado
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-100 border-t border-stone-200 py-6 text-center text-xs text-stone-500 mt-12 no-print">
+        <p>Simulado de Preparação para Concursos — Questões no estilo FAURGS (UML 2.0)</p>
+    </footer>
+
+    <script>
+        // Array com as 10 questões extraídas integralmente do documento oficial
+        const questionsData = [
+            {
+                id: 1,
+                origin: "Adaptada de FAURGS – UFCSPA – Analista de Tecnologia da Informação",
+                topic: "Casos de Uso: <<include>>, <<extend>> e Herança entre Atores",
+                question: "Sobre os elementos estruturais e relacionamentos do Diagrama de Casos de Uso na linguagem UML 2.0, considere as seguintes afirmações:\n\n" +
+                          "I. O relacionamento do tipo <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> é utilizado para indicar que o caso de uso de origem inclui compulsoriamente a execução do comportamento do caso de uso de destino em seu fluxo de execução.\n" +
+                          "II. O relacionamento do tipo <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span> representa uma inclusão condicional e opcional, na qual o caso de uso extensor adiciona comportamento ao caso de uso base apenas se determinadas condições forem satisfeitas em pontos de extensão explicitados.\n" +
+                          "III. No Diagrama de Casos de Uso, é permitida a utilização do relacionamento de herança (generalização) entre atores, permitindo que um ator especializado herde os papéis e as associações de um ator mais geral.",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "E",
+                resolution: "<strong>Gabarito: E</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Afirmativa I (Correta):</strong> O relacionamento estereotipado <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> explicita uma dependência funcional obrigatória na UML. Quando o caso de uso base é acionado, a execução do caso de uso incluído é incontornável para a conclusão do fluxo principal.<br>" +
+                            "• <strong>Afirmativa II (Correta):</strong> O relacionamento <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span> indica um comportamento opcional e condicional. O caso de uso extensor insere suas etapas no caso de uso base apenas se um determinado gatilho ou regra de negócio for verdadeiro no ponto de extensão denominado <em>extension point</em>.<br>" +
+                            "• <strong>Afirmativa III (Correta):</strong> A UML autoriza expressamente o relacionamento de generalização/herança entre atores. Essa construção permite modelar papéis hierárquicos em que o ator filho herda automaticamente todas as associações com casos de uso pertencentes ao ator pai.<br><br>" +
+                            "Como todas as afirmativas são verdadeiras, a opção correta é a <strong>Alternativa E</strong>."
+            },
+            {
+                id: 2,
+                origin: "Adaptada de FAURGS – TJ-RS – Programador",
+                topic: "Diagrama de Classes: Classificação, Multiplicidade e Agregação",
+                question: "Considere as seguintes afirmações sobre o Diagrama de Classes da Unified Modeling Language (UML):\n\n" +
+                          "I. O Diagrama de Classes é classificado categoricamente como um diagrama de natureza estrutural ou estática.\n" +
+                          "II. A multiplicidade <span class=\"code-tag\">2..*</span> em uma das extremidades de uma associação estabelece a necessidade de existência de, no mínimo, dois objetos e, no máximo, um número indeterminado de objetos vinculados à relação.\n" +
+                          "III. Na agregação simples, os objetos-parte possuem dependência existencial rígida em relação ao objeto-todo, de forma que a destruição da instância do todo causa obrigatoriamente a destruição das instâncias das partes.",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Afirmativa I (Correta):</strong> O Diagrama de Classes é o modelo estrutural (estático) mais amplamente difundido na UML, descrevendo os tipos de objetos e seus vínculos sem considerar variações temporais de estado.<br>" +
+                            "• <strong>Afirmativa II (Correta):</strong> A notação de multiplicidade <span class=\"code-tag\">2..*</span> define uma faixa de cardinais de associação cujo limite inferior é 2 e o limite superior é ilimitado (representado graficamente pelo asterisco <span class=\"code-tag\">*</span>).<br>" +
+                            "• <strong>Afirmativa III (Incorreta):</strong> Confunde os conceitos de agregação simples e composição. Na agregação simples, as partes mantêm existência autônoma e não têm seu ciclo de vida atrelado à destruição do elemento todo. O vínculo existencial estrito é a marca registrada da composição (agregação estrita).<br><br>" +
+                            "Portanto, apenas os itens I e II estão corretos, confirmando a <strong>Alternativa B</strong>."
+            },
+            {
+                id: 3,
+                origin: "Adaptada de FAURGS – TJ-RS – Programador",
+                topic: "Diagrama de Classes: Representação da Generalização/Herança",
+                question: "Os diagramas de classe UML exibem estruturas e relacionamentos estáticos entre os elementos do sistema. Uma classe que seja subclasse de outra classe é conectada a essa última por uma linha sólida que possui uma ponta de seta triangular vazia apontando da subclasse para a superclasse. Em UML, esse relacionamento é denominado:",
+                options: [
+                    { letter: "A", text: "Encapsulamento." },
+                    { letter: "B", text: "Generalização." },
+                    { letter: "C", text: "Agregação." },
+                    { letter: "D", text: "Dependência." },
+                    { letter: "E", text: "Multiplicidade." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "Em diagramas de classe da UML, o relacionamento de <strong>generalização</strong> (que implementa o conceito de herança da programação orientada a objetos) é graficamente padronizado como uma linha contínua que possui uma ponta de seta triangular vazia (não preenchida) direcionada do elemento especializado (subclasse) para o elemento geral (superclasse).<br><br>" +
+                            "As demais alternativas tratam de conceitos distintos: o encapsulamento é um pilar conceitual de orientação a objetos; a agregação utiliza um losango na extremidade; a dependência é indicada por linha tracejada com seta simples; e a multiplicidade refere-se às restrições numéricas das instâncias.<br><br>" +
+                            "A resposta correta é a <strong>Alternativa B</strong>."
+            },
+            {
+                id: 4,
+                origin: "Adaptada de FAURGS – TJ-RS – Técnico em Informática",
+                topic: "Diagrama de Classes: Notação e Conceito de Agregação",
+                question: "No Diagrama de Classes UML, determinado relacionamento representa uma associação do tipo \"todo-parte\", na qual a parte pode ter sua existência desvinculada do ciclo de vida da entidade principal. Graficamente, esse relacionamento é representado por uma linha com um ícone em formato de losango vazio (vazado) na extremidade junta ao elemento \"todo\".\n\n" +
+                          "Assinale a alternativa que preenche corretamente a lacuna referente a essa notação:",
+                options: [
+                    { letter: "A", text: "Composição." },
+                    { letter: "B", text: "Generalização." },
+                    { letter: "C", text: "Agregação." },
+                    { letter: "D", text: "Dependência." },
+                    { letter: "E", text: "Instanciação." }
+                ],
+                correctAnswer: "C",
+                resolution: "<strong>Gabarito: C</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "Na notação UML para diagramas de classes, as associações do tipo \"todo-parte\" dividem-se em duas variantes. Quando a relação é fraca (ou compartilhada), de modo que os objetos que compõem a parte podem sobreviver de forma independente caso o objeto do todo seja destruído ou desalocado, utiliza-se a <strong>agregação simples</strong>. A notação gráfica oficial da agregação é um losango vazado/vazio posicionado junto à classe que representa o \"todo\".<br><br>" +
+                            "Se o ciclo de vida fosse compartilhado de forma rígida, o símbolo seria o losango preenchido (composição).<br><br>" +
+                            "A opção que preenche a lacuna com exatidão é a <strong>Alternativa C</strong>."
+            },
+            {
+                id: 5,
+                origin: "Inédita – Estilo FAURGS",
+                topic: "Casos de Uso: Distinção Prática entre <<include>> e <<extend>>",
+                question: "Durante a fase de elicitação e modelagem de requisitos de uma plataforma bancária orientada a objetos, identificou-se que a execução da funcionalidade \"Realizar Transferência\" exige incondicionalmente a validação prévia na funcionalidade \"Autenticar Usuário\". Ademais, verificou-se que, caso o valor da transferência ultrapasse o limite regulamentar do cliente, o sistema poderá acionar a funcionalidade suplementar \"Solicitar Autorização do Gerente\".\n\n" +
+                          "Assinale a alternativa que indica os relacionamentos estereotipados que conectam o caso de uso \"Realizar Transferência\" aos casos de uso \"Autenticar Usuário\" e \"Solicitar Autorização do Gerente\", respectivamente:",
+                options: [
+                    { letter: "A", text: "<<extend>> e <<include>>." },
+                    { letter: "B", text: "<<include>> e <<extend>>." },
+                    { letter: "C", text: "<<generalize>> e <<extend>>." },
+                    { letter: "D", text: "<<include>> e <<generalize>>." },
+                    { letter: "E", text: "<<extend>> e <<realize>>." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "A diferenciação prática entre os esteriótipos de relacionamento em casos de uso apoia-se no critério de obrigatoriedade de execução:<br>" +
+                            "1. A necessidade incondicional de autenticação prévia exige que \"Realizar Transferência\" obrigatoriamente inclua \"Autenticar Usuário\", estabelecendo a dependência <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span>.<br>" +
+                            "2. A solicitação de autorização do gerente ocorre de forma pontual e condicional (exclusivamente quando o valor excede o limite estabelecido), configurando uma extensão opcional por meio da dependência <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span>.<br><br>" +
+                            "A sequência correta solicitada pelo enunciado é <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> e <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span>, representada na <strong>Alternativa B</strong>."
+            },
+            {
+                id: 6,
+                origin: "Inédita – Estilo FAURGS",
+                topic: "Diagrama de Classes: Símbolos Padronizados de Visibilidade",
+                question: "Na modelagem conceitual e de projeto utilizando o Diagrama de Classes da UML, a visibilidade de atributos e operações define o nível de acesso que outros elementos do sistema possuem sobre membros de uma classe. Os símbolos padronizados utilizados antes dos nomes dos atributos e métodos são: <span class=\"code-tag\">+</span>, <span class=\"code-tag\">-</span>, <span class=\"code-tag\">#</span> e <span class=\"code-tag\">~</span>.\n\n" +
+                          "Assinale a alternativa que apresenta a correspondência correta entre os símbolos e seus respectivos modificadores de visibilidade:",
+                options: [
+                    { letter: "A", text: "+ (privado), - (público), # (protegido), ~ (pacote/package)." },
+                    { letter: "B", text: "+ (público), - (privado), # (protegido), ~ (pacote/package)." },
+                    { letter: "C", text: "+ (protegido), - (privado), # (público), ~ (global)." },
+                    { letter: "D", text: "+ (público), - (protegido), # (privado), ~ (pacote/package)." },
+                    { letter: "E", text: "+ (público), - (privado), # (pacote/package), ~ (protegido)." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "A especificação da linguagem UML padroniza símbolos visuais colocados à esquerda do nome de cada atributo ou operação em uma classe para explicitar seu nível de encapsulamento e visibilidade:<br>" +
+                            "• <span class=\"code-tag\">+</span> identifica membros <strong>públicos</strong>, acessíveis por qualquer classe do sistema.<br>" +
+                            "• <span class=\"code-tag\">-</span> indica membros <strong>privados</strong>, cujo acesso é restrito exclusivamente ao escopo da própria classe.<br>" +
+                            "• <span class=\"code-tag\">#</span> denota membros <strong>protegidos</strong>, visíveis dentro da própria classe e por suas subclasses derivadas.<br>" +
+                            "• <span class=\"code-tag\">~</span> especifica membros com visibilidade de <strong>pacote</strong> (<em>package</em>), acessíveis por qualquer classe situada no mesmo pacote da UML.<br><br>" +
+                            "A correspondência exata encontra-se disposta na <strong>Alternativa B</strong>."
+            },
+            {
+                id: 7,
+                origin: "Adaptada de FAURGS – BANRISUL – Gestão de TI",
+                topic: "Classificação de Diagramas UML: Estruturais vs. Comportamentais",
+                question: "A UML 2.0 divide seus diagramas em duas grandes categorias fundamentais: Estruturais e Comportamentais. Considere as afirmações a respeito dos diagramas UML:\n\n" +
+                          "I. O Diagrama de Classes fornece uma perspectiva estática da organização interna do software, descrevendo os tipos de objetos presentes no sistema e os relacionamentos estáticos entre eles.\n" +
+                          "II. O Diagrama de Casos de Uso é classificado como um diagrama comportamental, utilizado prioritariamente para mapear os requisitos funcionais e as interações das entidades externas com os serviços do sistema.\n" +
+                          "III. O Diagrama de Sequência é um diagrama estrutural cujo objetivo primário é mapear a disposição física e o de instalação dos artefatos de software.",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas I e II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Afirmativa I (Correta):</strong> O Diagrama de Classes pertence à categoria de diagramas estruturais, modelando o arranjo estático do sistema e os tipos de relacionamentos entre suas entidades.<br>" +
+                            "• <strong>Afirmativa II (Correta):</strong> O Diagrama de Casos de Uso pertence à categoria comportamental, mapeando o escopo funcional e os pontos de interação das entidades externas com o sistema.<br>" +
+                            "• <strong>Afirmativa III (Incorreta):</strong> O Diagrama de Sequência é um diagrama de interação (comportamental/dinâmico) focado na ordenação temporal da troca de mensagens entre objetos. A organização física e distribuição de artefatos em nós de processamento é responsabilidade do Diagrama de Implantação (<em>Deployment Diagram</em>).<br><br>" +
+                            "Sendo assim, apenas as afirmativas I e II são corretas, o que conduz à <strong>Alternativa B</strong>."
+            },
+            {
+                id: 8,
+                origin: "Adaptada de FAURGS – UFCSPA – Técnico de TI",
+                topic: "Casos de Uso: Atores, Fronteira e Associações Diretas",
+                question: "Em relação aos componentes do Diagrama de Casos de Uso da UML 2.0, avalie as assertivas abaixo:\n\n" +
+                          "I. A figura do ator representa obrigatoriamente um ser humano que opera o sistema diretamente por meio de uma interface gráfica de usuário.\n" +
+                          "II. A Fronteira do Sistema (System Boundary) delimita o escopo da aplicação, separando os casos de uso que pertencem ao sistema dos atores situados no ambiente externo.\n" +
+                          "III. Linhas de associação simples estabelecem a comunicação entre atores e os casos de uso dos quais eles participam, não sendo permitido o uso de setas estereotipadas de <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> ou <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span> conectando diretamente um ator a um caso de uso.",
+                options: [
+                    { letter: "A", text: "Apenas I." },
+                    { letter: "B", text: "Apenas II." },
+                    { letter: "C", text: "Apenas I e III." },
+                    { letter: "D", text: "Apenas II e III." },
+                    { letter: "E", text: "I, II e III." }
+                ],
+                correctAnswer: "D",
+                resolution: "<strong>Gabarito: D</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "• <strong>Afirmativa I (Incorreta):</strong> O conceito de ator na UML abrange qualquer entidade externa que interage com o sistema, incluindo outros sistemas computacionais, sensores, dispositivos de hardware ou rotinas temporizadas automáticas, não se limitando a seres humanos.<br>" +
+                            "• <strong>Afirmativa II (Correta):</strong> O retângulo da Fronteira do Sistema (<em>System Boundary</em>) estabelece o limite do escopo, contendo os casos de uso em seu interior e mantendo os atores posicionados no ambiente externo.<br>" +
+                            "• <strong>Afirmativa III (Correta):</strong> Atores se comunicam com casos de uso exclusivamente mediante linhas de associação simples. Os relacionamentos estereotipados <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> e <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span> vinculam exclusivamente um caso de uso a outro caso de uso, sendo conceitualmente proibido aplicá-los diretamente entre atores e casos de uso.<br><br>" +
+                            "A resposta correta é a <strong>Alternativa D</strong>."
+            },
+            {
+                id: 9,
+                origin: "Inédita – Estilo FAURGS",
+                topic: "Diagrama de Classes: Diferença de Ciclo de Vida entre Agregação e Composição",
+                question: "No Diagrama de Classes UML, os relacionamentos de associação todo-parte são divididos em Agregação (agregação compartilhada) e Composição (agregação estrita).\n\n" +
+                          "Assinale a alternativa que apresenta a característica essencial que diferencia formalmente a Composição da Agregação simples:",
+                options: [
+                    { letter: "A", text: "Na composição, os objetos-parte podem ser vinculados concomitantemente a múltiplos objetos-todo." },
+                    { letter: "B", text: "Na composição, há uma coincidência no ciclo de vida das partes e do todo, significando que a destruição do objeto-todo acarreta a eliminação automática de suas partes." },
+                    { letter: "C", text: "A composição é representada por uma linha tracejada finalizada com um losango vazado na ponta conectada ao elemento parte." },
+                    { letter: "D", text: "A agregação impede que a parte seja instanciada antes da criação do elemento todo, ao passo que a composição permite essa criação antecipada." },
+                    { letter: "E", text: "A composição é um relacionamento dinâmico de tempo de execução, enquanto a agregação representa uma generalização estática de código." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "A diferenciação entre Agregação e Composição fundamenta-se no grau de acoplamento e no gerenciamento do ciclo de vida das entidades envolvidas:<br>" +
+                            "• Na <strong>Agregação</strong>, a relação todo-parte é fraca/compartilhada. A parte pode existir antes de ser associada ao todo e continuar existindo após a eventual destruição do todo.<br>" +
+                            "• Na <strong>Composição</strong>, a relação todo-parte é forte/estrita. Há coincidência no ciclo de vida: a parte é criada no contexto do todo e, caso o objeto-todo seja destruído ou desalocado da memória, todas as suas partes constituintes são automaticamente destruídas.<br><br>" +
+                            "A alternativa que reflete exatamente essa distinção conceitual é a <strong>Alternativa B</strong>."
+            },
+            {
+                id: 10,
+                origin: "Inédita – Estilo FAURGS",
+                topic: "Casos de Uso: Direcionamento Gráfico de Setas em <<include>> e <<extend>>",
+                question: "Na notação gráfica do Diagrama de Casos de Uso da UML 2.0, as dependências estereotipadas <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span> e <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span> usam linhas tracejadas com pontas de seta abertas para expressar a direção do relacionamento entre os casos de uso.\n\n" +
+                          "Assinale a alternativa que descreve corretamente a orientação e apontamento das setas nesses relacionamentos:",
+                options: [
+                    { letter: "A", text: "No <<include>>, a seta aponta do caso de uso incluído para o caso de uso base; no <<extend>>, a seta aponta do caso de uso base para o caso de uso extensor." },
+                    { letter: "B", text: "No <<include>>, a seta aponta do caso de uso base para o caso de uso incluído; no <<extend>>, a seta aponta do caso de uso extensor para o caso de uso base." },
+                    { letter: "C", text: "Em ambos os relacionamentos, as setas partem do caso de uso base em direção aos casos de uso secundários." },
+                    { letter: "D", text: "Em ambos os relacionamentos, as setas partem dos casos de uso secundários em direção ao caso de uso base." },
+                    { letter: "E", text: "No <<include>>, a seta é bidirecional; no <<extend>>, a seta aponta exclusivamente para os atores associados ao processo." }
+                ],
+                correctAnswer: "B",
+                resolution: "<strong>Gabarito: B</strong><br><br>" +
+                            "<strong>Resolução Detalhada:</strong><br>" +
+                            "Na convenção gráfica padronizada pela UML para o Diagrama de Casos de Uso, as dependências são ilustradas por linhas tracejadas contendo pontas de seta abertas. A direção para a qual a seta aponta expressa a relação de dependência funcional:<br>" +
+                            "1. No relacionamento <span class=\"code-tag\">&lt;&lt;include&gt;&gt;</span>, como o caso de uso base necessita obrigatoriamente da funcionalidade do caso de uso incluído para concluir seu processamento, a seta parte do <strong>caso de uso base em direção ao caso de uso incluído</strong>.<br>" +
+                            "2. No relacionamento <span class=\"code-tag\">&lt;&lt;extend&gt;&gt;</span>, como o caso de uso extensor adiciona comportamento opcional ao fluxo principal, a seta parte do <strong>caso de uso extensor em direção ao caso de uso base</strong> (sinalizando que o extensor conhece o ponto de extensão no base).<br><br>" +
+                            "A descrição exata das orientações gráficas corresponde à <strong>Alternativa B</strong>."
+            }
+        ];
+
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        // Render All Questions
+        function renderQuestions() {
+            const wrapper = document.getElementById('questions-wrapper');
+            wrapper.innerHTML = '';
+
+            questionsData.forEach((q, index) => {
+                const qNumber = index + 1;
+                const formattedQuestionText = q.question.replace(/\n/g, '<br>');
+
+                const card = document.createElement('div');
+                card.id = `question-card-${q.id}`;
+                card.className = "bg-white rounded-2xl p-6 sm:p-7 border border-stone-200/90 shadow-sm transition-all duration-200 relative";
+
+                card.innerHTML = `
+                    <!-- Question Header Badge & Info -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-stone-900 text-white font-bold text-xs flex items-center justify-center">
+                                ${qNumber}
+                            </span>
+                            <span class="text-xs font-semibold uppercase tracking-wide text-faurgs-700 bg-faurgs-50 px-2.5 py-1 rounded-md border border-faurgs-100">
+                                ${q.topic}
+                            </span>
+                        </div>
+                        <span class="text-xs font-medium text-stone-500 italic">
+                            ${q.origin}
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="font-serif text-stone-800 text-base sm:text-lg leading-relaxed mb-6">
+                        ${formattedQuestionText}
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="space-y-3" id="options-container-${q.id}">
+                        ${q.options.map(opt => `
+                            <label id="opt-label-${q.id}-${opt.letter}" 
+                                   onclick="selectOption(${q.id}, '${opt.letter}')"
+                                   class="option-card flex items-start p-3.5 sm:p-4 rounded-xl border border-stone-200 cursor-pointer text-sm sm:text-base text-stone-800 font-sans group">
+                                <input type="radio" name="question_${q.id}" value="${opt.letter}" class="sr-only" id="radio-${q.id}-${opt.letter}">
+                                <span id="badge-${q.id}-${opt.letter}" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mr-3 mt-0.5 group-hover:border-faurgs-600 transition">
+                                    ${opt.letter}
+                                </span>
+                                <span class="leading-normal pt-0.5 flex-grow">${opt.text}</span>
+                                <span id="feedback-icon-${q.id}-${opt.letter}" class="ml-2 shrink-0 hidden"></span>
+                            </label>
+                        `).join('')}
+                    </div>
+
+                    <!-- Status Banner (Shown after submit) -->
+                    <div id="status-banner-${q.id}" class="hidden mt-4 p-3 rounded-xl text-xs font-bold flex items-center justify-between"></div>
+
+                    <!-- Resolution Box (Hidden until submitted) -->
+                    <div id="resolution-${q.id}" class="resolution-box hidden mt-5 pt-5 border-t border-stone-200/80 bg-stone-50/70 -mx-6 sm:-mx-7 -mb-6 sm:-mb-7 p-6 sm:p-7 rounded-b-2xl">
+                        <div class="text-xs font-bold text-faurgs-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-faurgs-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            Resolução Comentada
+                        </div>
+                        <div class="text-sm text-stone-700 leading-relaxed font-sans space-y-2">
+                            ${q.resolution}
+                        </div>
+                    </div>
+                `;
+
+                wrapper.appendChild(card);
+            });
+        }
+
+        function selectOption(questionId, letter) {
+            if (isSubmitted) return; // Prevent changing after submit
+
+            userAnswers[questionId] = letter;
+
+            // Deselect all options for this question
+            const q = questionsData.find(item => item.id === questionId);
+            q.options.forEach(opt => {
+                const label = document.getElementById(`opt-label-${questionId}-${opt.letter}`);
+                const badge = document.getElementById(`badge-${questionId}-${opt.letter}`);
+                if (label) label.classList.remove('selected');
+                if (badge) {
+                    badge.classList.remove('bg-faurgs-700', 'text-white', 'border-faurgs-700');
+                    badge.classList.add('bg-stone-100', 'text-stone-700', 'border-stone-300');
+                }
+            });
+
+            // Select clicked option
+            const selectedLabel = document.getElementById(`opt-label-${questionId}-${letter}`);
+            const selectedBadge = document.getElementById(`badge-${questionId}-${letter}`);
+            const radio = document.getElementById(`radio-${questionId}-${letter}`);
+
+            if (selectedLabel) selectedLabel.classList.add('selected');
+            if (radio) radio.checked = true;
+            if (selectedBadge) {
+                selectedBadge.classList.remove('bg-stone-100', 'text-stone-700', 'border-stone-300');
+                selectedBadge.classList.add('bg-faurgs-700', 'text-white', 'border-faurgs-700');
+            }
+
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percentage = (answeredCount / questionsData.length) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `${answeredCount} de ${questionsData.length} respondidas`;
+
+            if (answeredCount === questionsData.length) {
+                document.getElementById('unanswered-warning').classList.add('hidden');
+            }
+        }
+
+        function finishQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+
+            if (answeredCount < questionsData.length && !isSubmitted) {
+                const warning = document.getElementById('unanswered-warning');
+                warning.classList.remove('hidden');
+                warning.innerText = `Você respondeu apenas ${answeredCount} de 10 questões. Clique novamente para finalizar assim mesmo ou selecione as pendentes.`;
+                
+                // If clicked once, set temporary flag or scroll to first unanswered
+                if (!warning.dataset.warned) {
+                    warning.dataset.warned = "true";
+                    return;
+                }
+            }
+
+            isSubmitted = true;
+            let correctCount = 0;
+
+            // Evaluate each question
+            questionsData.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                const isCorrect = userChoice === q.correctAnswer;
+                if (isCorrect) correctCount++;
+
+                const card = document.getElementById(`question-card-${q.id}`);
+                const resolutionBox = document.getElementById(`resolution-${q.id}`);
+                const statusBanner = document.getElementById(`status-banner-${q.id}`);
+
+                card.dataset.correct = isCorrect ? "true" : "false";
+
+                // Highlight options
+                q.options.forEach(opt => {
+                    const label = document.getElementById(`opt-label-${q.id}-${opt.letter}`);
+                    const badge = document.getElementById(`badge-${q.id}-${opt.letter}`);
+                    
+                    label.style.pointerEvents = 'none'; // Disable pointer
+
+                    if (opt.letter === q.correctAnswer) {
+                        label.classList.add('correct');
+                        badge.classList.remove('bg-stone-100', 'bg-faurgs-700', 'text-stone-700');
+                        badge.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    } else if (opt.letter === userChoice && !isCorrect) {
+                        label.classList.add('incorrect');
+                        badge.classList.remove('bg-stone-100', 'bg-faurgs-700', 'text-stone-700');
+                        badge.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+                    }
+                });
+
+                // Status Banner
+                statusBanner.classList.remove('hidden');
+                if (userChoice === undefined) {
+                    statusBanner.classList.add('bg-stone-100', 'text-stone-700');
+                    statusBanner.innerHTML = `<span>⚠️ Não respondida. Resposta correta: <strong>Alternativa ${q.correctAnswer}</strong></span>`;
+                } else if (isCorrect) {
+                    statusBanner.classList.add('bg-emerald-100', 'text-emerald-800');
+                    statusBanner.innerHTML = `<span>VOCÊ ACERTOU! (Sua resposta: ${userChoice})</span>`;
+                } else {
+                    statusBanner.classList.add('bg-rose-100', 'text-rose-800');
+                    statusBanner.innerHTML = `<span>VOCÊ ERROU. (Sua resposta: ${userChoice} | Resposta correta: ${q.correctAnswer})</span>`;
+                }
+
+                // Show resolution
+                resolutionBox.classList.remove('hidden');
+            });
+
+            // Update Summary UI
+            const scoreText = document.getElementById('score-text');
+            const percentageText = document.getElementById('percentage-text');
+            const feedbackText = document.getElementById('feedback-text');
+            const resultsSection = document.getElementById('results-summary');
+            const filterBar = document.getElementById('filter-bar');
+
+            const scorePercent = Math.round((correctCount / questionsData.length) * 100);
+
+            scoreText.innerText = `${correctCount} / 10`;
+            percentageText.innerText = `${scorePercent}%`;
+
+            if (scorePercent >= 80) {
+                feedbackText.innerText = "Excelente! Domínio consolidado da banca FAURGS.";
+                feedbackText.className = "text-base font-bold text-emerald-700 mt-2";
+            } else if (scorePercent >= 60) {
+                feedbackText.innerText = "Bom desempenho! Atente-se aos detalhes conceituais de Casos de Uso e Classes.";
+                feedbackText.className = "text-base font-bold text-faurgs-700 mt-2";
+            } else {
+                feedbackText.innerText = "Recomenda-se revisar as regras de <<include>>, <<extend>> e agregação/composição.";
+                feedbackText.className = "text-base font-bold text-amber-700 mt-2";
+            }
+
+            resultsSection.classList.remove('hidden');
+            filterBar.classList.remove('hidden');
+            filterBar.classList.add('flex');
+
+            // Scroll smoothly to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterQuestions(type) {
+            questionsData.forEach(q => {
+                const card = document.getElementById(`question-card-${q.id}`);
+                const isCorrect = card.dataset.correct === "true";
+
+                if (type === 'all') {
+                    card.classList.remove('hidden');
+                } else if (type === 'correct') {
+                    if (isCorrect) card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                } else if (type === 'incorrect') {
+                    if (!isCorrect) card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                }
+            });
+
+            // Update button styles
+            ['all', 'correct', 'incorrect'].forEach(t => {
+                const btn = document.getElementById(`filter-${t}`);
+                if (t === type) {
+                    btn.className = "px-3 py-1 text-xs font-semibold rounded-lg bg-faurgs-700 text-white shadow-sm";
+                } else {
+                    btn.className = "px-3 py-1 text-xs font-medium rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200";
+                }
+            });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+            
+            document.getElementById('results-summary').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('unanswered-warning').classList.add('hidden');
+            delete document.getElementById('unanswered-warning').dataset.warned;
+
+            renderQuestions();
+            updateProgressBar();
+            scrollToTop();
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderQuestions();
+            updateProgressBar();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula REST & Arquitetura Web - Concurso IFSC (FAURGS)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        faurgs: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            600: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #0f172a;
+            background-color: #f8fafc;
+        }
+        .highlight-yellow {
+            background-color: #fef08a;
+            color: #713f12;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-green {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .highlight-purple {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen pb-16">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 mb-1">
+                    <i class="fa-solid fa-graduation-cap mr-1"></i> Resumo Completo de Véspera • Foco FAURGS / IFSC
+                </span>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
+                    Arquitetura Web, REST, HTTP, JSON e Serviços
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600">Concurso Professor EBTT - IFSC (Banca FAURGS)</p>
+            </div>
+            
+            <a href="questoes.html" class="inline-flex items-center justify-center px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-medium text-sm rounded-lg shadow-sm transition-all focus:ring-2 focus:ring-blue-500">
+                <i class="fa-solid fa-pen-to-square mr-2"></i> Ir para Questões
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+
+        <!-- Audio Player Block -->
+        <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold">
+                    <i class="fa-solid fa-headphones"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Audioaula de Resumo Intensivo</h2>
+                    <p class="text-xs text-slate-500">Ouça os pontos chave de fixação e revisões teóricas diretas</p>
+                </div>
+            </div>
+
+            <!-- Native Audio Player -->
+            <audio id="audioPlayer" controls class="w-full mb-3 rounded-lg accent-blue-700">
+                <source id="audioSource" src="audio20.mp3" type="audio/mpeg">
+                Seu navegador não suporta o elemento de áudio.
+            </audio>
+
+            <!-- MP3 Source Configurator -->
+            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
+                <label for="mp3Filename" class="font-semibold text-slate-700 whitespace-nowrap flex items-center gap-1">
+                    <i class="fa-solid fa-folder-open text-slate-500"></i> Arquivo de Áudio Local:
+                </label>
+                <input type="text" id="mp3Filename" value="audio20.mp3" class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 font-mono" placeholder="digite o nome do arquivo .mp3">
+                <button onclick="updateAudioSource()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded transition">
+                    Carregar Áudio
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 0: FAURGS Exam Profile -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">0</span>
+                <h2 class="text-lg font-bold text-slate-900">Panorama e Perfil da Banca FAURGS em Carreiras EBTT</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                A banca <strong class="text-slate-900">FAURGS</strong> em provas para Docência do Ensino Básico, Técnico e Tecnológico (EBTT) cobra tópicos de Arquitetura Web de forma <span class="highlight-yellow">conceitual, direta e focada em termos precisos</span>. As questões buscam avaliar se o candidato compreende a diferença entre um <strong>estilo arquitetural</strong> e um <strong>protocolo rígido</strong>, se conhece a semântica exata das especificações RFC (HTTP e JSON) e se distingue nuances de segurança/idempotência.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <strong class="text-blue-900 block mb-1 font-bold">1. Foco em Definições Puristas</strong>
+                    Não confunda <span class="highlight-blue">REST (Estilo Arquitetural)</span> com <span class="highlight-red">SOAP (Protocolo)</span>.
+                </div>
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <strong class="text-amber-900 block mb-1 font-bold">2. Pegadinhas Semânticas</strong>
+                    Cuidado com os conceitos de <span class="highlight-green">Idempotência</span> vs <span class="highlight-blue">Segurança</span> nos métodos HTTP.
+                </div>
+                <div class="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                    <strong class="text-purple-900 block mb-1 font-bold">3. Validação Sintática</strong>
+                    JSON exige aspas duplas em chaves e valores string. Rejeita comentários e vírgulas sobressalentes.
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1 -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">1</span>
+                <h2 class="text-lg font-bold text-slate-900">Núcleo Conceitual: Modelo Cliente-Servidor e Arquitetura REST</h2>
+            </div>
+
+            <ul class="space-y-3 text-sm leading-relaxed">
+                <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-circle-check text-blue-600 mt-1"></i>
+                    <div>
+                        <strong class="text-slate-900">Modelo Cliente-Servidor:</strong> Separação estrita de responsabilidades (<span class="highlight-yellow">Separation of Concerns</span>) entre a interface do usuário (cliente) e o armazenamento/processamento de dados (servidor). Permite evolução independente das plataformas.
+                    </div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-circle-check text-blue-600 mt-1"></i>
+                    <div>
+                        <strong class="text-slate-900">Conceito de REST:</strong> Formulado por Roy Fielding em sua tese de doutorado (2000), <span class="highlight-blue">REST (Representational State Transfer)</span> é um <strong>estilo arquitetural</strong> para sistemas distribuídos e hipermídia. <span class="highlight-red">NÃO é um protocolo</span>, não é uma biblioteca, nem possui padrão formal rígido de mensagens como o SOAP.
+                    </div>
+                </li>
+            </ul>
+
+            <div class="mt-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check text-blue-700"></i> As 6 Restrições Arquiteturais REST (Memorização Obrigatória para a Prova)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="p-3 bg-white rounded border border-slate-200">
+                        <strong class="text-blue-800 block mb-1">1. Cliente-Servidor</strong>
+                        Desacoplamento total entre a interface de usuário (frontend) e a lógica/armazenamento no backend.
+                    </div>
+                    <div class="p-3 bg-white rounded border border-slate-200">
+                        <strong class="text-blue-800 block mb-1">2. Ausência de Estado (Statelessness)</strong>
+                        Cada requisição do cliente deve conter toda a informação necessária para ser processada. O servidor <span class="highlight-yellow">NUNCA armazena contexto de sessão</span> do cliente entre requisições.
+                    </div>
+                    <div class="p-3 bg-white rounded border border-slate-200">
+                        <strong class="text-blue-800 block mb-1">3. Capacidade de Cache (Cacheability)</strong>
+                        As respostas devem ser explicitamente rotuladas como cacheáveis ou não para evitar reprocessamento indevido.
+                    </div>
+                    <div class="p-3 bg-white rounded border border-slate-200">
+                        <strong class="text-blue-800 block mb-1">4. Sistema em Camadas (Layered System)</strong>
+                        O cliente não sabe se está conectado diretamente ao servidor final ou a intermediários (proxies, gateways, balancadores de carga).
+                    </div>
+                    <div class="p-3 bg-white rounded border border-slate-200 md:col-span-2">
+                        <strong class="text-blue-800 block mb-1">5. Interface Uniforme (4 Pilares Básicos)</strong>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700 mt-1">
+                            <li><strong class="text-slate-900">Identificação de Recursos:</strong> Mapeados via URIs únicas (ex: <code class="bg-slate-100 px-1 py-0.5 rounded border border-slate-300 text-slate-800">/api/v1/professores/42</code>).</li>
+                            <li><strong class="text-slate-900">Manipulação por Representações:</strong> O cliente interage via representações (JSON, XML).</li>
+                            <li><strong class="text-slate-900">Mensagens Autodescritivas:</strong> Cabeçalhos definem como processar os dados (<code class="bg-slate-100 px-1 py-0.5 rounded border border-slate-300 text-slate-800">Content-Type: application/json</code>).</li>
+                            <li><strong class="text-slate-900">HATEOAS (Hypermedia As The Engine Of Application State):</strong> O estado do cliente evolui através de links fornecidos dinamicamente pelo próprio servidor no corpo da resposta.</li>
+                        </ul>
+                    </div>
+                    <div class="p-3 bg-white rounded border border-slate-200 md:col-span-2">
+                        <strong class="text-blue-800 block mb-1">6. Código sob Demanda (Code on Demand - ÚNICA RESTRIÇÃO OPCIONAL)</strong>
+                        Permite que o servidor estenda a funcionalidade do cliente enviando scripts executáveis (ex: JavaScript, Applets).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Richardson Maturity Model -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">2</span>
+                <h2 class="text-lg font-bold text-slate-900">Modelo de Maturidade de Richardson (RMM)</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Desenvolvido por Leonard Richardson, o modelo classifica o nível de conformidade de um serviço web com os princípios arquiteturais do REST. É assunto clássico em provas EBTT.
+            </p>
+
+            <!-- Responsive Grid for RMM Levels (Zero Horizontal Scroll) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 bg-slate-200 text-slate-800 font-bold rounded">Nível 0</span>
+                        <strong class="text-slate-900">The Swamp of POX (Plain Old XML)</strong>
+                    </div>
+                    <p class="text-slate-600">Uso do HTTP apenas como meio de transporte RPC. Ponto final único (URI única) e normalmente apenas o método <code class="font-bold text-slate-900">POST</code>. Exemplo: SOAP/WSDL.</p>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded">Nível 1</span>
+                        <strong class="text-slate-900">Recursos (URIs Individuais)</strong>
+                    </div>
+                    <p class="text-slate-600">A aplicação divide as operações em múltiplos recursos, cada um representado por uma URI própria (ex: <code class="font-bold text-slate-900">/alunos</code>, <code class="font-bold text-slate-900">/professores</code>), mas ainda sem explorar adequadamente os verbos HTTP.</p>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">Nível 2</span>
+                        <strong class="text-slate-900">Verbos HTTP e Status Codes</strong>
+                    </div>
+                    <p class="text-slate-600">Uso correto dos verbos HTTP (GET para leitura, POST para criação, PUT/DELETE) e utilização apropriada dos códigos de resposta padrão (200, 201, 404, etc.). É o nível mais utilizado no mercado comercial.</p>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">Nível 3</span>
+                        <strong class="text-slate-900">HATEOAS (Hipermídia)</strong>
+                    </div>
+                    <p class="text-slate-600">A API atinge a glória do REST! A resposta contém hipermídias (links) indicando para onde o cliente pode ir e quais ações pode realizar a seguir.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">3</span>
+                <h2 class="text-lg font-bold text-slate-900">Métodos HTTP: Semântica, Segurança e Idempotência</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm mb-4">
+                <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <strong class="text-blue-900 block mb-1">Método Seguro (Safe Method):</strong>
+                    A execução <span class="highlight-blue">NÃO altera o estado</span> do recurso no servidor (operação puramente de leitura, sem efeitos colaterais).
+                </div>
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                    <strong class="text-emerald-900 block mb-1">Método Idempotente:</strong>
+                    Executar a requisição 1 ou N vezes idênticas produz <span class="highlight-green">EXATAMENTE O MESMO efeito final</span> no servidor (<code class="font-bold">f(x) = f(f(x))</code>).
+                </div>
+            </div>
+
+            <!-- Responsive Table via Card Grid & Standard Table (Zero Horizontal Scroll) -->
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-slate-900 mb-2">Tabela de Métodos HTTP e Propriedades</h3>
+
+                <!-- Desktop / Tablet Table (Compact & Auto-wrapping) -->
+                <div class="hidden sm:block overflow-hidden border border-slate-200 rounded-lg">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-2.5">Método</th>
+                                <th class="p-2.5">Operação CRUD</th>
+                                <th class="p-2.5">Seguro?</th>
+                                <th class="p-2.5">Idempotente?</th>
+                                <th class="p-2.5">Corpo Requisição</th>
+                                <th class="p-2.5">Corpo Resposta</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-800">
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">GET</td>
+                                <td class="p-2.5">Read (Leitura)</td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5 text-slate-500">Não recomendado</td>
+                                <td class="p-2.5 font-medium">Sim (Dados do recurso)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">POST</td>
+                                <td class="p-2.5">Create (Criação)</td>
+                                <td class="p-2.5"><span class="highlight-red">NÃO</span></td>
+                                <td class="p-2.5"><span class="highlight-red">NÃO</span></td>
+                                <td class="p-2.5 font-medium">Sim (Dados do novo recurso)</td>
+                                <td class="p-2.5 font-medium">Sim (Recurso criado/ID)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">PUT</td>
+                                <td class="p-2.5">Update (Substituição Total)</td>
+                                <td class="p-2.5"><span class="highlight-red">NÃO</span></td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5 font-medium">Sim (Objeto completo)</td>
+                                <td class="p-2.5 text-slate-500">Opcional</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">PATCH</td>
+                                <td class="p-2.5">Update (Parcial)</td>
+                                <td class="p-2.5"><span class="highlight-red">NÃO</span></td>
+                                <td class="p-2.5"><span class="highlight-yellow">NÃO (em regra)</span></td>
+                                <td class="p-2.5 font-medium">Sim (Campos modificados)</td>
+                                <td class="p-2.5 font-medium">Sim</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">DELETE</td>
+                                <td class="p-2.5">Delete (Exclusão)</td>
+                                <td class="p-2.5"><span class="highlight-red">NÃO</span></td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5 text-slate-500">Não recomendado</td>
+                                <td class="p-2.5 text-slate-500">Opcional (ou 204 sem corpo)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">HEAD</td>
+                                <td class="p-2.5">Read Metadados</td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5 text-slate-500">Não</td>
+                                <td class="p-2.5 text-slate-500">Não (apenas Headers)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold text-blue-700">OPTIONS</td>
+                                <td class="p-2.5">Verifica Opções/CORS</td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5"><span class="highlight-green">SIM</span></td>
+                                <td class="p-2.5 text-slate-500">Opcional</td>
+                                <td class="p-2.5 font-medium">Sim (Cabeçalhos permitidos)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Card Layout (No Scroll Required) -->
+                <div class="block sm:hidden space-y-2">
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-xs">
+                        <div class="flex justify-between items-center font-bold text-slate-900 border-b border-slate-200 pb-1">
+                            <span class="text-blue-700 text-sm">GET</span>
+                            <span>Read (Leitura)</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span>Seguro: <span class="highlight-green">SIM</span></span>
+                            <span>Idempotente: <span class="highlight-green">SIM</span></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-xs">
+                        <div class="flex justify-between items-center font-bold text-slate-900 border-b border-slate-200 pb-1">
+                            <span class="text-blue-700 text-sm">POST</span>
+                            <span>Create (Criação)</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span>Seguro: <span class="highlight-red">NÃO</span></span>
+                            <span>Idempotente: <span class="highlight-red">NÃO</span></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-xs">
+                        <div class="flex justify-between items-center font-bold text-slate-900 border-b border-slate-200 pb-1">
+                            <span class="text-blue-700 text-sm">PUT</span>
+                            <span>Update (Substituição Total)</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span>Seguro: <span class="highlight-red">NÃO</span></span>
+                            <span>Idempotente: <span class="highlight-green">SIM</span></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-xs">
+                        <div class="flex justify-between items-center font-bold text-slate-900 border-b border-slate-200 pb-1">
+                            <span class="text-blue-700 text-sm">PATCH</span>
+                            <span>Update (Parcial)</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span>Seguro: <span class="highlight-red">NÃO</span></span>
+                            <span>Idempotente: <span class="highlight-yellow">NÃO</span></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1 text-xs">
+                        <div class="flex justify-between items-center font-bold text-slate-900 border-b border-slate-200 pb-1">
+                            <span class="text-blue-700 text-sm">DELETE</span>
+                            <span>Delete (Exclusão)</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span>Seguro: <span class="highlight-red">NÃO</span></span>
+                            <span>Idempotente: <span class="highlight-green">SIM</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practical Highlights -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg space-y-2 text-xs sm:text-sm text-amber-900">
+                <strong class="block text-amber-950 font-bold text-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Destaques Práticos para a Prova:
+                </strong>
+                <p>
+                    • <strong>POST vs PUT:</strong> O <code class="font-bold">POST</code> cria um recurso sob uma URI pai (o servidor gera o ID); N chamadas idênticas criam N recursos no banco (<span class="highlight-yellow">NÃO idempotente</span>). O <code class="font-bold">PUT</code> cria ou substitui o recurso na URI exata enviada pelo cliente; N chamadas resultam no mesmo estado final no banco (<span class="highlight-yellow">Idempotente</span>).
+                </p>
+                <p>
+                    • <strong>PUT vs PATCH:</strong> O <code class="font-bold">PUT</code> exige a substituição completa do recurso (enviar o payload inteiro). O <code class="font-bold">PATCH</code> atualiza apenas os campos enviados (modificação parcial).
+                </p>
+                <p>
+                    • <strong>DELETE:</strong> A primeira chamada deleta o registro; chamadas subsequentes podem retornar código diferente (<code class="font-bold">404 Not Found</code>), porém o estado do banco permanece exatamente o mesmo (<span class="highlight-yellow">Idempotente</span>).
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">4</span>
+                <h2 class="text-lg font-bold text-slate-900">Guia Completo dos Códigos de Status HTTP (Status Codes)</h2>
+            </div>
+
+            <!-- Categories Header -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs font-bold">
+                <div class="p-2 rounded bg-slate-100 border border-slate-200 text-slate-700">1xx: Informativo</div>
+                <div class="p-2 rounded bg-emerald-100 border border-emerald-200 text-emerald-800">2xx: Sucesso</div>
+                <div class="p-2 rounded bg-blue-100 border border-blue-200 text-blue-800">3xx: Redirecionamento</div>
+                <div class="p-2 rounded bg-amber-100 border border-amber-200 text-amber-900">4xx: Erro do Cliente</div>
+                <div class="p-2 rounded bg-red-100 border border-red-200 text-red-800 col-span-2 sm:col-span-1">5xx: Erro do Servidor</div>
+            </div>
+
+            <!-- Status Code Table / Grid -->
+            <div class="space-y-2">
+                <h3 class="text-sm font-bold text-slate-900 mb-2">Tabela de Decisão de Códigos Críticos para a FAURGS</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">200 OK</span>
+                        </div>
+                        <p class="text-slate-700">Requisição bem-sucedida com retorno de dados (<code class="font-bold">GET</code>, <code class="font-bold">PUT</code>, <code class="font-bold">PATCH</code>).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">201 Created</span>
+                        </div>
+                        <p class="text-slate-700">Recurso criado com sucesso (<code class="font-bold">POST</code>). <span class="highlight-yellow">Exige o cabeçalho Location</span> contendo a URI do novo recurso.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">202 Accepted</span>
+                        </div>
+                        <p class="text-slate-700">A requisição foi aceita para processamento assíncrono, mas ainda não concluída.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">204 No Content</span>
+                        </div>
+                        <p class="text-slate-700">Processado com sucesso, mas <span class="highlight-yellow">sem corpo de resposta</span> (muito comum em respostas a <code class="font-bold">DELETE</code> ou atualizações silenciosas).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded">301 / 302 / 304</span>
+                        </div>
+                        <p class="text-slate-700"><strong class="text-slate-900">301:</strong> Moved Permanently. <strong class="text-slate-900">302:</strong> Found (Temporário). <strong class="text-slate-900">304:</strong> Not Modified (Cache reutilizado sem retransmitir payload).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">400 Bad Request</span>
+                        </div>
+                        <p class="text-slate-700">Sintaxe inválida na requisição ou dados malformados (ex: JSON corrompido).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">401 Unauthorized</span>
+                        </div>
+                        <p class="text-slate-700"><span class="highlight-red">Falha de Autenticação:</span> O cliente não comprovou quem ele é (falta credencial, chave ou token válido).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">403 Forbidden</span>
+                        </div>
+                        <p class="text-slate-700"><span class="highlight-red">Falha de Autorização:</span> Cliente autenticado, mas não possui permissão para acessar o recurso.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">404 Not Found</span>
+                        </div>
+                        <p class="text-slate-700">Recurso não localizado no servidor para a URI informada.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">405 Method Not Allowed</span>
+                        </div>
+                        <p class="text-slate-700">O método HTTP executado é conhecido, porém não é suportado no recurso alvo (ex: tentar <code class="font-bold">POST</code> em um endpoint somente de leitura).</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded">415 / 422</span>
+                        </div>
+                        <p class="text-slate-700"><strong class="text-slate-900">415 Unsupported Media Type:</strong> Tipo de mídia no cabeçalho <code class="font-bold">Content-Type</code> não aceito. <strong class="text-slate-900">422 Unprocessable Entity:</strong> Sintaxe correta, porém violou regras de negócio.</p>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg md:col-span-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-red-100 text-red-800 font-bold rounded">500 / 502 / 503 / 504</span>
+                        </div>
+                        <p class="text-slate-700"><strong class="text-slate-900">500:</strong> Internal Server Error (exceção/erro no código backend). <strong class="text-slate-900">502:</strong> Bad Gateway. <strong class="text-slate-900">503:</strong> Service Unavailable (servidor em manutenção ou sobrecarregado). <strong class="text-slate-900">504:</strong> Gateway Timeout (tempo limite de resposta excedido).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: HTTP Headers & Content Negotiation -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">5</span>
+                <h2 class="text-lg font-bold text-slate-900">Cabeçalhos HTTP (Headers) e Negociação de Conteúdo</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Os cabeçalhos transportam metadados essenciais nas requisições e respostas RESTful. A <span class="highlight-yellow">Negociação de Conteúdo (Content Negotiation)</span> permite que cliente e servidor combinem o formato dos dados trocados.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                    <strong class="text-blue-800 block border-b border-slate-200 pb-1">Headers de Requisição (Request Headers)</strong>
+                    <ul class="space-y-1.5 text-slate-700">
+                        <li><code class="font-bold text-slate-900">Accept:</code> Informa ao servidor os formatos de resposta aceitos pelo cliente (ex: <code class="font-bold">application/json</code>, <code class="font-bold">text/xml</code>).</li>
+                        <li><code class="font-bold text-slate-900">Content-Type:</code> Indica o formato do corpo enviado no payload atual (ex: <code class="font-bold">application/json</code>).</li>
+                        <li><code class="font-bold text-slate-900">Authorization:</code> Envia credenciais/tokens (ex: <code class="font-bold">Bearer eyJhbGci...</code>).</li>
+                        <li><code class="font-bold text-slate-900">Host:</code> Nome de domínio do servidor (obrigatório no HTTP/1.1).</li>
+                    </ul>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                    <strong class="text-blue-800 block border-b border-slate-200 pb-1">Headers de Resposta (Response Headers)</strong>
+                    <ul class="space-y-1.5 text-slate-700">
+                        <li><code class="font-bold text-slate-900">Content-Type:</code> Formato real dos dados no corpo da resposta.</li>
+                        <li><code class="font-bold text-slate-900">Location:</code> Indica a URI do novo recurso criado (retornado com o status <code class="font-bold">201 Created</code>).</li>
+                        <li><code class="font-bold text-slate-900">Cache-Control:</code> Diretivas de cache (ex: <code class="font-bold">no-cache</code>, <code class="font-bold">max-age=3600</code>).</li>
+                        <li><code class="font-bold text-slate-900">Access-Control-Allow-Origin:</code> Configuração de segurança para CORS (Cross-Origin Resource Sharing).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: JSON Syntax & REST vs SOAP -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">6</span>
+                <h2 class="text-lg font-bold text-slate-900">Formato JSON (RFC 8259) e Comparativo REST vs. SOAP</h2>
+            </div>
+
+            <div class="space-y-3 text-sm leading-relaxed">
+                <p>
+                    • <strong class="text-slate-900">Classificação do JSON:</strong> Formato <span class="highlight-yellow">semiestruturado</span>, leve e autodescritivo. Traz os nomes dos atributos junto aos seus respectivos valores.
+                </p>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <strong class="text-slate-900 block mb-2 font-bold text-xs sm:text-sm">Os 6 Tipos Nativos de Dados no JSON:</strong>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">1. String:</strong> Obrigatoriamente em aspas duplas <code class="font-bold">"texto"</code></div>
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">2. Number:</strong> Inteiro ou ponto flutuante (<code class="font-bold">10, 3.14, -5, 1.5e3</code>)</div>
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">3. Object:</strong> Coleção de pares chave-valor delimitada por <code class="font-bold">{ }</code></div>
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">4. Array:</strong> Lista ordenada de valores delimitada por <code class="font-bold">[ ]</code></div>
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">5. Boolean:</strong> Literais <code class="font-bold">true</code> ou <code class="font-bold">false</code></div>
+                        <div class="p-2 bg-white rounded border border-slate-200"><strong class="text-blue-800">6. Null:</strong> Literal <code class="font-bold">null</code> (em minúsculas)</div>
+                    </div>
+                </div>
+
+                <!-- Checklist -->
+                <div class="bg-red-50 p-4 rounded-lg border border-red-200 text-xs sm:text-sm text-red-950 space-y-2">
+                    <strong class="text-red-900 font-bold block">
+                        <i class="fa-solid fa-rectangle-xmark text-red-600 mr-1"></i> Checklist de Invalidação Sintática em JSON (Pegadinhas de Prova):
+                    </strong>
+                    <ul class="space-y-1.5 list-disc list-inside text-red-900">
+                        <li><span class="highlight-red">Proibido Aspas Simples:</span> Strings e chaves com aspas simples (<code class="font-bold">'nome': 'João'</code>) invalidam o documento JSON.</li>
+                        <li><span class="highlight-red">Proibido Chaves Sem Aspas:</span> As chaves DEVEM estar entre aspas duplas (<code class="font-bold">{"id": 1}</code> OK | <code class="font-bold">{id: 1}</code> ERRO).</li>
+                        <li><span class="highlight-red">Proibida Vírgula Sobrando (Trailing Comma):</span> Ex: <code class="font-bold">{"a": 1, "b": 2,}</code> ou <code class="font-bold">[1, 2,]</code> causam erro sintático.</li>
+                        <li><span class="highlight-red">Proibido Comentários:</span> O padrão JSON RFC 8259 proíbe qualquer tipo de comentário (<code class="font-bold">//</code> ou <code class="font-bold">/* */</code>).</li>
+                    </ul>
+                </div>
+
+                <!-- REST vs SOAP Comparison Table (Responsive) -->
+                <div class="space-y-2 pt-2">
+                    <h3 class="text-sm font-bold text-slate-900">Comparativo Rápido: REST vs. SOAP</h3>
+                    
+                    <div class="hidden sm:block overflow-hidden border border-slate-200 rounded-lg">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2.5">Característica</th>
+                                    <th class="p-2.5">REST (Representational State Transfer)</th>
+                                    <th class="p-2.5">SOAP (Simple Object Access Protocol)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-800">
+                                <tr>
+                                    <td class="p-2.5 font-bold text-blue-800">Natureza</td>
+                                    <td class="p-2.5">Estilo Arquitetural</td>
+                                    <td class="p-2.5">Protocolo Formal (W3C)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-blue-800">Formatos Aceitos</td>
+                                    <td class="p-2.5">Flexível (JSON, XML, HTML, TXT, YAML)</td>
+                                    <td class="p-2.5"><span class="highlight-red">Exclusivamente XML</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-blue-800">Contrato de Serviço</td>
+                                    <td class="p-2.5">Flexível / Documentação (OpenAPI/Swagger)</td>
+                                    <td class="p-2.5">Rígido via arquivo WSDL</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-blue-800">Uso do HTTP</td>
+                                    <td class="p-2.5">Utiliza a semântica nativa dos métodos (GET, POST...)</td>
+                                    <td class="p-2.5">Usa o HTTP apenas como mero transporte (POST)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile Cards for REST vs SOAP -->
+                    <div class="block sm:hidden space-y-2 text-xs">
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                            <strong class="text-blue-800 block font-bold">REST:</strong> Estilo Arquitetural, formatos flexíveis (JSON/XML), semântica nativa do HTTP, contrato flexível.
+                        </div>
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                            <strong class="text-slate-800 block font-bold">SOAP:</strong> Protocolo formal (W3C), apenas XML, contrato rígido via WSDL, usa HTTP (POST) apenas como meio de transporte.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 7: Authentication & Statelessness -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">7</span>
+                <h2 class="text-lg font-bold text-slate-900">Autenticação em APIs RESTful e Manutenção do Stateless</h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Como manter a restrição de <span class="highlight-yellow">Statelessness</span> (ausência de estado) quando a aplicação precisa autenticar e autorizar usuários?
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 bg-red-50 border border-red-200 rounded-lg space-y-1">
+                    <strong class="text-red-900 font-bold block">Abordagem Não-RESTful (Stateful / Sessão):</strong>
+                    O servidor guarda o estado do usuário em memória (<code class="font-bold">HttpSession</code>) e envia um cookie contendo o <code class="font-bold">JSESSIONID</code>. Viola a restrição de statelessness pois exige estado compartilhado entre servidores.
+                </div>
+
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg space-y-1">
+                    <strong class="text-emerald-900 font-bold block">Abordagem RESTful (Stateless / Tokens JWT):</strong>
+                    O servidor valida as credenciais uma vez e emite um token assinado dinamicamente (<span class="highlight-green">JWT - JSON Web Token</span>). O cliente armazena o token e o transmite no cabeçalho <code class="font-bold">Authorization: Bearer &lt;token&gt;</code> em TODAS as requisições subsequentes.
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8 -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">8</span>
+                <h2 class="text-lg font-bold text-slate-900">Matriz de Julgamento Rápido: Pegadinhas e Gatilhos FAURGS (Certo/Errado)</h2>
+            </div>
+
+            <div class="space-y-3">
+                
+                <!-- Card 1 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">1. "A arquitetura REST exige obrigatoriamente o formato JSON para trafegar dados."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> REST é agnóstico ao formato da representação. Pode trafegar JSON, XML, HTML, YAML, etc.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">2. "Requisições REST dependem do contexto de chamadas anteriores armazenado no servidor."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> REST é Stateless. Cada requisição deve ser autocontida e completa.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">3. "SOAP utiliza a semântica nativa dos verbos GET, POST, PUT e DELETE do HTTP para mapear operações de CRUD."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> REST faz uso da semântica nativa do HTTP. O SOAP utiliza o HTTP como mero protocolo de transporte (enviando quase sempre requisições POST).
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">4. "O método POST é idempotente pois reenviar os mesmos dados produz o mesmo efeito final no banco."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> O método POST <strong>NÃO é idempotente</strong>. Múltiplas chamadas idênticas criam múltiplos registros no banco de dados.
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">5. "O método DELETE deixa de ser idempotente se o segundo envio retornar o código 404 Not Found."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> O método DELETE <strong>É idempotente</strong>. A idempotência refere-se ao efeito no estado do servidor, que permanece inalterado após a exclusão do recurso.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">6. "O código 401 Unauthorized deve ser retornado quando o usuário logado não possui papel suficiente para executar uma ação."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> Usuário autenticado sem permissão/perfil deve receber <strong>403 Forbidden</strong>. O código 401 indica falha de identificação/autenticação.
+                    </p>
+                </div>
+
+                <!-- Card 7 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">7. "Documentos JSON aceitam chaves sem aspas e comentários de linha única para documentar o schema."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> As chaves exigem obrigatoriamente aspas duplas e o padrão JSON proíbe estritamente comentários.
+                    </p>
+                </div>
+
+                <!-- Card 8 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">8. "No Modelo de Maturidade de Richardson, o Nível 3 é alcançado quando a API adota o uso correto dos verbos HTTP."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> O uso de verbos HTTP e códigos de status é o <strong>Nível 2</strong>. O Nível 3 é caracterizado pelo uso de <strong>HATEOAS</strong> (Hipermídia).
+                    </p>
+                </div>
+
+                <!-- Card 9 -->
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                        <span class="font-medium text-slate-800">9. "Todas as 6 restrições definidas por Roy Fielding na arquitetura REST são de implementação estritamente obrigatória."</span>
+                        <span class="highlight-red">ERRADO</span>
+                    </div>
+                    <p class="text-slate-600 text-xs">
+                        <strong>Correção:</strong> A restrição <strong>Code on Demand (Código sob Demanda)</strong> é formalmente definida como <strong>OPCIONAL</strong>.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer / Action Area -->
+        <section id="questoes-btn" class="bg-blue-50 rounded-xl border border-blue-200 p-8 text-center space-y-4">
+            <div class="w-12 h-12 bg-blue-700 text-white rounded-full flex items-center justify-center mx-auto text-xl font-bold shadow">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Hora de Praticar e Testar seus Conhecimentos!</h2>
+                <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+                    Acesse a página de questões exclusivas para aplicar estes conceitos e garantir os pontos no concurso do IFSC (Banca FAURGS).
+                </p>
+            </div>
+            <div>
+                <a href="questoes20.html" class="inline-flex items-center justify-center px-8 py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-base rounded-xl shadow-md transition-all hover:scale-105 focus:ring-4 focus:ring-blue-300">
+                    Ir para as Questões de Fixação <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Simple JS to update audio src -->
+    <script>
+        function updateAudioSource() {
+            const inputVal = document.getElementById('mp3Filename').value.trim();
+            const audioPlayer = document.getElementById('audioPlayer');
+            const audioSource = document.getElementById('audioSource');
+
+            if (inputVal) {
+                audioSource.src = inputVal;
+                audioPlayer.load();
+                // Alert avoided per guidelines, subtle text feedback can be used if needed
+            }
+        }
+    </script>
+</body>
+</html>
